@@ -1,7 +1,7 @@
 import { Diamond, Mark } from "@/components/brand/icons";
 
 /** Ilustrirana mapa s približnom lokacijom (iz dizajna). */
-function MapArt() {
+function MapArt({ labels }: { labels: [string, string, string] }) {
   return (
     <svg viewBox="0 0 1000 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0">
       <rect width="1000" height="360" fill="#f6f1e9" />
@@ -30,9 +30,9 @@ function MapArt() {
         <path d="M0,155 H1000" /><path d="M265,0 V360" /><path d="M680,0 V360" />
       </g>
       <path d="M0,155 H1000" stroke="#3399cc" strokeWidth="4" fill="none" strokeDasharray="16 8" opacity=".55" />
-      <text x="330" y="151" fontSize="14" fontFamily="Arial" fill="#4a5f75" fontWeight="700">Zmaja od Bosne</text>
-      <text x="40" y="195" fontSize="13" fontFamily="Arial" fill="#4a5f75">Park Hrasno</text>
-      <text x="745" y="255" fontSize="13" fontFamily="Arial" fill="#4a5f75">Hrasno brdo</text>
+      <text x="330" y="151" fontSize="14" fontFamily="Arial" fill="#4a5f75" fontWeight="700">{labels[0]}</text>
+      <text x="40" y="195" fontSize="13" fontFamily="Arial" fill="#4a5f75">{labels[1]}</text>
+      <text x="745" y="255" fontSize="13" fontFamily="Arial" fill="#4a5f75">{labels[2]}</text>
       <circle cx="473" cy="155" r="110" fill="#3399cc" fillOpacity=".16" stroke="#3399cc" strokeWidth="2.5" strokeDasharray="7 7" />
       <g transform="translate(150,155)">
         <circle r="13" fill="#ffffff" stroke="#003366" strokeWidth="2.5" />
@@ -58,11 +58,23 @@ function MapArt() {
 
 const CONTROL = "flex h-9 w-9 items-center justify-center rounded-[10px] bg-white text-xl font-bold shadow-[0_4px_12px_rgba(0,51,102,0.15)]";
 
-export function MapCard({ area, pin, nearby }: { area: string; pin: string; nearby: { label: string; distance: string }[] }) {
+export function MapCard({
+  area,
+  pin,
+  nearby,
+  labels,
+  directions,
+}: {
+  area: string;
+  pin: string;
+  nearby: { label: string; distance: string }[];
+  labels: [string, string, string];
+  directions: string;
+}) {
   return (
     <section aria-label="Lokacija na mapi" className="overflow-hidden rounded-3xl bg-white shadow-[0_18px_44px_rgba(0,51,102,0.12)]">
       <div className="relative h-80 bg-sand">
-        <MapArt />
+        <MapArt labels={labels} />
         <div className="absolute left-[47.3%] top-[43%] flex -translate-x-1/2 -translate-y-full flex-col items-center gap-0.5 drop-shadow-[0_8px_10px_rgba(0,51,102,0.3)]">
           <span className="whitespace-nowrap rounded-full bg-navy px-3 py-1.5 text-[13px] font-bold text-white">{pin}</span>
           <Mark width={44} height={48} label="Položaj nekretnine" />
@@ -90,7 +102,7 @@ export function MapCard({ area, pin, nearby }: { area: string; pin: string; near
           Otvori veću mapu
         </a>
         <a href="#" className="mt-3 block text-center font-bold">
-          Upute do stana ›
+          {directions} ›
         </a>
       </div>
     </section>

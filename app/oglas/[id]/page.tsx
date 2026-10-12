@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/oglas/[id]">): Pr
   const oglas = getOglas(id);
   if (!oglas) return {};
   return {
-    title: `${oglas.title} – ${oglas.vrsta === "najam" ? "najam" : "prodaja"}`,
+    title: `${oglas.title} – ${oglas.vrstaLabel.toLowerCase()}`,
     description: `${oglas.title}, ${oglas.location}. ${oglas.price.main}.`,
   };
 }
