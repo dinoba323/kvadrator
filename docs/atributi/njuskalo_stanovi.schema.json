@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/njuskalo-stan.schema.json",
+  "title": "Oglas za stan (Njuškalo - Nekretnine / Stanovi)",
+  "type": "object",
+  "required": ["oglas_id", "naslov", "vrsta_oglasa", "cijena", "povrsina_m2", "lokacija"],
+  "properties": {
+    "oglas_id": { "type": "string", "description": "Šifra oglasa" },
+    "naslov": { "type": "string", "maxLength": 255 },
+    "url": { "type": "string", "format": "uri" },
+    "vrsta_oglasa": { "type": "string", "enum": ["prodaja", "najam"] },
+    "tip_stana": {
+      "type": "string",
+      "enum": ["garsonijera", "jednosobni", "dvosobni", "trosobni", "cetverosobni_i_veci", "penthouse", "stan_u_kuci"]
+    },
+    "cijena": {
+      "type": "object",
+      "required": ["iznos", "valuta"],
+      "properties": {
+        "iznos": { "type": "number", "minimum": 0 },
+        "valuta": { "type": "string", "default": "EUR" },
+        "po_m2": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "povrsina_m2": { "type": "number", "minimum": 0 },
+    "broj_soba": { "type": ["number", "null"], "minimum": 0 },
+    "broj_kupaonica": { "type": ["integer", "null"], "minimum": 0 },
+    "lokacija": {
+      "type": "object",
+      "required": ["zupanija", "grad_opcina"],
+      "properties": {
+        "zupanija": { "type": "string" },
+        "grad_opcina": { "type": "string" },
+        "naselje_kvart": { "type": ["string", "null"] },
+        "ulica": { "type": ["string", "null"] },
+        "udaljenost_od_mora_m": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "zgrada": {
+      "type": "object",
+      "properties": {
+        "kat": { "type": ["string", "null"], "description": "Npr. 'prizemlje', 'suteren', '3'" },
+        "ukupno_katova": { "type": ["integer", "null"], "minimum": 0 },
+        "broj_etaza_stana": { "type": ["integer", "null"], "minimum": 1 },
+        "godina_izgradnje": { "type": ["integer", "null"], "minimum": 1800 },
+        "godina_adaptacije": { "type": ["integer", "null"], "minimum": 1800 },
+        "lift": { "type": ["boolean", "null"] }
+      }
+    },
+    "stanje": {
+      "type": ["string", "null"],
+      "enum": ["novogradnja", "useljivo", "za_renovirati", "u_izgradnji", null]
+    },
+    "namjestenost": {
+      "type": ["string", "null"],
+      "enum": ["namjesteno", "djelomicno", "nenamjesteno", null]
+    },
+    "energetski_razred": {
+      "type": ["string", "null"],
+      "enum": ["A+", "A", "B", "C", "D", "E", "F", "G", null]
+    },
+    "orijentacija": { "type": ["array", "null"], "items": { "type": "string" } },
+    "sadrzaji": {
+      "type": "object",
+      "properties": {
+        "balkon": { "type": ["boolean", "null"] },
+        "lodja": { "type": ["boolean", "null"] },
+        "terasa": { "type": ["boolean", "null"] },
+        "vrt": { "type": ["boolean", "null"] },
+        "parking": { "type": ["string", "null"], "enum": ["nema", "parkirno_mjesto", "garaza", null] },
+        "podrum_spremiste": { "type": ["boolean", "null"] },
+        "klima": { "type": ["boolean", "null"] },
+        "grijanje": { "type": ["string", "null"], "description": "Npr. centralno, plin, toplinska pumpa, etažno" },
+        "pogled": { "type": ["array", "null"], "items": { "type": "string" } }
+      }
+    },
+    "pravno_financijski": {
+      "type": "object",
+      "properties": {
+        "vlasnicki_list": { "type": ["boolean", "null"] },
+        "uporabna_dozvola": { "type": ["boolean", "null"] },
+        "pricuva": { "type": ["number", "null"], "minimum": 0 },
+        "useljivo_od": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "najam": {
+      "type": ["object", "null"],
+      "description": "Popunjava se samo kada je vrsta_oglasa = najam",
+      "properties": {
+        "rezije": { "type": ["number", "null"], "minimum": 0 },
+        "rezije_ukljucene": { "type": ["boolean", "null"] },
+        "kaucija": { "type": ["number", "null"], "minimum": 0 },
+        "kucni_ljubimci": { "type": ["boolean", "null"] },
+        "min_trajanje_mjeseci": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "opis": { "type": ["string", "null"] },
+    "mediji": {
+      "type": "object",
+      "properties": {
+        "fotografije": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "url": { "type": "string", "format": "uri" },
+              "redni_broj": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "ima_video_ili_tura": { "type": ["boolean", "null"] },
+        "ima_tlocrt": { "type": ["boolean", "null"] }
+      }
+    },
+    "oglasivac": {
+      "type": "object",
+      "properties": {
+        "tip": { "type": ["string", "null"], "enum": ["privatna_osoba", "agencija", null] },
+        "naziv": { "type": ["string", "null"] },
+        "kontakt": { "type": ["string", "null"] }
+      }
+    },
+    "datum_objave": { "type": ["string", "null"], "format": "date-time" },
+    "datum_azuriranja": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "if": { "properties": { "vrsta_oglasa": { "const": "najam" } } },
+  "then": { "required": ["najam"] }
+}

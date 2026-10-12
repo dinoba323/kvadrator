@@ -1,0 +1,241 @@
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+const MARK_L = '-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0';
+const MARK_R = '5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0';
+const MARK_F = '57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1';
+const B = '#3399cc', N = '#003366', W = '#ffffff';
+const poly = (fill, pts) => '<polygon fill="' + fill + '" points="' + pts + '"/>';
+const prism = (cx, base, h, w) => {
+  const hw = w / 2, dy = hw * 0.57735;
+  const top = poly(N, [cx, base - h - 2 * dy, cx + hw, base - h - dy, cx, base - h, cx - hw, base - h - dy].map((v) => v.toFixed(1)).join(',').replace(/(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/, '$1,$2 $3,$4 $5,$6 $7,$8'));
+  const l = poly(B, [cx - hw, base - dy, cx, base, cx, base - h, cx - hw, base - h - dy].map((v) => v.toFixed(1)).join(',').replace(/(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/, '$1,$2 $3,$4 $5,$6 $7,$8'));
+  const r = poly(B, [cx + hw, base - dy, cx, base, cx, base - h, cx + hw, base - h - dy].map((v) => v.toFixed(1)).join(',').replace(/(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/, '$1,$2 $3,$4 $5,$6 $7,$8'));
+  return l + r + top;
+};
+const ICONS = {
+  stanovi: ['-72 -8 144 158', poly(B, MARK_L) + poly(B, MARK_R) + poly(N, MARK_F) + poly(N, '-50.0,41.5 -50.0,67.5 -24.0,52.5 -24.0,26.5') + poly(N, '24.0,26.5 24.0,52.5 50.0,67.5 50.0,41.5')],
+  kuce: ['-72 -12 144 182', poly(B, '-5.8,36.0 -5.8,88.0 -63.1,121.0 -63.1,69.0') + poly(B, '5.8,36.0 5.8,88.0 63.1,121.0 63.1,69.0') + poly(N, '57.2,131.1 0.0,164.1 -57.2,131.1 0.0,98.1') + poly(N, '-66.1,32.8 0.0,-5.4 66.1,32.8 66.1,58.8 0.0,20.6 -66.1,58.8') + poly(N, '-46.0,71.2 -46.0,95.2 -24.0,82.5 -24.0,58.5') + poly(N, '24.0,58.5 24.0,82.5 46.0,95.2 46.0,71.2')],
+  zemljista: ['-72 40 144 112', poly(B, '-5.8,52.0 -5.8,78.0 -63.1,111.0 -63.1,85.0') + poly(B, '5.8,52.0 5.8,78.0 63.1,111.0 63.1,85.0') + poly(N, '63.0,109.2 0.0,145.6 -63.0,109.2 0.0,72.8') + poly(B, '32.0,109.2 0.0,127.7 -32.0,109.2 0.0,90.7')],
+  odmor: ['-72 -20 144 190', poly(B, '-5.8,36.0 -5.8,88.0 -63.1,121.0 -63.1,69.0') + poly(B, '5.8,36.0 5.8,88.0 63.1,121.0 63.1,69.0') + poly(N, '57.2,131.1 0.0,164.1 -57.2,131.1 0.0,98.1') + poly(N, '-66.1,32.8 0.0,-5.4 66.1,32.8 66.1,58.8 0.0,20.6 -66.1,58.8') + poly(B, '52,-16 64,-9 52,-2 40,-9')],
+  poslovni: ['-72 -16 144 202', poly(B, '-5.8,-10.0 -5.8,102.0 -63.1,135.0 -63.1,23.0') + poly(B, '5.8,-10.0 5.8,102.0 63.1,135.0 63.1,23.0') + poly(N, '57.2,145.1 0.0,178.1 -57.2,145.1 0.0,112.1') + ["-52.0,30.6 -52.0,50.6 -36.0,41.4 -36.0,21.4", "-28.0,16.8 -28.0,36.8 -12.0,27.6 -12.0,7.6", "12.0,7.6 12.0,27.6 28.0,36.8 28.0,16.8", "36.0,21.4 36.0,41.4 52.0,50.6 52.0,30.6", "-52.0,64.6 -52.0,84.6 -36.0,75.4 -36.0,55.4", "-28.0,50.8 -28.0,70.8 -12.0,61.6 -12.0,41.6", "12.0,41.6 12.0,61.6 28.0,70.8 28.0,50.8", "36.0,55.4 36.0,75.4 52.0,84.6 52.0,64.6", "-52.0,98.6 -52.0,118.6 -36.0,109.4 -36.0,89.4", "-28.0,84.8 -28.0,104.8 -12.0,95.6 -12.0,75.6", "12.0,75.6 12.0,95.6 28.0,104.8 28.0,84.8", "36.0,89.4 36.0,109.4 52.0,118.6 52.0,98.6"].map((p) => poly(W, p)).join('')],
+  turisticki: ['-60 -4 120 132', poly(N, '52.0,30.0 0.0,60.0 -52.0,30.0 0.0,0.0') + poly(B, '52.0,62.0 0.0,92.0 -52.0,62.0 0.0,32.0') + poly(N, '52.0,94.0 0.0,124.0 -52.0,94.0 0.0,64.0')],
+  investicione: ['-34 -62 68 84', prism(-22, 14, 14, 20) + prism(0, 14, 34, 20) + prism(22, 14, 54, 20)],
+  luksuzne: ['-72 -32 144 184', poly(B, MARK_L) + poly(B, MARK_R) + poly(N, MARK_F) + poly(N, '0,-30 14,-22 0,-14 -14,-22')],
+  garaze: ['-72 -8 144 158', poly(B, MARK_L) + poly(B, MARK_R) + poly(N, MARK_F) + poly(N, '15.0,29.3 15.0,69.3 52.0,90.6 52.0,50.6') + poly(W, '17.0,36.4 17.0,39.6 50.0,58.7 50.0,55.5') + poly(W, '17.0,45.4 17.0,48.6 50.0,67.7 50.0,64.5') + poly(W, '17.0,54.4 17.0,57.6 50.0,76.7 50.0,73.5') + poly(W, '17.0,63.4 17.0,66.6 50.0,85.7 50.0,82.5')],
+  sobe: ['-72 22 144 118', poly(B, '-5.8,30.0 -5.8,70.0 -63.1,103.0 -63.1,63.0') + poly(B, '5.8,30.0 5.8,70.0 63.1,103.0 63.1,63.0') + poly(N, '57.2,90.1 0.0,123.1 -57.2,90.1 0.0,57.0')],
+  ostalo: ['-40 -32 80 64', poly(B, '0,-26 14,-18 0,-10 -14,-18') + poly(N, '-18,-8 -4,0 -18,8 -32,0') + poly(N, '18,-8 32,0 18,8 4,0') + poly(B, '0,10 14,18 0,26 -14,18')]
+};
+const iconUri = (key) => {
+  const i = ICONS[key];
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + i[0] + '">' + i[1] + '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
+const CATS = [
+  { id: 'stanovi', label: 'Stanovi', icon: 'stanovi', type: 'Tip stana', types: ['Svi tipovi', 'Garsonijera', 'Jednosobni', 'Dvosobni', 'Trosobni', 'Četverosobni i veći', 'Penthouse'], area: 'Površina od', chips: ['Novogradnja', 'Namješteno', 'Lift', 'Parking', 'Balkon'] },
+  { id: 'kuce', label: 'Kuće', icon: 'kuce', type: 'Tip kuće', types: ['Sve kuće', 'Samostojeća', 'Dvojna', 'U nizu', 'Vila', 'Montažna', 'Seoska / kamena'], area: 'Stambena površina od', chips: ['Bazen', 'Garaža', 'Okućnica', 'Montažna', 'Legalizirano'] },
+  { id: 'zemljista', label: 'Zemljišta', icon: 'zemljista', type: 'Vrsta zemljišta', types: ['Sva zemljišta', 'Građevinsko', 'Poljoprivredno', 'Šumsko', 'Turističko', 'Industrijsko', 'Vinograd / maslinik'], area: 'Površina parcele od', chips: ['Građevinska dozvola', 'Ravan teren', 'Struja i voda', 'Uz more', 'Asfaltni pristup'] },
+  { id: 'odmor', label: 'Apartmani i kuće za odmor', icon: 'odmor', type: 'Tip objekta', types: ['Svi objekti', 'Apartman', 'Vikendica', 'Kuća za odmor', 'Brvnara / A-frame', 'Planinska koliba'], area: 'Površina od', chips: ['Uz more', 'Ski-in / ski-out', 'Bazen', 'Dozvola za najam', 'Ljubimci'] },
+  { id: 'poslovni', label: 'Poslovni prostori i objekti', icon: 'poslovni', type: 'Vrsta prostora', types: ['Svi prostori', 'Ured', 'Lokal', 'Skladište / hala', 'Ugostiteljski objekt', 'Poslovna zgrada'], area: 'Površina od', chips: ['Izlog', 'Pješačka zona', 'Parking', 'Rampa', 'Klima'] },
+  { id: 'turisticki', label: 'Turistički smještaj', icon: 'turisticki', type: 'Vrsta objekta', types: ['Svi objekti', 'Hotel', 'Hostel', 'Pansion', 'Apartmanski kompleks', 'Kamp'], area: 'Površina objekta od', chips: ['S licencom', 'Prodaja poslovanja', 'Bazen / spa', 'Prvi red do mora'] },
+  { id: 'investicione', label: 'Investicione nekretnine', icon: 'investicione', type: 'Vrsta investicije', types: ['Sve investicije', 'Izdani stan', 'Izdani poslovni prostor', 'Projekt u izgradnji', 'Zemljište za razvoj', 'Portfelj'], area: 'Površina od', chips: ['Prinos od 6%', 'S zakupcem', 'Projekti', 'Ulaganje do 100.000 €'] },
+  { id: 'luksuzne', label: 'Luksuzne nekretnine', icon: 'luksuzne', type: 'Vrsta nekretnine', types: ['Sve', 'Vila', 'Penthouse', 'Rezidencija', 'Imanje', 'Chalet'], area: 'Površina od', chips: ['Infinity bazen', 'Privatna plaža', 'Vez za jahtu', 'Spa', 'Panorama'] },
+  { id: 'garaze', label: 'Garaže', icon: 'garaze', type: 'Vrsta', types: ['Sve', 'Samostalna garaža', 'Garažno mjesto u zgradi', 'Otvoreno parkirno mjesto', 'Boks'], area: 'Površina od', chips: ['Punionica za EV', 'Video nadzor', 'Daljinski ulaz', 'Pristup 24/7'] },
+  { id: 'sobe', label: 'Sobe', icon: 'sobe', type: 'Vrsta sobe', types: ['Sve sobe', 'Jednokrevetna', 'Dvokrevetna', 'S privatnom kupaonicom', 'Studentski dom'], area: 'Površina od', chips: ['Režije uključene', 'Blizu fakulteta', 'Namješteno', 'Prijava prebivališta'] },
+  { id: 'ostalo', label: 'Ostalo', icon: 'ostalo', type: 'Vrsta', types: ['Sve', 'Pomoćni objekt', 'Višenamjenski objekt', 'Građevinska cjelina', 'Podrum / tavan'], area: 'Površina od', chips: ['S parcelom', 'Moguća promjena namjene', 'Priključci'] }
+];
+const PH = {
+  glavna: '/_blob/baef19d89c66362f9005d47c1b904feb', spavaca: '/_blob/8b49a11c7921463f7e5817789a33471d', kuhinja: '/_blob/69e6620cff7190393a17e00fd7c16105',
+  trpez: '/_blob/da8d9785eee65bdb7344c5cb5ea8dd30', vrata: '/_blob/b14ea19612a9626c69d69027cb7083a8', hero: '/_blob/03ed2fc6f7da827314687abd7401dcbf',
+  zemljiste: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20560%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239cc9e8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eaf4fb%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239bb56a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236f8f4a%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22560%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%22640%22%20cy%3D%22110%22%20r%3D%2246%22%20fill%3D%22%23fff6d8%22%20opacity%3D%22.9%22/%3E%0A%3Cpath%20d%3D%22M0%20300%20L170%20210%20L300%20280%20L470%20190%20L640%20270%20L800%20220%20V360%20H0Z%22%20fill%3D%22%237d9bb3%22%20opacity%3D%22.75%22/%3E%0A%3Cpath%20d%3D%22M0%20330%20L200%20270%20L360%20320%20L560%20255%20L800%20310%20V380%20H0Z%22%20fill%3D%22%235f8266%22/%3E%0A%3Crect%20y%3D%22340%22%20width%3D%22800%22%20height%3D%22220%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M0%20420%20Q400%20380%20800%20420%20V560%20H0Z%22%20fill%3D%22%2386a65a%22/%3E%0A%3Cpath%20d%3D%22M120%20560%20L330%20380%20L690%20380%20L800%20470%20V560Z%22%20fill%3D%22%23a8c070%22%20opacity%3D%22.55%22/%3E%0A%3Cg%20stroke%3D%22%23f6f1e9%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2214%2010%22%20fill%3D%22none%22%20opacity%3D%22.9%22%3E%3Cpath%20d%3D%22M140%20520%20L330%20392%20L670%20392%20L770%20480%20Z%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22520%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%22392%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22670%22%20cy%3D%22392%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22770%22%20cy%3D%22480%22%20r%3D%227%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%234d6b3a%22%3E%3Cpath%20d%3D%22M60%20360%20l22%20-70%20l22%2070z%22/%3E%3Cpath%20d%3D%22M92%20365%20l18%20-56%20l18%2056z%22/%3E%3Cpath%20d%3D%22M720%20350%20l20%20-64%20l20%2064z%22/%3E%3C/g%3E%0A%3Crect%20x%3D%2280%22%20y%3D%22355%22%20width%3D%226%22%20height%3D%2218%22%20fill%3D%22%235b4632%22/%3E%3Crect%20x%3D%22738%22%20y%3D%22345%22%20width%3D%226%22%20height%3D%2218%22%20fill%3D%22%235b4632%22/%3E%3C/svg%3E",
+  poslovni: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20560%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23b9d9ee%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eaf4fb%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22gl%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237fb4d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b7aa6%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22560%22%20fill%3D%22url%28%23s%29%22/%3E%0A%3Crect%20x%3D%2260%22%20y%3D%22230%22%20width%3D%22150%22%20height%3D%22330%22%20fill%3D%22%23c9d6e0%22/%3E%3Crect%20x%3D%22590%22%20y%3D%22190%22%20width%3D%22170%22%20height%3D%22370%22%20fill%3D%22%23d3dde6%22/%3E%0A%3Cpolygon%20points%3D%22190%2C120%20470%2C60%20470%2C520%20190%2C560%22%20fill%3D%22%23e9eef3%22/%3E%0A%3Cpolygon%20points%3D%22470%2C60%20640%2C120%20640%2C560%20470%2C520%22%20fill%3D%22%23c7d3de%22/%3E%0A%3Cg%20fill%3D%22url%28%23gl%29%22%3E%3Cpolygon%20points%3D%22205%2C148%20455%2C106%20455%2C142%20205%2C184%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C206%20455%2C164%20455%2C200%20205%2C242%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C264%20455%2C222%20455%2C258%20205%2C300%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C322%20455%2C280%20455%2C316%20205%2C358%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C380%20455%2C338%20455%2C374%20205%2C416%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C438%20455%2C396%20455%2C432%20205%2C474%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22205%2C496%20455%2C454%20455%2C490%20205%2C532%22%20opacity%3D%22.95%22/%3E%3Cpolygon%20points%3D%22485%2C92%20625%2C134%20625%2C168%20485%2C126%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C150%20625%2C192%20625%2C226%20485%2C184%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C208%20625%2C250%20625%2C284%20485%2C242%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C266%20625%2C308%20625%2C342%20485%2C300%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C324%20625%2C366%20625%2C400%20485%2C358%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C382%20625%2C424%20625%2C458%20485%2C416%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3Cpolygon%20points%3D%22485%2C440%20625%2C482%20625%2C516%20485%2C474%22%20fill%3D%22%232f6690%22%20opacity%3D%22.9%22/%3E%3C/g%3E%3Crect%20x%3D%220%22%20y%3D%22520%22%20width%3D%22800%22%20height%3D%2240%22%20fill%3D%22%238a96a1%22/%3E%3Crect%20x%3D%220%22%20y%3D%22548%22%20width%3D%22800%22%20height%3D%2212%22%20fill%3D%22%236f7b86%22/%3E%0A%3Cpolygon%20points%3D%22300%2C470%20380%2C455%20380%2C520%20300%2C535%22%20fill%3D%22%23003366%22/%3E%3Crect%20x%3D%22560%22%20y%3D%22500%22%20width%3D%22170%22%20height%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22/%3E%3C/svg%3E",
+  garaza: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20560%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22w%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236f7b86%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234a5560%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22560%22%20fill%3D%22url%28%23w%29%22/%3E%3Crect%20y%3D%220%22%20width%3D%22800%22%20height%3D%2270%22%20fill%3D%22%2338424c%22/%3E%0A%3Cg%20fill%3D%22%23f3f6f8%22%3E%3Crect%20x%3D%2290%22%20y%3D%2224%22%20width%3D%22150%22%20height%3D%2210%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22330%22%20y%3D%2224%22%20width%3D%22150%22%20height%3D%2210%22%20rx%3D%225%22/%3E%3Crect%20x%3D%22570%22%20y%3D%2224%22%20width%3D%22150%22%20height%3D%2210%22%20rx%3D%225%22/%3E%3C/g%3E%0A%3Cpolygon%20points%3D%220%2C420%20800%2C420%20800%2C560%200%2C560%22%20fill%3D%22%232e3740%22/%3E%0A%3Cg%20stroke%3D%22%23f6c945%22%20stroke-width%3D%226%22%3E%3Cline%20x1%3D%22160%22%20y1%3D%22430%22%20x2%3D%22100%22%20y2%3D%22560%22/%3E%3Cline%20x1%3D%22400%22%20y1%3D%22430%22%20x2%3D%22400%22%20y2%3D%22560%22/%3E%3Cline%20x1%3D%22640%22%20y1%3D%22430%22%20x2%3D%22700%22%20y2%3D%22560%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%2359656f%22%3E%3Crect%20x%3D%22120%22%20y%3D%2270%22%20width%3D%2240%22%20height%3D%22350%22/%3E%3Crect%20x%3D%22380%22%20y%3D%2270%22%20width%3D%2240%22%20height%3D%22350%22/%3E%3Crect%20x%3D%22640%22%20y%3D%2270%22%20width%3D%2240%22%20height%3D%22350%22/%3E%3C/g%3E%0A%3Crect%20x%3D%22195%22%20y%3D%22300%22%20width%3D%22170%22%20height%3D%22110%22%20rx%3D%2220%22%20fill%3D%22%231d4f7a%22/%3E%3Crect%20x%3D%22215%22%20y%3D%22270%22%20width%3D%22130%22%20height%3D%2250%22%20rx%3D%2216%22%20fill%3D%22%232b6fa6%22/%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22415%22%20r%3D%2220%22%20fill%3D%22%2314181c%22/%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22415%22%20r%3D%2220%22%20fill%3D%22%2314181c%22/%3E%0A%3Cg%3E%3Crect%20x%3D%22470%22%20y%3D%22310%22%20width%3D%2242%22%20height%3D%22100%22%20rx%3D%228%22%20fill%3D%22%233399cc%22/%3E%3Crect%20x%3D%22478%22%20y%3D%22322%22%20width%3D%2226%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23eaf4fb%22/%3E%3Cpath%20d%3D%22M512%20340%20q30%200%2030%2040%20v20%22%20stroke%3D%22%232c3e50%22%20stroke-width%3D%225%22%20fill%3D%22none%22/%3E%3C/g%3E%0A%3Ctext%20x%3D%22715%22%20y%3D%22205%22%20font-family%3D%22Arial%22%20font-weight%3D%22700%22%20font-size%3D%2260%22%20fill%3D%22%23f3f6f8%22%20opacity%3D%22.85%22%20text-anchor%3D%22middle%22%3E-1%3C/text%3E%3C/svg%3E"
+};
+const LISTINGS = [
+  { cat: 'stanovi', photo: 'glavna', badge: 'Stan · prodaja', price: '147.800 €', alt: '≈ 289.000 KM', title: 'Trosoban stan s balkonom i garažnim mjestom', loc: 'Hrasno, Novo Sarajevo', facts: '78 m² · 3 sobe · 4. kat · lift' },
+  { cat: 'kuce', photo: 'vrata', badge: 'Kuća · prodaja', price: '285.000 €', alt: '≈ 557.400 KM', title: 'Samostojeća kuća s uređenom okućnicom', loc: 'Ilidža, Sarajevo', facts: '165 m² · parcela 620 m² · 2 etaže' },
+  { cat: 'luksuzne', photo: 'hero', badge: 'Luksuzno', price: 'Cijena na upit', alt: '', title: 'Penthouse s krovnom terasom i panoramom grada', loc: 'Centar, Sarajevo', facts: '210 m² · terasa 120 m² · 3 spavaće' },
+  { cat: 'zemljista', photo: 'zemljiste', badge: 'Zemljište', price: '54.000 €', alt: '≈ 105.600 KM', title: 'Građevinsko zemljište, ravan teren, sve komunalije', loc: 'Vogošća, Sarajevo', facts: '820 m² · građevinsko · građ. dozvola' },
+  { cat: 'poslovni', photo: 'poslovni', badge: 'Poslovni · najam', price: '1.200 €/mj.', alt: '', title: 'Uredski prostor u centru, uređen i klimatiziran', loc: 'Centar, Sarajevo', facts: '85 m² · 2. kat · parking' },
+  { cat: 'odmor', photo: 'spavaca', badge: 'Odmor', price: '96.000 €', alt: '≈ 187.800 KM', title: 'Apartman na planini, ski-in / ski-out', loc: 'Jahorina', facts: '54 m² · 4 gosta · dozvola za najam' },
+  { cat: 'garaze', photo: 'garaza', badge: 'Garaža', price: '18.000 €', alt: '≈ 35.200 KM', title: 'Garažno mjesto u podzemnoj garaži s punionicom', loc: 'Ilidža, Sarajevo', facts: '14 m² · razina -1 · video nadzor' },
+  { cat: 'sobe', photo: 'kuhinja', badge: 'Soba · najam', price: '220 €/mj.', alt: '', title: 'Soba blizu fakulteta, režije uključene', loc: 'Bistrik, Sarajevo', facts: '14 m² · zajednička kuhinja · 2 cimera' }
+];
+
+const EUR = 1.95583;
+const fmt = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const AD = [
+  { cat: 'stanovi', tx: 'prodaja', photo: 'glavna', title: 'Trosoban stan s balkonom i garažnim mjestom', city: 'Novo Sarajevo', hood: 'Hrasno', price: 147800, area: 78, rooms: 3, floor: 4, f: ['balkon', 'lift', 'garaža', 'tramvaj'], tags: ['svijetlo', 'mirno'] },
+  { cat: 'stanovi', tx: 'prodaja', photo: 'kuhinja', title: 'Trosoban stan u novogradnji, 2. kat', city: 'Ilidža', hood: 'Stup', price: 139000, area: 72, rooms: 3, floor: 2, f: ['balkon', 'lift', 'parking', 'novogradnja'], tags: ['novo', 'park', 'mirno'] },
+  { cat: 'stanovi', tx: 'prodaja', photo: 'spavaca', title: 'Trosoban stan u centru, renoviran', city: 'Centar', hood: 'Sarajevo', price: 168000, area: 84, rooms: 3, floor: 3, f: ['balkon', 'lift', 'tramvaj'], tags: ['centar', 'renovirano'] },
+  { cat: 'stanovi', tx: 'prodaja', photo: 'trpez', title: 'Dvosoban stan s lođom', city: 'Novi Grad', hood: 'Sarajevo', price: 118000, area: 58, rooms: 2, floor: 0, f: ['lodja', 'parking'], tags: ['mirno'] },
+  { cat: 'stanovi', tx: 'najam', photo: 'vrata', title: 'Namješten dvosoban stan', city: 'Centar', hood: 'Sarajevo', price: 650, area: 55, rooms: 2, floor: 2, f: ['namješteno', 'klima', 'tramvaj', 'lift'], tags: ['centar'] },
+  { cat: 'kuce', tx: 'prodaja', photo: 'vrata', title: 'Samostojeća kuća s uređenom okućnicom', city: 'Ilidža', hood: 'Sarajevo', price: 285000, area: 165, rooms: 5, floor: 0, f: ['garaža', 'okućnica', 'parking'], tags: ['mirno', 'vrt', 'obitelj'] },
+  { cat: 'odmor', tx: 'prodaja', photo: 'spavaca', title: 'Apartman ski-in / ski-out', city: 'Jahorina', hood: 'Pale', price: 96000, area: 54, rooms: 2, floor: 1, f: ['ski', 'parking', 'balkon'], tags: ['planina', 'ski'] },
+  { cat: 'zemljista', tx: 'prodaja', photo: 'zemljiste', title: 'Građevinsko zemljište, ravan teren', city: 'Vogošća', hood: 'Sarajevo', price: 54000, area: 820, rooms: 0, floor: 0, f: ['struja', 'voda', 'građevinska dozvola'], tags: ['ravno', 'mirno'] },
+  { cat: 'poslovni', tx: 'najam', photo: 'poslovni', title: 'Uredski prostor, uređen i klimatiziran', city: 'Centar', hood: 'Sarajevo', price: 1200, area: 85, rooms: 0, floor: 2, f: ['klima', 'parking', 'lift'], tags: ['centar'] },
+  { cat: 'sobe', tx: 'najam', photo: 'kuhinja', title: 'Soba blizu fakulteta, režije uključene', city: 'Bistrik', hood: 'Sarajevo', price: 220, area: 14, rooms: 1, floor: 1, f: ['namješteno', 'fakultet', 'režije'], tags: ['student'] }
+];
+const CITY = ['Novo Sarajevo', 'Ilidža', 'Vogošća', 'Novi Grad', 'Bistrik', 'Hrasno', 'Jahorina', 'Sarajevo', 'Centar', 'Mostar', 'Zagreb', 'Beograd'];
+const parseQ = (q) => {
+  const t = q.toLowerCase();
+  const has = (...w) => w.some((x) => t.indexOf(x) !== -1);
+  const p = { chips: [], f: [], tags: [] };
+  if (has('zemljište', 'zemljiste', 'parcel')) p.cat = 'zemljista';
+  else if (has('apartman', 'vikendic', 'jahorin', 'bjelašnic', 'ski-in', 'ski in')) p.cat = 'odmor';
+  else if (has('kuća', 'kuca', 'kuću', 'vila')) p.cat = 'kuce';
+  else if (has('ured', 'lokal', 'poslovn')) p.cat = 'poslovni';
+  else if (/(^|[^a-zčćšđž])(stan|stana|stanu|garsonier\w*|\w*soban|\w*sobni)([^a-zčćšđž]|$)/.test(t)) p.cat = 'stanovi';
+  else if (/(^|[^a-zčćšđž])(soba|sobu|sobe|cimer\w*)([^a-zčćšđž]|$)|student/.test(t)) p.cat = 'sobe';
+  else if (has('garaž', 'garaz')) p.cat = 'garaze';
+  p.tx = (has('najam', 'iznajm', 'zakup', 'mjesečno', '/mj') || p.cat === 'sobe') ? 'najam' : 'prodaja';
+  let m = t.match(/(\d)\s*[- ]?\s*(sob|soban|sobn)/);
+  if (m) p.rooms = parseInt(m[1], 10);
+  else if (has('garsonier')) p.rooms = 1;
+  else if (has('jednosoban')) p.rooms = 1;
+  else if (has('dvosoban')) p.rooms = 2;
+  else if (has('trosoban')) p.rooms = 3;
+  else if (has('četverosoban', 'cetverosoban')) p.rooms = 4;
+  m = t.match(/(?:do|ispod|max(?:imalno)?|najviše|budžet)\s*(\d[\d.,]*)\s*(k|€|eur|km|maraka)?/);
+  if (m) {
+    let v = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+    const u = m[2] || '';
+    if (u === 'k') v *= 1000;
+    if (u === 'km' || u === 'maraka') v = Math.round(v / EUR);
+    if (v < 1000 && !u && p.tx === 'prodaja') v *= 1000;
+    p.max = v;
+  }
+  m = t.match(/(?:od|najmanje|min\.?)\s*(\d+)\s*(?:m2|m²|kvadrat)/);
+  if (m) p.minArea = parseInt(m[1], 10);
+  CITY.forEach((c) => { if (!p.city && t.indexOf(c.toLowerCase().slice(0, Math.min(5, c.length - 1)).trim()) !== -1) p.city = c; });
+  if (t.indexOf('sarajev') !== -1 && !p.city) p.city = 'Sarajevo';
+  const feat = [['balkon', 'balkon'], ['lift', 'lift'], ['parking', 'parking'], ['garaž', 'garaža'], ['garaz', 'garaža'], ['klim', 'klima'], ['namješten', 'namješteno'], ['namjesten', 'namješteno'], ['tramvaj', 'tramvaj'], ['novogradnj', 'novogradnja'], ['lođ', 'lodja'], ['okućnic', 'okućnica'], ['fakultet', 'fakultet'], ['režij', 'režije'], ['ski', 'ski'], ['građevinsk', 'građevinska dozvola']];
+  feat.forEach((x) => { if (t.indexOf(x[0]) !== -1 && p.f.indexOf(x[1]) === -1) p.f.push(x[1]); });
+  if (has('ne u prizemlju', 'nije prizemlje', 'ne prizemlj', 'iznad prizemlja')) p.notGround = true;
+  [['mirn', 'mirno'], ['svijetl', 'svijetlo'], ['park', 'park'], ['centar', 'centar'], ['obitelj', 'obitelj'], ['novo', 'novo']].forEach((x) => { if (t.indexOf(x[0]) !== -1 && p.tags.indexOf(x[1]) === -1) p.tags.push(x[1]); });
+  return p;
+};
+const runQ = (q) => {
+  const p = parseQ(q);
+  const chips = [];
+  const CL = { stanovi: 'Stanovi', kuce: 'Kuće', zemljista: 'Zemljišta', odmor: 'Apartmani i odmor', poslovni: 'Poslovni prostori', sobe: 'Sobe', garaze: 'Garaže' };
+  if (p.cat) chips.push({ k: 'Kategorija', v: CL[p.cat] });
+  chips.push({ k: 'Ponuda', v: p.tx === 'najam' ? 'Najam' : 'Prodaja' });
+  if (p.rooms) chips.push({ k: 'Sobe', v: String(p.rooms) });
+  if (p.city) chips.push({ k: 'Lokacija', v: p.city });
+  if (p.max) chips.push({ k: 'Cijena do', v: fmt(p.max) + (p.tx === 'najam' ? ' €/mj.' : ' €') });
+  if (p.minArea) chips.push({ k: 'Površina od', v: p.minArea + ' m²' });
+  p.f.forEach((x) => chips.push({ k: 'Sadržaj', v: x }));
+  if (p.notGround) chips.push({ k: 'Kat', v: 'ne prizemlje' });
+  p.tags.forEach((x) => chips.push({ k: 'Opis (semantika)', v: x }));
+  const res = [];
+  AD.forEach((a) => {
+    if (p.cat && a.cat !== p.cat) return;
+    if (a.tx !== p.tx) return;
+    let score = 50; const why = []; const miss = [];
+    if (p.city) { if (a.city === p.city || a.hood === p.city) { score += 12; why.push('lokacija ' + p.city); } else if (p.city === 'Sarajevo' && ['Novo Sarajevo', 'Ilidža', 'Vogošća', 'Novi Grad', 'Bistrik', 'Centar', 'Hrasno'].indexOf(a.city) !== -1) { score += 8; } else { score -= 20; miss.push('druga lokacija'); } }
+    if (p.rooms) { if (a.rooms === p.rooms) { score += 12; why.push(p.rooms + ' sobe'); } else { score -= 12; miss.push(a.rooms + ' sobe umjesto ' + p.rooms); } }
+    if (p.max) { if (a.price <= p.max) { score += 12; why.push('cijena u budžetu'); } else if (a.price <= p.max * 1.12) { score -= 6; miss.push('cijena ' + Math.round((a.price / p.max - 1) * 100) + '% iznad budžeta'); } else { score -= 30; miss.push('iznad budžeta'); } }
+    if (p.minArea) { if (a.area >= p.minArea) { score += 6; why.push('površina ' + a.area + ' m²'); } else { score -= 10; miss.push('manja površina'); } }
+    p.f.forEach((x) => { if (a.f.indexOf(x) !== -1) { score += 5; why.push(x); } else { score -= 7; miss.push('nema: ' + x); } });
+    if (p.notGround) { if (a.floor >= 1) { score += 4; why.push('nije prizemlje'); } else { score -= 12; miss.push('prizemlje'); } }
+    p.tags.forEach((x) => { if (a.tags.indexOf(x) !== -1) { score += 3; why.push('opis: ' + x); } });
+    if (score < 38) return;
+    res.push({ a: a, score: Math.min(99, score), why: why, miss: miss });
+  });
+  res.sort((x, y) => y.score - x.score);
+  return { p: p, chips: chips, res: res.slice(0, 6) };
+};
+const EXAMPLES = [
+  'Trosoban stan u Sarajevu do 150.000 € s balkonom, ne u prizemlju, mirna lokacija',
+  'Kuća s okućnicom i garažom u Ilidži',
+  'Namješten stan za najam u centru, blizu tramvaja, do 700 €',
+  'Apartman na Jahorini ski-in',
+  'Soba za studenta, režije uključene, do 250 €'
+];
+class Component extends DCLogic {
+  state = { tab: 'prodaja', cat: 'stanovi', lcat: 'sve', q: '', done: '' };
+  renderVals() {
+    const { tab, cat, lcat } = this.state;
+    const cur = CATS.find((c) => c.id === cat);
+    const cats = CATS.map((c) => ({
+      label: c.label,
+      icon: iconUri(c.icon),
+      selected: c.id === cat,
+      style: c.id === cat ? 'background:#d3e8f5;box-shadow:inset 0 -4px 0 #3399cc;' : 'background:#eaf4fb;box-shadow:none;',
+      pick: () => this.setState({ cat: c.id })
+    }));
+    const tdefs = [{ id: 'prodaja', label: 'Prodaja' }, { id: 'najam', label: 'Najam' }, { id: 'trazim', label: 'Tražim' }];
+    const tabs = tdefs.map((d) => ({
+      label: d.label,
+      selected: tab === d.id,
+      style: tab === d.id ? 'background:#ffffff;box-shadow:inset 0 3px 0 #3399cc;' : 'background:#eaf4fb;box-shadow:none;',
+      pick: () => this.setState({ tab: d.id })
+    }));
+    const priceLabel = tab === 'najam' ? (cat === 'sobe' || cat === 'garaze' ? 'Najamnina do (€/mj.)' : 'Cijena do (€/mj.)') : 'Cijena do (€)';
+    const lt = [{ id: 'sve', label: 'Sve kategorije' }].concat(CATS.filter((c) => LISTINGS.some((l) => l.cat === c.id)).map((c) => ({ id: c.id, label: c.label })));
+    const listTabs = lt.map((x) => ({
+      label: x.label,
+      selected: lcat === x.id,
+      style: lcat === x.id ? 'background:#003366;color:#ffffff;' : 'background:#ffffff;color:#003366;',
+      pick: () => this.setState({ lcat: x.id })
+    }));
+    const listings = LISTINGS.filter((l) => lcat === 'sve' || l.cat === lcat).map((l) => {
+      const c = CATS.find((x) => x.id === l.cat);
+      return {
+        img: l.photo ? PH[l.photo] : iconUri(c.icon),
+        imgStyle: l.photo ? 'width:100%;height:100%;object-fit:cover;display:block' : 'height:64%;width:auto;display:block;opacity:.9',
+        alt: l.photo ? c.label : '',
+        badge: l.badge,
+        price: l.price,
+        priceAlt: l.alt,
+        title: l.title,
+        loc: l.loc,
+        facts: l.facts
+      };
+    });
+    const ai = this.state.done ? runQ(this.state.done) : null;
+    const aiResults = ai ? ai.res.map((r) => {
+      const a = r.a; const c = CATS.find((x) => x.id === a.cat);
+      const exact = r.miss.length === 0;
+      return {
+        img: a.photo ? PH[a.photo] : iconUri(c.icon),
+        imgStyle: a.photo ? 'width:100%;height:100%;object-fit:cover;display:block' : 'height:64%;width:auto;display:block;opacity:.9',
+        match: (exact ? 'Poklapanje ' : 'Blizu · ') + r.score + '%',
+        matchStyle: exact ? 'background:#003366;color:#ffffff' : 'background:#ffffff;color:#003366',
+        price: a.tx === 'najam' ? fmt(a.price) + ' €/mj.' : fmt(a.price) + ' €',
+        priceAlt: a.tx === 'najam' ? '' : '≈ ' + fmt(Math.round(a.price * EUR / 100) * 100) + ' KM',
+        title: a.title,
+        loc: a.hood + ', ' + a.city,
+        facts: (a.area + ' m²') + (a.rooms ? ' · ' + a.rooms + ' sobe' : '') + (a.floor ? ' · ' + a.floor + '. kat' : ''),
+        why: exact ? ('Poklapa: ' + r.why.join(', ')) : ('Razlika: ' + r.miss.join('; ') + (r.why.length ? ' · Poklapa: ' + r.why.join(', ') : ''))
+      };
+    }) : [];
+    const aiNote = ai ? (ai.res.length === 0 ? 'Nema oglasa koji odgovaraju. Pokušajte ublažiti kriterije.' : (ai.res.some((r) => r.miss.length === 0) ? 'Prvo su točna poklapanja, zatim bliski rezultati s navedenom razlikom.' : 'Nema točnih poklapanja – prikazani su najbliži rezultati s navedenom razlikom.')) : '';
+    return {
+      aiQ: this.state.q,
+      aiOnInput: (e) => this.setState({ q: e.target.value }),
+      aiSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ done: this.state.q.trim() }); },
+      aiExamples: EXAMPLES.map((x) => ({ label: x.length > 44 ? x.slice(0, 42) + '…' : x, pick: () => this.setState({ q: x, done: x }) })),
+      aiHas: !!ai,
+      aiDone: this.state.done,
+      aiChips: ai ? ai.chips : [],
+      aiResults: aiResults,
+      aiNote: aiNote,
+      aiCount: ai ? ai.res.length + ' rezultata' : '',
+      cats: cats,
+      tabs: tabs,
+      listTabs: listTabs,
+      listings: listings,
+      catLabel: cur.label,
+      typeLabel: cur.type,
+      typeOptions: cur.types,
+      areaLabel: cur.area,
+      chips: cur.chips,
+      priceLabel: priceLabel,
+      ctaLabel: tab === 'trazim' ? 'Objavi potražnju' : 'Traži nekretnine',
+      heroLine: 'Stanovi, kuće, zemljišta i poslovni prostori za prodaju i najam u BiH, Hrvatskoj, Crnoj Gori i Srbiji.'
+    };
+  }
+}
+</script>
+</body>
+</html>

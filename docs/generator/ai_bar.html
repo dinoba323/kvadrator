@@ -1,0 +1,12 @@
+<form onSubmit="{{aiSubmit}}" style="margin:0 0 20px;max-width:880px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#ffffff;border-radius:20px;padding:10px 10px 10px 20px;box-shadow:0 18px 44px rgba(0,30,60,0.3)">
+<svg viewBox="-40 -32 80 64" width="30" height="24" aria-hidden="true" style="flex:none"><polygon fill="#3399cc" points="0,-26 14,-18 0,-10 -14,-18"/><polygon fill="#003366" points="-18,-8 -4,0 -18,8 -32,0"/><polygon fill="#003366" points="18,-8 32,0 18,8 4,0"/><polygon fill="#3399cc" points="0,10 14,18 0,26 -14,18"/></svg>
+<label for="ai-q" style="position:absolute;left:-9999px">Opišite što tražite</label>
+<input id="ai-q" type="text" value="{{aiQ}}" onInput="{{aiOnInput}}" placeholder="Opišite što tražite, npr. trosoban stan u Sarajevu do 150.000 € s balkonom, mirna lokacija" style="flex:1 1 320px;min-width:0;height:52px;border:0;outline:0;font-size:17px;font-family:inherit;color:#003366;background:transparent">
+<button type="submit" style="height:52px;padding:0 28px;background:#003366;color:#ffffff;border:0;border-radius:12px;cursor:pointer;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Pretraži pametno</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px;font-size:14px;color:#d3e8f5">
+<span>Pokušajte:</span>
+<sc-for list="{{aiExamples}}" as="ex" hint-placeholder-count="4"><button type="button" onClick="{{ex.pick}}" style="cursor:pointer;padding:6px 14px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.45);border-radius:999px;font-family:inherit;font-size:14px">{{ex.label}}</button></sc-for>
+</div>
+</form>

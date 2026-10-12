@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<title>Kvadrator – početna</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Questrial&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#003366}
+a:hover{text-decoration:underline}
+a.tile{transition:transform .2s,background .2s}
+a.tile:hover{background:#d3e8f5;transform:translateY(-4px);text-decoration:none}
+a.card{transition:transform .2s,box-shadow .2s}
+a.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,51,102,0.18);text-decoration:none}
+@media (max-width:900px){.hero-art{display:none}}
+</style>
+</helmet>
+<div style="background:#ffffff;color:#003366;font-family:'Century Gothic','CenturyGothic','Questrial','Montserrat',sans-serif;font-size:16px;line-height:1.5">
+
+<header style="background:#ffffff;border-bottom:1px solid #d3e8f5">
+<div style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 40px">
+<a href="Main.dc.html" aria-label="Kvadrator – početna" style="display:flex"><img src="/_blob/db01becbf9b554025d9cb674cfedd416" alt="Kvadrator" style="height:44px;width:auto;display:block"></a>
+<nav aria-label="Glavna navigacija" style="display:flex;flex-wrap:wrap;gap:0 28px;flex-grow:1;font-size:15px">
+<a href="Oglas.dc.html" style="padding:12px 0;text-decoration:none">Prodaja</a>
+<a href="Oglas.dc.html" style="padding:12px 0;text-decoration:none">Najam</a>
+<a href="#kategorije" style="padding:12px 0;text-decoration:none">Novogradnja</a>
+<a href="#pretraga" style="padding:12px 0;text-decoration:none">Tražim stan</a>
+</nav>
+<a href="#koraci" style="display:inline-flex;align-items:center;min-height:44px;padding:0 22px;background:#003366;color:#ffffff;text-decoration:none;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;border-radius:10px;box-sizing:border-box">Objavi oglas</a>
+</div>
+</header>
+
+<section style="position:relative;overflow:hidden;background:#003366">
+<img src="/_blob/03ed2fc6f7da827314687abd7401dcbf" alt="Dnevni boravak sa izlazom na balkon" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(0,51,102,0.84) 0%,rgba(0,51,102,0.5) 50%,rgba(0,51,102,0.1) 100%)"></div>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:96px 24px 104px">
+<p style="margin:0 0 16px;font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:#d3e8f5">Oglasnik nekretnina</p>
+<h1 style="margin:0 0 12px;max-width:640px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:56px;line-height:1.08;color:#ffffff">Pronađite svoj <span style="color:#3399cc">kvadrat</span>.</h1>
+<p style="margin:0 0 32px;max-width:520px;font-size:18px;line-height:1.5;color:#ffffff">Stanovi za prodaju i najam, od privatnih oglašivača i agencija – s podacima koje tražite prije prvog poziva.</p>
+<div id="pretraga" aria-label="Pretraga stanova" style="background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 24px 56px rgba(0,30,60,0.35)">
+<div role="tablist" aria-label="Vrsta pretrage" style="display:flex;flex-wrap:wrap;background:#eaf4fb">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="appearance:none;cursor:pointer;min-height:58px;padding:0 30px;border:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px;color:#003366;{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+<div style="flex:2 1 240px;display:flex;flex-direction:column;gap:6px">
+<label for="f-lok" style="font-size:14px;font-weight:700">Lokacija</label>
+<input id="f-lok" type="text" placeholder="Grad, općina ili kvart" style="height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #5f7f9f;border-radius:10px;font-size:16px;font-family:inherit;color:#003366;background:#ffffff;width:100%">
+</div>
+<div style="flex:1 1 180px;display:flex;flex-direction:column;gap:6px">
+<label for="f-tip" style="font-size:14px;font-weight:700">Tip stana</label>
+<select id="f-tip" style="height:52px;box-sizing:border-box;padding:0 8px;border:1px solid #5f7f9f;border-radius:10px;font-size:16px;font-family:inherit;color:#003366;background:#ffffff;width:100%">
+<option>Svi tipovi</option>
+<option>Garsonijera</option>
+<option>Jednosobni</option>
+<option>Dvosobni</option>
+<option>Trosobni</option>
+<option>Četverosobni i veći</option>
+<option>Penthouse</option>
+</select>
+</div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px">
+<label for="f-cij" style="font-size:14px;font-weight:700">{{priceLabel}}</label>
+<input id="f-cij" type="text" inputmode="numeric" placeholder="KM" style="height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #5f7f9f;border-radius:10px;font-size:16px;font-family:inherit;color:#003366;background:#ffffff;width:100%">
+</div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column;gap:6px">
+<label for="f-pov" style="font-size:14px;font-weight:700">Površina od</label>
+<input id="f-pov" type="text" inputmode="numeric" placeholder="m²" style="height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #5f7f9f;border-radius:10px;font-size:16px;font-family:inherit;color:#003366;background:#ffffff;width:100%">
+</div>
+<button type="button" style="flex:1 1 160px;height:52px;padding:0 24px;background:#003366;color:#ffffff;border:0;border-radius:10px;cursor:pointer;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">{{ctaLabel}}</button>
+</div>
+<div style="padding:0 24px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;color:#4a5f75">
+<span>Brzi filteri:</span>
+<a href="#" style="padding:6px 14px;background:#eaf4fb;border-radius:999px;text-decoration:none">Novogradnja</a>
+<a href="#" style="padding:6px 14px;background:#eaf4fb;border-radius:999px;text-decoration:none">Namješteno</a>
+<a href="#" style="padding:6px 14px;background:#eaf4fb;border-radius:999px;text-decoration:none">Lift</a>
+<a href="#" style="padding:6px 14px;background:#eaf4fb;border-radius:999px;text-decoration:none">Parking</a>
+<a href="#" style="margin-left:auto;font-weight:700">Napredna pretraga ›</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="izdvojeno" style="margin-top:0;background:#f6f1e9;padding:88px 24px">
+<div style="max-width:1200px;margin:0 auto">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:36px">
+<div><h2 style="margin:0 0 6px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:36px;line-height:1.15">Izdvojeni oglasi</h2><p style="margin:0;color:#4a5f75;font-size:18px">Stanovi koje su oglašivači istaknuli ovog tjedna.</p></div>
+<a href="Oglas.dc.html" style="font-weight:700;color:#003366">Svi oglasi ›</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+
+<a class="card" href="Oglas.dc.html" style="flex:1 1 260px;display:flex;flex-direction:column;background:#ffffff;border-radius:20px;overflow:hidden;color:#003366;text-decoration:none;box-shadow:0 8px 24px rgba(0,51,102,0.10)">
+<div style="position:relative;height:220px;background:#d3e8f5;display:flex;align-items:center;justify-content:center">
+<img src="/_blob/baef19d89c66362f9005d47c1b904feb" alt="Dnevni boravak" style="width:100%;height:100%;object-fit:cover;display:block">
+<span style="position:absolute;left:12px;top:12px;padding:5px 12px;background:#003366;color:#ffffff;font-size:13px;font-weight:700;border-radius:10px">Sniženo −5%</span>
+<span style="position:absolute;right:12px;top:12px;width:40px;height:40px;background:#ffffff;border-radius:999px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#003366" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Spremi oglas"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+</div>
+<div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px">289.000 KM</span>
+<span style="font-weight:700;font-size:16px">Trosoban stan s balkonom i garažom</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4a5f75"><svg viewBox="0 0 64 48" width="14" height="10" aria-hidden="true"><polygon fill="#3399cc" points="64,24 32,48 0,24 32,0"/></svg>Novo Sarajevo, Sarajevo</span>
+<div style="margin-top:10px;padding-top:12px;border-top:1px solid #e8dfd0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:#1d3a57;font-weight:700"><span>78 m²</span><span>3 sobe</span><span>4. kat</span></div>
+</div>
+</a>
+
+<a class="card" href="#" style="flex:1 1 260px;display:flex;flex-direction:column;background:#ffffff;border-radius:20px;overflow:hidden;color:#003366;text-decoration:none;box-shadow:0 8px 24px rgba(0,51,102,0.10)">
+<div style="position:relative;height:220px;background:#eaf4fb;display:flex;align-items:center;justify-content:center">
+<img src="/_blob/8b49a11c7921463f7e5817789a33471d" alt="Spavaća soba" style="width:100%;height:100%;object-fit:cover;display:block">
+<span style="position:absolute;left:12px;top:12px;padding:5px 12px;background:#003366;color:#ffffff;font-size:13px;font-weight:700;border-radius:10px">Najam</span>
+<span style="position:absolute;right:12px;top:12px;width:40px;height:40px;background:#ffffff;border-radius:999px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#003366" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Spremi oglas"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+</div>
+<div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px">450 KM/mj.</span>
+<span style="font-weight:700;font-size:16px">Namještena garsonijera u centru</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4a5f75"><svg viewBox="0 0 64 48" width="14" height="10" aria-hidden="true"><polygon fill="#3399cc" points="64,24 32,48 0,24 32,0"/></svg>Centar, Sarajevo</span>
+<div style="margin-top:10px;padding-top:12px;border-top:1px solid #e8dfd0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:#1d3a57;font-weight:700"><span>28 m²</span><span>1 soba</span><span>2. kat</span></div>
+</div>
+</a>
+
+<a class="card" href="#" style="flex:1 1 260px;display:flex;flex-direction:column;background:#ffffff;border-radius:20px;overflow:hidden;color:#003366;text-decoration:none;box-shadow:0 8px 24px rgba(0,51,102,0.10)">
+<div style="position:relative;height:220px;background:#d3e8f5;display:flex;align-items:center;justify-content:center">
+<img src="/_blob/69e6620cff7190393a17e00fd7c16105" alt="Kuhinja" style="width:100%;height:100%;object-fit:cover;display:block">
+<span style="position:absolute;left:12px;top:12px;padding:5px 12px;background:#003366;color:#ffffff;font-size:13px;font-weight:700;border-radius:10px">Novogradnja</span>
+<span style="position:absolute;right:12px;top:12px;width:40px;height:40px;background:#ffffff;border-radius:999px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#003366" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Spremi oglas"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+</div>
+<div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px">238.500 KM</span>
+<span style="font-weight:700;font-size:16px">Dvosoban stan u novogradnji</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4a5f75"><svg viewBox="0 0 64 48" width="14" height="10" aria-hidden="true"><polygon fill="#3399cc" points="64,24 32,48 0,24 32,0"/></svg>Ilidža, Sarajevo</span>
+<div style="margin-top:10px;padding-top:12px;border-top:1px solid #e8dfd0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:#1d3a57;font-weight:700"><span>62 m²</span><span>2 sobe</span><span>3. kat</span></div>
+</div>
+</a>
+
+<a class="card" href="#" style="flex:1 1 260px;display:flex;flex-direction:column;background:#ffffff;border-radius:20px;overflow:hidden;color:#003366;text-decoration:none;box-shadow:0 8px 24px rgba(0,51,102,0.10)">
+<div style="position:relative;height:220px;background:#eaf4fb;display:flex;align-items:center;justify-content:center">
+<img src="/_blob/da8d9785eee65bdb7344c5cb5ea8dd30" alt="Dnevni boravak s trpezarijom" style="width:100%;height:100%;object-fit:cover;display:block">
+<span style="position:absolute;left:12px;top:12px;padding:5px 12px;background:#003366;color:#ffffff;font-size:13px;font-weight:700;border-radius:10px">Privatni oglašivač</span>
+<span style="position:absolute;right:12px;top:12px;width:40px;height:40px;background:#ffffff;border-radius:999px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#003366" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Spremi oglas"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+</div>
+<div style="padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px">168.000 KM</span>
+<span style="font-weight:700;font-size:16px">Jednoiposoban stan, useljiv odmah</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4a5f75"><svg viewBox="0 0 64 48" width="14" height="10" aria-hidden="true"><polygon fill="#3399cc" points="64,24 32,48 0,24 32,0"/></svg>Grbavica, Sarajevo</span>
+<div style="margin-top:10px;padding-top:12px;border-top:1px solid #e8dfd0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:#1d3a57;font-weight:700"><span>41 m²</span><span>1,5 soba</span><span>1. kat</span></div>
+</div>
+</a>
+
+</div>
+<p style="margin:24px 0 0;font-size:14px;color:#4a5f75">Primjeri oglasa i fotografije su ilustrativni.</p>
+</div>
+</section>
+
+<section id="kategorije" style="position:relative;overflow:hidden;background:#ffffff;border-top:1px solid #e8dfd0">
+<svg viewBox="-72 -10 144 162" width="260" height="293" aria-hidden="true" style="position:absolute;right:-70px;top:-60px"><polygon fill="#eaf4fb" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/><polygon fill="#eaf4fb" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/><polygon fill="#f6f1e9" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/></svg>
+<div style="position:relative;max-width:1200px;margin:0 auto;padding:56px 24px 72px">
+<h2 style="margin:0 0 8px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:28px;line-height:1.15">Pretražite po vrsti nekretnine</h2>
+<p style="margin:0 0 24px;color:#4a5f75;font-size:16px">Odaberite kategoriju i suzite pretragu na ono što tražite.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+
+<a class="tile" href="Oglas.dc.html" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 -8 144 158" width="56" height="61">
+<polygon fill="#3399cc" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/>
+<polygon fill="#3399cc" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/>
+<polygon fill="#003366" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/>
+<polygon fill="#003366" points="-50.0,41.5 -50.0,67.5 -24.0,52.5 -24.0,26.5"/>
+<polygon fill="#003366" points="24.0,26.5 24.0,52.5 50.0,67.5 50.0,41.5"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Stanovi</span>
+<span style="font-size:14px;color:#4a5f75">Prodaja i najam</span>
+</a>
+
+<a class="tile" href="#" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 -12 144 182" width="56" height="70">
+<polygon fill="#3399cc" points="-5.8,36.0 -5.8,88.0 -63.1,121.0 -63.1,69.0"/>
+<polygon fill="#3399cc" points="5.8,36.0 5.8,88.0 63.1,121.0 63.1,69.0"/>
+<polygon fill="#003366" points="57.2,131.1 0.0,164.1 -57.2,131.1 0.0,98.1"/>
+<polygon fill="#003366" points="-66.1,32.8 0.0,-5.4 66.1,32.8 66.1,58.8 0.0,20.6 -66.1,58.8"/>
+<polygon fill="#003366" points="-46.0,71.2 -46.0,95.2 -24.0,82.5 -24.0,58.5"/>
+<polygon fill="#003366" points="24.0,58.5 24.0,82.5 46.0,95.2 46.0,71.2"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Kuće</span>
+<span style="font-size:14px;color:#4a5f75">Prodaja i najam</span>
+</a>
+
+<a class="tile" href="#" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 -8 144 158" width="56" height="61">
+<polygon fill="#3399cc" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/>
+<polygon fill="#3399cc" points="5.8,38.0 5.8,66.0 63.1,99.1 63.1,71.1"/>
+<polygon fill="#3399cc" points="5.8,10.0 5.8,32.0 35.9,49.4 35.9,27.4"/>
+<polygon fill="#003366" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Novogradnja</span>
+<span style="font-size:14px;color:#4a5f75">Stanovi u izgradnji</span>
+</a>
+
+<a class="tile" href="#" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 -16 144 202" width="56" height="78">
+<polygon fill="#3399cc" points="-5.8,-10.0 -5.8,102.0 -63.1,135.0 -63.1,23.0"/>
+<polygon fill="#3399cc" points="5.8,-10.0 5.8,102.0 63.1,135.0 63.1,23.0"/>
+<polygon fill="#003366" points="57.2,145.1 0.0,178.1 -57.2,145.1 0.0,112.1"/>
+<polygon fill="#ffffff" points="-52.0,30.6 -52.0,50.6 -36.0,41.4 -36.0,21.4"/>
+<polygon fill="#ffffff" points="-28.0,16.8 -28.0,36.8 -12.0,27.6 -12.0,7.6"/>
+<polygon fill="#ffffff" points="12.0,7.6 12.0,27.6 28.0,36.8 28.0,16.8"/>
+<polygon fill="#ffffff" points="36.0,21.4 36.0,41.4 52.0,50.6 52.0,30.6"/>
+<polygon fill="#ffffff" points="-52.0,64.6 -52.0,84.6 -36.0,75.4 -36.0,55.4"/>
+<polygon fill="#ffffff" points="-28.0,50.8 -28.0,70.8 -12.0,61.6 -12.0,41.6"/>
+<polygon fill="#ffffff" points="12.0,41.6 12.0,61.6 28.0,70.8 28.0,50.8"/>
+<polygon fill="#ffffff" points="36.0,55.4 36.0,75.4 52.0,84.6 52.0,64.6"/>
+<polygon fill="#ffffff" points="-52.0,98.6 -52.0,118.6 -36.0,109.4 -36.0,89.4"/>
+<polygon fill="#ffffff" points="-28.0,84.8 -28.0,104.8 -12.0,95.6 -12.0,75.6"/>
+<polygon fill="#ffffff" points="12.0,75.6 12.0,95.6 28.0,104.8 28.0,84.8"/>
+<polygon fill="#ffffff" points="36.0,89.4 36.0,109.4 52.0,118.6 52.0,98.6"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Poslovni prostori</span>
+<span style="font-size:14px;color:#4a5f75">Uredi i lokali</span>
+</a>
+
+<a class="tile" href="#" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 40 144 112" width="56" height="44">
+<polygon fill="#3399cc" points="-5.8,52.0 -5.8,78.0 -63.1,111.0 -63.1,85.0"/>
+<polygon fill="#3399cc" points="5.8,52.0 5.8,78.0 63.1,111.0 63.1,85.0"/>
+<polygon fill="#003366" points="63.0,109.2 0.0,145.6 -63.0,109.2 0.0,72.8"/>
+<polygon fill="#3399cc" points="32.0,109.2 0.0,127.7 -32.0,109.2 0.0,90.7"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Zemljišta</span>
+<span style="font-size:14px;color:#4a5f75">Parcele i placevi</span>
+</a>
+
+<a class="tile" href="#" style="flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 16px;border-radius:20px;background:#eaf4fb;color:#003366;text-decoration:none">
+<div style="height:80px;display:flex;align-items:center;justify-content:center">
+<svg viewBox="-72 -8 144 158" width="56" height="61">
+<polygon fill="#3399cc" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/>
+<polygon fill="#3399cc" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/>
+<polygon fill="#003366" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/>
+<polygon fill="#003366" points="15.0,29.3 15.0,69.3 52.0,90.6 52.0,50.6"/>
+<polygon fill="#ffffff" points="17.0,36.4 17.0,39.6 50.0,58.7 50.0,55.5"/>
+<polygon fill="#ffffff" points="17.0,45.4 17.0,48.6 50.0,67.7 50.0,64.5"/>
+<polygon fill="#ffffff" points="17.0,54.4 17.0,57.6 50.0,76.7 50.0,73.5"/>
+<polygon fill="#ffffff" points="17.0,63.4 17.0,66.6 50.0,85.7 50.0,82.5"/>
+</svg>
+</div>
+<span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:16px">Garaže</span>
+<span style="font-size:14px;color:#4a5f75">Garaže i parkinzi</span>
+</a>
+</div>
+</div>
+</section>
+
+<section id="koraci" style="max-width:1200px;margin:0 auto;padding:72px 24px 96px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 380px;height:480px;border-radius:28px;overflow:hidden;background:#d3e8f5"><img src="/_blob/b14ea19612a9626c69d69027cb7083a8" alt="Svijetao dnevni boravak s izlazom na balkon" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:28px">
+<div><h2 style="margin:0 0 8px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:36px;line-height:1.15">Objavite oglas u tri koraka</h2><p style="margin:0;color:#4a5f75;font-size:18px">Isti obrazac za prodaju i najam; polja koja se ne odnose na vaš oglas se ne prikazuju.</p></div>
+<div style="display:flex;gap:20px;align-items:flex-start">
+<svg viewBox="0 0 64 48" width="64" height="48" role="img" aria-label="Korak 1" style="flex:none"><polygon fill="#003366" points="64,24 32,48 0,24 32,0"/><text x="32" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff" font-family="'Century Gothic','Montserrat',sans-serif">1</text></svg>
+<div><h3 style="margin:0 0 4px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Osnovni podaci</h3><p style="margin:0;color:#4a5f75">Vrsta oglasa, tip stana, cijena, površina, broj soba i lokacija.</p></div>
+</div>
+<div style="display:flex;gap:20px;align-items:flex-start">
+<svg viewBox="0 0 64 48" width="64" height="48" role="img" aria-label="Korak 2" style="flex:none"><polygon fill="#003366" points="64,24 32,48 0,24 32,0"/><text x="32" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff" font-family="'Century Gothic','Montserrat',sans-serif">2</text></svg>
+<div><h3 style="margin:0 0 4px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Detalji i fotografije</h3><p style="margin:0;color:#4a5f75">Kat, stanje, grijanje, energetski razred, balkon i parking – uz fotografije, tlocrt ili video.</p></div>
+</div>
+<div style="display:flex;gap:20px;align-items:flex-start">
+<svg viewBox="0 0 64 48" width="64" height="48" role="img" aria-label="Korak 3" style="flex:none"><polygon fill="#003366" points="64,24 32,48 0,24 32,0"/><text x="32" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff" font-family="'Century Gothic','Montserrat',sans-serif">3</text></svg>
+<div><h3 style="margin:0 0 4px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Objava i upiti</h3><p style="margin:0;color:#4a5f75">Upite primate preko platforme, a status oglasa mijenjate u rezerviran ili prodan.</p></div>
+</div>
+</div>
+</section>
+
+<section style="max-width:1200px;margin:0 auto;padding:24px 24px 72px">
+<h2 style="margin:0 0 40px;max-width:640px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:36px;line-height:1.15">Oglasnik koji vam kaže sve prije prvog poziva</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px;padding:28px;background:#eaf4fb;border-radius:20px"><div style="width:72px;height:72px;background:#ffffff;border-radius:18px;display:flex;align-items:center;justify-content:center"><svg viewBox="-60 -4 120 132" width="40" height="44" aria-hidden="true"><polygon fill="#003366" points="52.0,30.0 0.0,60.0 -52.0,30.0 0.0,0.0"/><polygon fill="#3399cc" points="52.0,62.0 0.0,92.0 -52.0,62.0 0.0,32.0"/><polygon fill="#003366" points="52.0,94.0 0.0,124.0 -52.0,94.0 0.0,64.0"/></svg></div><h3 style="margin:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Podaci na prvom mjestu</h3><p style="margin:0;color:#1d3a57">Kat, grijanje, energetski razred, pričuva i pravni status – sve je u oglasu, ne tek na telefonu.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px;padding:28px;background:#f6f1e9;border-radius:20px"><div style="width:72px;height:72px;background:#ffffff;border-radius:18px;display:flex;align-items:center;justify-content:center"><svg viewBox="-72 -8 144 158" width="40" height="44" aria-hidden="true"><polygon fill="#3399cc" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/><polygon fill="#3399cc" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/><polygon fill="#003366" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/><polygon fill="#ffffff" points="-50.0,41.5 -50.0,67.5 -24.0,52.5 -24.0,26.5"/><polygon fill="#ffffff" points="24.0,26.5 24.0,52.5 50.0,67.5 50.0,41.5"/></svg></div><h3 style="margin:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Fotografije koje govore</h3><p style="margin:0;color:#1d3a57">Galerija, tlocrt i video uz svaki oglas, da stan upoznate prije razgledanja.</p></div>
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px;padding:28px;background:#eaf4fb;border-radius:20px"><div style="width:72px;height:72px;background:#ffffff;border-radius:18px;display:flex;align-items:center;justify-content:center"><svg viewBox="-72 -8 144 158" width="40" height="44" aria-hidden="true"><polygon fill="#3399cc" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/><polygon fill="#3399cc" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/><polygon fill="#003366" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/></svg></div><h3 style="margin:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:22px">Direktan kontakt</h3><p style="margin:0;color:#1d3a57">Upit ide odmah privatnom oglašivaču ili agenciji, a status oglasa uvijek je ažuran.</p></div>
+</div>
+</section>
+
+<section style="background:#d3e8f5;overflow:hidden">
+<div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:stretch">
+<div style="flex:1 1 420px;padding:72px 24px;display:flex;flex-direction:column;justify-content:center">
+<h2 style="margin:0 0 16px;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:40px;line-height:1.15">Imate stan za prodaju ili najam?</h2>
+<p style="margin:0 0 28px;font-size:18px;color:#1d3a57;max-width:520px">Objavite oglas besplatno i dođite do kupaca i podstanara koji traže baš takav kvadrat.</p>
+<a href="#koraci" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:52px;padding:0 30px;background:#003366;color:#ffffff;text-decoration:none;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;border-radius:10px">Objavi oglas</a>
+</div>
+<div style="flex:1 1 420px;min-height:340px;position:relative"><img src="/_blob/da8d9785eee65bdb7344c5cb5ea8dd30" alt="Dnevni boravak s trpezarijom" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%)"></div>
+</div>
+</section>
+
+<footer style="background:#ffffff;border-top:1px solid #d3e8f5">
+<div style="max-width:1200px;margin:0 auto;padding:56px 24px 32px;display:flex;flex-wrap:wrap;gap:32px 64px">
+<div style="flex:2 1 280px;display:flex;flex-direction:column;gap:12px">
+<img src="/_blob/db01becbf9b554025d9cb674cfedd416" alt="Kvadrator" style="height:40px;width:auto;align-self:flex-start;display:block">
+<p style="margin:0;color:#4a5f75;max-width:320px">Oglasnik nekretnina: stanovi za prodaju, najam i potražnju.</p>
+</div>
+<div style="flex:1 1 160px;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:700;margin-bottom:8px">Oglasnik</span>
+<a href="Oglas.dc.html" style="padding:6px 0;text-decoration:none">Prodaja stanova</a>
+<a href="Oglas.dc.html" style="padding:6px 0;text-decoration:none">Najam stanova</a>
+<a href="#kategorije" style="padding:6px 0;text-decoration:none">Novogradnja</a>
+<a href="#pretraga" style="padding:6px 0;text-decoration:none">Tražim stan</a>
+</div>
+<div style="flex:1 1 160px;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:700;margin-bottom:8px">Pomoć</span>
+<a href="#koraci" style="padding:6px 0;text-decoration:none">Kako objaviti oglas</a>
+<a href="#" style="padding:6px 0;text-decoration:none">Pravila oglašavanja</a>
+<a href="#" style="padding:6px 0;text-decoration:none">Kontakt</a>
+</div>
+</div>
+<div style="max-width:1200px;margin:0 auto;padding:0 24px 40px;font-size:14px;color:#4a5f75">© 2026 Kvadrator. Sva prava zadržana.</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3300}}'>
+class Component extends DCLogic {
+  state = { tab: 'prodaja' };
+  renderVals() {
+    const cur = this.state.tab;
+    const defs = [
+      { id: 'prodaja', label: 'Prodaja' },
+      { id: 'najam', label: 'Najam' },
+      { id: 'trazim', label: 'Tražim stan' }
+    ];
+    const tabs = defs.map((d) => ({
+      label: d.label,
+      selected: cur === d.id,
+      style: cur === d.id ? 'background:#ffffff;box-shadow:inset 0 3px 0 #3399cc;' : 'background:#eaf4fb;box-shadow:none;',
+      pick: () => this.setState({ tab: d.id })
+    }));
+    return {
+      tabs: tabs,
+      priceLabel: cur === 'najam' ? 'Cijena do (mjesečno)' : 'Cijena do',
+      ctaLabel: cur === 'trazim' ? 'Objavi potražnju' : 'Traži stanove'
+    };
+  }
+}
+</script>
+</body>
+</html>

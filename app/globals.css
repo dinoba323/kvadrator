@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-navy: #003366;
+  --color-blue: #3399cc;
+  --color-sky: #d3e8f5;
+  --color-ice: #eaf4fb;
+  --color-sand: #f6f1e9;
+  --color-line: #e8dfd0;
+  --color-line-soft: #efe7d9;
+  --color-muted: #4a5f75;
+  --color-ink: #1d3a57;
+  --color-field: #5f7f9f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Century Gothic", "CenturyGothic", var(--font-questrial), var(--font-montserrat), sans-serif;
+  --font-display: "Century Gothic", "CenturyGothic", var(--font-montserrat), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--color-navy);
+    text-decoration: underline;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .field {
+    height: 52px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--color-field);
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--color-navy);
+    background: #ffffff;
+    width: 100%;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: var(--color-navy);
+    color: #ffffff;
+    border: 0;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    text-decoration: none;
+  }
+
+  .h-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  /* hover efekti iz dizajna */
+  .cat {
+    transition: transform 0.2s, background 0.2s;
+  }
+  .cat:hover {
+    transform: translateY(-3px);
+    background: var(--color-sky) !important;
+  }
+
+  a.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  a.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(0, 51, 102, 0.18);
+    text-decoration: none;
+  }
+
+  .proj {
+    transition: transform 0.25s;
+  }
+  .proj:hover {
+    transform: translateY(-4px);
+    text-decoration: none;
+  }
+
+  a.tile {
+    transition: transform 0.2s, background 0.2s;
+  }
+  a.tile:hover {
+    background: var(--color-sky);
+    transform: translateY(-4px);
+    text-decoration: none;
+  }
+
+  a.btn {
+    transition: transform 0.2s;
+  }
+  a.btn:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+
+  details.acc > summary {
+    list-style: none;
+  }
+  details.acc > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.acc > summary:hover {
+    color: var(--color-blue);
+  }
+  details.acc[open] .chev {
+    transform: rotate(180deg);
+  }
+  details.acc[open] > summary {
+    border-bottom: 1px solid var(--color-line-soft);
+    margin-bottom: 4px;
+  }
 }
