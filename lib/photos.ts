@@ -1,7 +1,7 @@
 /**
- * Ključevi fotografija iz dizajna. Fotografije (/_blob/...) nisu bile u paketu,
- * pa ih zamjenjuju ilustracije u components/Photo.tsx. Zemljište, poslovni prostor
- * i garaža su SVG ilustracije preuzete iz dizajna.
+ * Ključevi fotografija iz dizajna. Prostorije su prave fotografije preuzete iz
+ * Claude Design platna (public/photos); zemljište, poslovni prostor i garaža su
+ * SVG ilustracije iz dizajna.
  */
 export type PhotoKey =
   | "hero"
@@ -14,6 +14,16 @@ export type PhotoKey =
   | "zemljiste"
   | "poslovni"
   | "garaza";
+
+export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
+  hero: "/photos/hero.jpg",
+  glavna: "/photos/glavna.jpg",
+  spavaca: "/photos/spavaca.jpg",
+  kuhinja: "/photos/kuhinja.jpg",
+  trpez: "/photos/trpez.jpg",
+  vrata: "/photos/vrata.jpg",
+  kupaonica: "/photos/kupaonica.jpg",
+};
 
 export const SVG_PHOTOS: Partial<Record<PhotoKey, string>> = {
   zemljiste:

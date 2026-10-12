@@ -1,19 +1,19 @@
-import { Mark } from "./icons";
+/* eslint-disable @next/next/no-img-element -- logo je vektorski SVG, next/image nije potreban */
+
+/** Omjer širine i visine izvornog logotipa (viewBox 392.36 × 83.46). */
+const RATIO = 392.36 / 83.46;
 
 /**
- * Placeholder logotipa (znak + naziv). Izvorni logo iz dizajna nije bio u paketu.
+ * Logotip Kvadrator (znak + naziv) iz dizajna, public/logo.svg.
  */
 export function Logo({ height = 42 }: { height?: number }) {
   return (
-    <span role="img" aria-label="Kvadrator" className="inline-flex items-center" style={{ height, gap: height * 0.22 }}>
-      <Mark height={height} width={height * 0.91} />
-      <span
-        aria-hidden="true"
-        className="h-display leading-none tracking-[-0.01em] text-navy"
-        style={{ fontSize: height * 0.52 }}
-      >
-        kvadrator
-      </span>
-    </span>
+    <img
+      src="/logo.svg"
+      alt="Kvadrator"
+      width={Math.round(height * RATIO)}
+      height={height}
+      style={{ height, width: "auto", display: "block" }}
+    />
   );
 }
