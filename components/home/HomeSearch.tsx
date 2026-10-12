@@ -8,6 +8,7 @@ import { Photo } from "@/components/Photo";
 import { EXAMPLES, runQuery } from "@/lib/aiSearch";
 import { CATS, getCategory, type CategoryId } from "@/lib/categories";
 import { EUR_KM, fmt } from "@/lib/format";
+import { OGLAS_PO_KATEGORIJI } from "@/lib/oglasPoKategoriji";
 
 type Tab = "prodaja" | "najam" | "trazim";
 
@@ -43,28 +44,30 @@ export function HomeSearch() {
         <div className="relative mx-auto max-w-[1280px] px-6 pb-10 pt-9">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h2 className="h-display m-0 text-[26px] leading-[1.2]">Što tražite?</h2>
-            <span className="text-[15px] text-muted">Odaberite kategoriju – pretraga se prilagodi vrsti nekretnine.</span>
+            <span className="text-[15px] text-muted">Odaberite kategoriju – oglas te vrste otvara se u novoj kartici.</span>
           </div>
-          <div role="tablist" aria-label="Kategorije nekretnina" className="flex flex-wrap gap-3">
+          <nav aria-label="Kategorije nekretnina" className="flex flex-wrap gap-3">
             {CATS.map((c) => {
               const selected = c.id === cat;
               return (
-                <button
+                <a
                   key={c.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
+                  href={OGLAS_PO_KATEGORIJI[c.id]}
+                  target="_blank"
+                  rel="noopener"
+                  aria-current={selected ? "true" : undefined}
                   onClick={() => setCat(c.id)}
-                  className={`cat flex max-w-[140px] flex-[1_1_104px] flex-col items-center gap-1.5 rounded-[18px] border-0 px-1.5 pb-3 pt-3.5 text-navy ${
+                  className={`cat flex no-underline max-w-[140px] flex-[1_1_104px] flex-col items-center gap-1.5 rounded-[18px] border-0 px-1.5 pb-3 pt-3.5 text-navy ${
                     selected ? "bg-sky shadow-[inset_0_-4px_0_#3399cc]" : "bg-ice"
                   }`}
                 >
                   <CategoryIcon id={c.id} height={52} className="block w-auto" />
                   <span className="h-display text-center text-[13px] leading-[1.2]">{c.label}</span>
-                </button>
+                  <span className="sr-only"> (otvara se u novoj kartici)</span>
+                </a>
               );
             })}
-          </div>
+          </nav>
         </div>
       </section>
 

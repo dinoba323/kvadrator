@@ -9,6 +9,7 @@ import { SimpleHeader } from "@/components/layout/SimpleHeader";
 import { Photo } from "@/components/Photo";
 import { V1Search } from "@/components/v1/V1Search";
 import { DEMO_OGLAS_ID, DEMO_OGLAS_NAJAM_ID, V1_FEATURED } from "@/lib/listings";
+import { OGLAS_PO_KATEGORIJI } from "@/lib/oglasPoKategoriji";
 
 export const metadata: Metadata = {
   title: "Početna – prva verzija",
@@ -18,12 +19,12 @@ const OGLAS = `/oglas/${DEMO_OGLAS_ID}`;
 const OGLAS_NAJAM = `/oglas/${DEMO_OGLAS_NAJAM_ID}`;
 
 const TILES = [
-  { id: "stanovi", label: "Stanovi", sub: "Prodaja i najam", href: OGLAS },
-  { id: "kuce", label: "Kuće", sub: "Prodaja i najam", href: "#" },
+  { id: "stanovi", label: "Stanovi", sub: "Prodaja i najam", href: OGLAS_PO_KATEGORIJI.stanovi },
+  { id: "kuce", label: "Kuće", sub: "Prodaja i najam", href: OGLAS_PO_KATEGORIJI.kuce },
   { id: "novogradnja", label: "Novogradnja", sub: "Stanovi u izgradnji", href: "#" },
-  { id: "poslovni", label: "Poslovni prostori", sub: "Uredi i lokali", href: "#" },
-  { id: "zemljista", label: "Zemljišta", sub: "Parcele i placevi", href: "#" },
-  { id: "garaze", label: "Garaže", sub: "Garaže i parkinzi", href: "#" },
+  { id: "poslovni", label: "Poslovni prostori", sub: "Uredi i lokali", href: OGLAS_PO_KATEGORIJI.poslovni },
+  { id: "zemljista", label: "Zemljišta", sub: "Parcele i placevi", href: OGLAS_PO_KATEGORIJI.zemljista },
+  { id: "garaze", label: "Garaže", sub: "Garaže i parkinzi", href: OGLAS_PO_KATEGORIJI.garaze },
 ] as const;
 
 function FeatureIcon({ kind }: { kind: "data" | "photos" | "contact" }) {
@@ -131,6 +132,7 @@ export default function V1Home() {
               <Link
                 key={t.id}
                 href={t.href}
+                {...(t.href.startsWith("/oglas/") ? { target: "_blank", rel: "noopener" } : {})}
                 className="tile flex flex-[1_1_140px] flex-col items-center gap-1 rounded-[20px] bg-ice px-2.5 py-4 text-navy no-underline"
               >
                 <div className="flex h-20 items-center justify-center">

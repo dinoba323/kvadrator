@@ -65,4 +65,19 @@ import type {{ Oglas }} from "./oglasi";
 export const OGLASI_PO_TIPU: Oglas[] = {body};
 """
 open(OUT, "w", encoding="utf-8").write(src)
+
+# Mala mapa kategorija -> prva stranica oglasa (za klijentske komponente, bez cijelih podataka)
+first = {}
+for o in items:
+    first.setdefault(o["cat"], o["slug"])
+lines = "\n".join(f'  {c}: "/oglas/{s}",' for c, s in first.items())
+open(os.path.join(os.path.dirname(OUT), "oglasPoKategoriji.ts"), "w", encoding="utf-8").write(
+    f"""// Generisano skriptom docs/generator/oglasi/build_ts.py — ne uređivati ručno.
+import type {{ CategoryId }} from "./categories";
+
+/** Stranica primjera oglasa koja se otvara klikom na kategoriju. */
+export const OGLAS_PO_KATEGORIJI: Record<CategoryId, string> = {{
+{lines}
+}};
+""")
 print(len(items), "oglasa:", ", ".join(f'{o["slug"]} ({o["cat"]}/{o["vrsta"]}, {o["attrCount"]})' for o in items))

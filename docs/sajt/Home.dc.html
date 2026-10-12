@@ -51,13 +51,13 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,51,102,0.1
 <section id="kategorije" style="position:relative;overflow:hidden;background:#ffffff">
 <svg viewBox="-72 -10 144 162" width="300" height="338" aria-hidden="true" style="position:absolute;right:-60px;top:-70px"><polygon fill="#eaf4fb" points="-5.8,0.0 -5.8,66.0 -63.1,99.1 -63.1,33.0"/><polygon fill="#eaf4fb" points="5.8,0.0 5.8,66.0 63.1,99.1 63.1,33.0"/><polygon fill="#f6f1e9" points="57.2,109.2 0.0,142.2 -57.2,109.2 0.0,76.1"/></svg>
 <div style="position:relative;max-width:1280px;margin:0 auto;padding:36px 24px 40px">
-<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:20px"><h2 style="margin:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px;line-height:1.2">Što tražite?</h2><span style="color:#4a5f75;font-size:15px">Odaberite kategoriju – pretraga se prilagodi vrsti nekretnine.</span></div>
-<div role="tablist" aria-label="Kategorije nekretnina" style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:20px"><h2 style="margin:0;font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:26px;line-height:1.2">Što tražite?</h2><span style="color:#4a5f75;font-size:15px">Odaberite kategoriju i otvorite primjer oglasa za tu vrstu nekretnine.</span></div>
+<div role="navigation" aria-label="Kategorije nekretnina" style="display:flex;flex-wrap:wrap;gap:12px">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="11">
-<button role="tab" aria-selected="{{c.selected}}" onClick="{{c.pick}}" class="cat" style="cursor:pointer;flex:1 1 104px;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border:0;border-radius:18px;color:#003366;{{c.style}}">
+<a href="{{c.href}}" aria-current="{{c.current}}" onClick="{{c.pick}}" class="cat" style="cursor:pointer;text-decoration:none;box-sizing:border-box;flex:1 1 104px;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border:0;border-radius:18px;color:#003366;{{c.style}}">
 <img src="{{c.icon}}" alt="" style="height:52px;width:auto;display:block">
 <span style="font-family:'Century Gothic','CenturyGothic','Montserrat',sans-serif;font-weight:700;font-size:13px;line-height:1.2;text-align:center">{{c.label}}</span>
-</button>
+</a>
 </sc-for>
 </div>
 </div>
@@ -411,6 +411,8 @@ class Component extends DCLogic {
       label: c.label,
       icon: iconUri(c.icon),
       selected: c.id === cat,
+      current: c.id === cat ? 'true' : 'false',
+      href: 'Oglas-' + c.id + '.dc.html',
       style: c.id === cat ? 'background:#d3e8f5;box-shadow:inset 0 -4px 0 #3399cc;' : 'background:#eaf4fb;box-shadow:none;',
       pick: () => this.setState({ cat: c.id })
     }));
