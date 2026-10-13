@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Diamond } from "@/components/brand/icons";
-import { Logo } from "@/components/brand/Logo";
-import { SimpleHeader } from "@/components/layout/SimpleHeader";
+import { Header2 } from "@/components/home2/Header2";
+import { Footer2 } from "@/components/home2/Sections";
 import { Photo } from "@/components/Photo";
 import { CATS } from "@/lib/categories";
 import { OGLASI } from "@/lib/oglasi";
@@ -15,16 +15,8 @@ export const metadata: Metadata = {
 export default function OglasiPage() {
   const cats = CATS.filter((c) => OGLASI.some((o) => o.cat === c.id));
   return (
-    <div className="min-h-screen bg-sand text-navy">
-      <SimpleHeader
-        ctaHref="/#koraci"
-        nav={[
-          { href: "/", label: "Prodaja" },
-          { href: "/", label: "Najam" },
-          { href: "/", label: "Novogradnja" },
-          { href: "/", label: "Tražim nekretninu" },
-        ]}
-      />
+    <div className="min-h-screen bg-white text-navy">
+      <Header2 />
       <main className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pb-[72px] pt-8">
         <header className="flex flex-col gap-2">
           <h1 className="h-display m-0 text-[32px] leading-[1.1] sm:text-[44px]">Oglasi po tipu nekretnine</h1>
@@ -61,12 +53,7 @@ export default function OglasiPage() {
           </section>
         ))}
       </main>
-      <footer className="border-t border-line-soft bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-8">
-          <Logo height={36} />
-          <span className="text-sm text-muted">© 2026 Kvadrator. Sva prava zadržana.</span>
-        </div>
-      </footer>
+      <Footer2 />
     </div>
   );
 }

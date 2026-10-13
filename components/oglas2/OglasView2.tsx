@@ -1,0 +1,179 @@
+import Link from "next/link";
+import { Footer2 } from "@/components/home2/Sections";
+import { CatIcon } from "@/components/home2/CatIcon";
+import { Header2 } from "@/components/home2/Header2";
+import { MapCard } from "@/components/oglas/MapCard";
+import { Photo } from "@/components/Photo";
+import { HOME2 } from "@/lib/home2";
+import type { Oglas } from "@/lib/oglasi";
+import type { PhotoKey } from "@/lib/photos";
+import { QuickContact } from "./QuickContact";
+
+/** Grupe koje nisu podaci o nekretnini (prikazane su drugdje ili su interne). */
+const HIDDEN_GROUPS = new Set(["Opis i mediji", "Oglašivač", "Status i meta", "Funkcije platforme"]);
+
+function ChevronDown() {
+  return (
+    <svg className="chev ml-auto flex-none transition-transform" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Jednostavna stranica oglasa: fotografije, cijena, četiri glavna podatka i kontakt jednim klikom.
+ * Svi ostali atributi iz kataloga su ispod, pod „Ako vas zanima još“, u zatvorenim grupama.
+ */
+export function OglasView2({ oglas }: { oglas: Oglas }) {
+  const cat = HOME2.cats.find((c) => c.id === oglas.cat)!;
+  const col = cat.colors;
+  const lead = HOME2.featured.find((f) => f.slug === oglas.slug)?.photo;
+  const photos: { k: PhotoKey; alt: string }[] = lead ? [{ k: lead, alt: oglas.title }, ...oglas.photos.filter((p) => p.k !== lead)] : oglas.photos;
+  const groups = oglas.groups.filter((g) => !HIDDEN_GROUPS.has(g.title));
+  const shown = groups.reduce((n, g) => n + g.rows.length, 0);
+
+  return (
+    <div className="bg-white pb-24 text-navy md:pb-0">
+      <Header2 />
+
+      <nav aria-label="Putanja" className="mx-auto flex max-w-[1240px] flex-wrap gap-x-2 gap-y-1 px-4 pb-1 pt-4 text-sm text-muted md:px-6">
+        <Link href="/">Početna</Link>
+        <span aria-hidden="true">›</span>
+        <Link href="/oglasi">{oglas.catLabel}</Link>
+        <span aria-hidden="true">›</span>
+        <span>{oglas.crumbCity}</span>
+      </nav>
+
+      <main>
+        {/* fotografije: na mobitelu traka koja se prevlači, na računaru velika + dvije manje */}
+        <section aria-label="Fotografije" className="pt-3">
+          <div className="track !pb-3 !pt-0 md:hidden">
+            {photos.map((p, i) => (
+              <div key={p.k} className="relative h-[240px] w-[86vw] max-w-[360px] overflow-hidden rounded-[22px]" style={{ background: col.l }}>
+                <Photo k={p.k} alt={p.alt} />
+                {i === 0 && <span className="absolute bottom-2.5 right-2.5 rounded-full bg-white px-3 py-1 text-[13px] font-bold">1 / {oglas.photoCount}</span>}
+              </div>
+            ))}
+          </div>
+          <div className="mx-auto hidden max-w-[1240px] grid-cols-[2fr_1fr] gap-3 px-6 md:grid">
+            <div className="relative h-[440px] overflow-hidden rounded-3xl" style={{ background: col.l }}>
+              <Photo k={photos[0].k} alt={photos[0].alt} />
+              <span className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold">1 / {oglas.photoCount} fotografija</span>
+            </div>
+            <div className="grid grid-rows-2 gap-3">
+              {photos.slice(1, 3).map((p) => (
+                <div key={p.k} className="relative overflow-hidden rounded-3xl" style={{ background: col.l }}>
+                  <Photo k={p.k} alt={p.alt} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-start gap-x-10 gap-y-6 px-4 pb-14 pt-4 md:px-6 md:pt-8">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
+            {/* naslov i cijena */}
+            <section aria-label="Naslov oglasa" className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-[13px] font-bold" style={{ background: col.t }}>
+                  <CatIcon id={oglas.cat} height={22} shadow={false} />
+                  {oglas.catLabel}
+                </span>
+                <span className="rounded-full bg-navy px-3 py-1 text-[13px] font-bold text-white">{oglas.vrstaLabel}</span>
+                {oglas.badges
+                  .filter((b) => b.startsWith("Sniženo"))
+                  .map((b) => (
+                    <span key={b} className="rounded-full bg-sun px-3 py-1 text-[13px] font-bold">{b}</span>
+                  ))}
+              </div>
+              <h1 className="h-display m-0 text-[26px] leading-[1.15] md:text-[38px]">{oglas.title}</h1>
+              <p className="m-0 text-base text-muted md:text-lg">{oglas.location}</p>
+              <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="h-display text-[30px] leading-none md:text-[40px]">{oglas.price.main}</span>
+                {oglas.price.sub && <span className="text-[15px] text-muted">{oglas.price.sub}</span>}
+                {oglas.price.old && <span className="text-[15px] text-muted line-through">{oglas.price.old}</span>}
+              </p>
+            </section>
+
+            {/* četiri glavna podatka */}
+            <section aria-label="Glavni podaci" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+              {oglas.keyFacts.map((f) => (
+                <div key={f.value + f.sub} className="flex flex-col gap-0.5 rounded-[18px] px-4 py-3.5" style={{ background: col.t }}>
+                  <span className="h-display text-xl leading-tight md:text-[22px]">{f.value}</span>
+                  <span className="text-sm leading-snug text-ink">{f.sub}</span>
+                </div>
+              ))}
+            </section>
+
+            <section aria-label="Opis" className="flex flex-col gap-2.5">
+              {oglas.description.map((p) => (
+                <p key={p} className="m-0 text-[17px] leading-relaxed text-ink">{p}</p>
+              ))}
+            </section>
+
+            {/* ostali atributi */}
+            <section aria-label="Ako vas zanima još" className="flex flex-col gap-3">
+              <div>
+                <h2 className="h-display m-0 text-[22px] md:text-[26px]">Ako vas zanima još</h2>
+                <p className="m-0 mt-1 text-[15px] text-muted">Svi podaci o nekretnini ({shown}), složeni po temama. Otvorite samo ono što vas zanima.</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                {groups.map((g) => (
+                  <details key={g.title} className="acc rounded-2xl border border-line-soft bg-white px-4 md:px-5">
+                    <summary className="flex min-h-14 cursor-pointer items-center gap-3 text-[17px] font-bold">
+                      <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: col.r }} aria-hidden="true" />
+                      {g.title}
+                      <span className="text-sm font-normal text-muted">{g.rows.length}</span>
+                      <ChevronDown />
+                    </summary>
+                    <dl className="m-0 pb-3">
+                      {g.rows.map((r, i) => (
+                        <div key={`${r.dt}-${i}`} className={`flex justify-between gap-4 py-2.5 ${i < g.rows.length - 1 ? "border-b border-line-soft" : ""}`}>
+                          <dt className="text-muted">{r.dt}</dt>
+                          <dd className="m-0 text-right font-bold">{r.dd}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* kontakt i mapa */}
+          <aside id="kontakt" aria-label="Kontakt" className="flex w-full min-w-0 flex-[1_1_340px] flex-col gap-5 self-start md:sticky md:top-6">
+            <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_18px_44px_rgba(0,51,102,0.14)] md:p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-lg font-bold text-white" style={{ background: col.d }}>
+                  {oglas.advertiser.private ? "V" : "A"}
+                </span>
+                <div className="min-w-0">
+                  <div className="font-bold">{oglas.advertiser.name}</div>
+                  <div className="text-sm text-muted">{oglas.advertiser.private ? "Privatna osoba" : "Agencija, provjeren oglašivač"}</div>
+                </div>
+              </div>
+              <QuickContact phone={oglas.advertiser.phone} whatsapp="+387 61 000 000" subject={oglas.title} />
+              <p className="m-0 text-[13px] text-muted">
+                Šifra {oglas.code}, objavljeno {oglas.published}
+              </p>
+            </div>
+            <MapCard area={oglas.mapArea} pin={oglas.price.pin} nearby={oglas.nearby} labels={oglas.mapLabels} directions={oglas.directions} />
+          </aside>
+        </div>
+      </main>
+
+      {/* mobitel: cijena i poziv uvijek pri ruci */}
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-sky bg-white px-4 py-2.5 md:hidden">
+        <span className="h-display mr-auto min-w-0 truncate text-lg">{oglas.price.main}</span>
+        <a href={`tel:${oglas.advertiser.phone.replace(/\s/g, "")}`} className="btn-primary min-h-11 rounded-xl px-4 text-[15px]">
+          Pozovi
+        </a>
+        <a href="#kontakt" className="h-display flex min-h-11 items-center rounded-xl bg-ice px-4 text-[15px] no-underline">
+          Poruka
+        </a>
+      </div>
+
+      <Footer2 />
+    </div>
+  );
+}

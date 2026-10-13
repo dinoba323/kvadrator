@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { OglasView } from "@/components/oglas/OglasView";
+import { OglasView2 } from "@/components/oglas2/OglasView2";
 import { getOglas, OGLASI } from "@/lib/oglasi";
 
 export function generateStaticParams() {
@@ -30,5 +30,5 @@ async function Oglas({ params }: Pick<PageProps<"/oglas/[id]">, "params">) {
   const { id } = await params;
   const oglas = getOglas(id);
   if (!oglas) notFound();
-  return <OglasView oglas={oglas} />;
+  return <OglasView2 oglas={oglas} />;
 }

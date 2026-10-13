@@ -8,7 +8,8 @@ Iz kataloga atributa u `docs/atributi/*.xlsx` pravi primjer oglasa za svih 11 ti
 | `values.py` | Primjer oglasa po tipu: naslov, lokacija, cijena, opis, fotografije i vrijednost svakog atributa |
 | `resolve.py` | Spaja atribute i vrijednosti; pokrenut sam provjerava da svaki atribut ima vrijednost |
 | `build_ts.py` | Piše `lib/oglasiPoTipu.ts` (stranice `/oglas/<šifra>` i popis `/oglasi`) |
-| `build_dc.py` | Piše artboarde `Oglas-<tip>.dc.html` za dizajn-platno |
+| `build_dc.py` | Prva verzija artboarda (svi atributi otvoreni), zamijenjena s `build_dc2.py` |
+| `build_dc2.py` | Jednostavni artboardi `Oglas-<tip>.dc.html`: cijena, 4 glavna podatka, kontakt jednim klikom, ostalo pod „Ako vas zanima još” |
 
 ## Pokretanje
 
@@ -17,7 +18,7 @@ cd docs/generator/oglasi
 python3 extract.py                              # nakon izmjene tabela
 python3 resolve.py                              # provjera: svaki atribut ima vrijednost
 python3 build_ts.py ../../../lib/oglasiPoTipu.ts
-python3 build_dc.py ../../sajt/Oglas.dc.html ../../sajt   # artboardi za platno
+python3 build_dc2.py ../../sajt                           # artboardi za platno
 ```
 
 Kad tabela dobije novi atribut, `resolve.py` ga prijavi kao „NEDOSTAJE” dok mu se u `values.py` ne doda vrijednost.
