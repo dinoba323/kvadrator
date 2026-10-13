@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "home2"))
 from resolve import ATTRS, LISTINGS, ORDER, P, applies, value_for, vrsta_label  # noqa: E402
-from content import CAT_COLORS, LOGO, PHOTOS, featured  # noqa: E402
+from content import CAT_COLORS, LOGO, PHOTOS, featured, featured_rows  # noqa: E402
+import re  # noqa: E402
 from ikone import svg as icon  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, ".."))
 from jezik import bs  # noqa: E402
@@ -25,7 +26,16 @@ HIDDEN = {"Opis i mediji", "Oglašivač", "Status i meta", "Funkcije platforme"}
 PH = dict(PHOTOS, zemljiste="/_blob/5b617ca3dbaeb5dba69a0a4007cf7439")
 LEAD = {(f["cat"], f["tx"]): f["photo"] for f in featured()}
 QUESTIONS = ["Je li još dostupno?", "Mogu li pogledati ovu sedmicu?", "Može li cijena malo niže?", "Pošaljite mi više fotografija."]
-WRAP = "max-width:1240px;margin:0 auto;padding:0 24px;box-sizing:border-box"
+WRAP = "max-width:1320px;padding:0 32px;box-sizing:border-box"
+ROOT = os.path.join(HERE, "..", "..", "..")
+# istaknute prednosti i ikone dijele se s kodom sajta
+HL = json.load(open(os.path.join(ROOT, "lib", "oglasHighlights.json"), encoding="utf-8"))
+HL_PATHS = dict(re.findall(r'^\s+(\w+): "([^"]+)",$', open(os.path.join(ROOT, "components", "oglas2", "HlIcon.tsx"), encoding="utf-8").read(), re.M))
+
+
+def hl_icon(name, color):
+    return (f'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="{HL_PATHS.get(name, HL_PATHS["star"])}" fill="none" '
+            f'stroke="{color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 def body(cat, v):
@@ -34,6 +44,11 @@ def body(cat, v):
     price = L["price"].prodaja if v == "prodaja" else L["price"].najam
     lead = LEAD.get((cat, v))
     photos = ([(lead, L["title"])] if lead else []) + [(k, a) for k, a in L["photos"] if k != lead]
+    extra = [c["photo"] for r in featured_rows() if r["cat"] == cat for c in r["cards"]] + [f["photo"] for f in featured() if f["cat"] == cat]
+    for k in extra:
+        if k in PH and k not in [x for x, _ in photos]:
+            photos.append((k, L["title"]))
+    photos = photos[:5]
     desc = L["description"]
     if isinstance(desc, P):
         desc = desc.prodaja if v == "prodaja" else desc.najam
@@ -42,27 +57,38 @@ def body(cat, v):
     def ph(k, alt):
         return f'<img src="{PH[k]}" alt="{E(alt)}" style="width:100%;height:100%;object-fit:cover;display:block">'
 
-    side = "".join(f'<div style="border-radius:24px;overflow:hidden;background:{col["l"]}">{ph(k, a)}</div>' for k, a in photos[1:3])
-    gallery = (f'<section aria-label="Fotografije" style="{WRAP};display:grid;grid-template-columns:2fr 1fr;gap:12px;padding-top:12px">'
-               f'<div style="position:relative;height:440px;border-radius:24px;overflow:hidden;background:{col["l"]}">{ph(*photos[0])}'
-               f'<span style="position:absolute;left:12px;bottom:12px;padding:6px 14px;border-radius:999px;background:#ffffff;font-size:14px;font-weight:700">1 / {L["photoCount"]} fotografija</span></div>'
-               f'<div style="display:grid;grid-template-rows:1fr 1fr;gap:12px">{side}</div></section>')
+    thumbs = photos[1:5] if len(photos) >= 5 else photos[1:3]
+    cols = "2fr 1fr 1fr" if len(thumbs) == 4 else ("2fr 1fr" if thumbs else "1fr")
+    cells = "".join(
+        f'<div style="position:relative;overflow:hidden;background:{col["l"]}">{ph(k, a)}'
+        + (f'<span style="position:absolute;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:#ffffff;font-size:14px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,0.18)">Sve fotografije ({max(L["photoCount"], len(photos))})</span>' if i == len(thumbs) - 1 else "")
+        + '</div>' for i, (k, a) in enumerate(thumbs))
+    gallery = (f'<section aria-label="Fotografije" style="{WRAP};padding-top:8px">'
+               f'<div style="display:grid;grid-template-columns:{cols};grid-template-rows:1fr 1fr;gap:8px;height:460px;border-radius:24px;overflow:hidden">'
+               f'<div style="grid-row:span 2;position:relative;overflow:hidden;background:{col["l"]}">{ph(*photos[0])}</div>'
+               + (f'<div style="grid-row:span 2;display:grid;grid-template-columns:{"1fr 1fr" if len(thumbs) == 4 else "1fr"};grid-template-rows:1fr 1fr;gap:8px">{cells}</div>' if thumbs else "")
+               + '</div></section>')
 
     sale = f'<span style="padding:4px 12px;border-radius:999px;background:{SUN};font-size:13px;font-weight:700">Sniženo {old[1]}</span>' if old else ""
     head = (f'<section aria-label="Naslov oglasa" style="display:flex;flex-direction:column;gap:10px">'
             f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">'
             f'<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:{col["t"]};font-size:13px;font-weight:700">{icon(cat, col, 22, shadow=False)}{E(L["catLabel"])}</span>'
             f'<span style="padding:4px 12px;border-radius:999px;background:{NAVY};color:#ffffff;font-size:13px;font-weight:700">{E(vrsta_label(L, v))}</span>{sale}</div>'
-            f'<h1 style="margin:0;{H};font-size:38px;line-height:1.15">{E(L["title"])}</h1>'
+            f'<h1 style="margin:0;{H};font-size:32px;line-height:1.2">{E(L["title"])}</h1>'
             f'<p style="margin:0;font-size:18px;color:{MUTED}">{E(", ".join([L["hood"]] + L["city"].split(" – ")[::-1]))}</p>'
-            f'<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><span style="{H};font-size:40px;line-height:1">{E(price[0])}</span>'
+            f'<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><span style="{H};font-size:34px;line-height:1">{E(price[0])}</span>'
             f'<span style="font-size:15px;color:{MUTED}">{E(price[1])}</span>'
             + (f'<span style="font-size:15px;color:{MUTED};text-decoration:line-through">{old[0]}</span>' if old else "") + '</p></section>')
 
-    facts = "".join(f'<div style="display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px;background:{col["t"]}">'
-                    f'<span style="{H};font-size:22px;line-height:1.2">{E(val)}</span><span style="font-size:14px;color:{INK}">{E(sub)}</span></div>'
-                    for _, val, sub in L["facts"])
-    facts = f'<section aria-label="Glavni podaci" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:12px">{facts}</section>'
+    hl = "".join(
+        f'<div style="display:flex;align-items:flex-start;gap:14px"><span style="width:44px;height:44px;border-radius:16px;background:{col["t"]};display:flex;align-items:center;justify-content:center;flex:none">{hl_icon(h["icon"], col["d"])}</span>'
+        f'<div style="padding-top:2px"><div style="{H};font-size:17px;line-height:1.35">{E(h["title"])}</div><div style="font-size:15px;line-height:1.35;color:{MUTED}">{E(h["text"])}</div></div></div>'
+        for h in HL.get(cat, []))
+    hl = f'<section aria-label="Zašto baš ova nekretnina" style="display:grid;grid-template-columns:1fr 1fr;gap:20px 32px">{hl}</section>' if hl else ""
+    facts = "".join(f'<div style="display:flex;flex-direction:column;gap:2px;padding:14px 16px{";border-left:1px solid " + LINE if i else ""}">'
+                    f'<span style="{H};font-size:18px;line-height:1.2">{E(val)}</span><span style="font-size:13px;color:{MUTED}">{E(sub)}</span></div>'
+                    for i, (_, val, sub) in enumerate(L["facts"]))
+    facts = hl + f'<section aria-label="Osnovni podaci" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));border:1px solid {LINE};border-radius:16px">{facts}</section>'
     text = "".join(f'<p style="margin:0;font-size:17px;line-height:1.65;color:{INK}">{E(p)}</p>' for p in desc)
 
     groups, shown = [], 0
@@ -113,7 +139,7 @@ def body(cat, v):
                + '</div></aside>')
 
     return (f'{gallery}<div style="{WRAP};display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px 40px;padding-top:32px;padding-bottom:56px">'
-            f'<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:28px">{head}{facts}'
+            f'<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:32px">{head}{facts}'
             f'<section aria-label="Opis" style="display:flex;flex-direction:column;gap:10px">{text}</section>{more}</div>{contact}</div>')
 
 

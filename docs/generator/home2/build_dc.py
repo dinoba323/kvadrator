@@ -146,12 +146,12 @@ def page(mobile):
 
     # ---------------- sve kategorije u jednom redu ----------------
     chips_c = "".join(
-        f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;width:{92 if M else 100}px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;background:{CAT_COLORS[c]["t"]};color:{NAVY};text-decoration:none;text-align:center;box-sizing:border-box">'
-        f'<div style="height:42px;display:flex;align-items:flex-end">{icon(c, CAT_COLORS[c], 40)}</div><span style="{H};font-size:{12 if M else 13}px;line-height:1.2">{E(label)}</span></a>'
+        f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;height:{44 if M else 48}px;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;border-radius:999px;background:{CAT_COLORS[c]["t"]};color:{NAVY};text-decoration:none;white-space:nowrap;box-sizing:border-box">'
+        f'<span style="width:{32 if M else 36}px;height:{32 if M else 36}px;border-radius:999px;background:#ffffff;display:flex;align-items:center;justify-content:center">{icon(c, CAT_COLORS[c], 24, shadow=False)}</span>'
+        f'<span style="{H};font-size:{14 if M else 15}px;line-height:1">{E(label)}</span></a>'
         for c, label, _ in CATS)
-    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{8 if M else 16}px 0 {24 if M else 40}px">
-<h2 style="{wrap};margin:0 auto 10px;{H};font-size:{18 if M else 20}px">Sve kategorije</h2>
-<nav aria-label="Kategorije nekretnina" class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 4px;").replace("gap:12px", "gap:8px").replace("gap:18px", "gap:10px")}">{chips_c}</nav>
+    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{4 if M else 8}px 0 {20 if M else 32}px">
+<nav aria-label="Kategorije nekretnina" class="track" style="{TRACK.replace("padding:6px", "padding:4px").replace(" 22px;", " 4px;").replace("gap:12px", "gap:8px").replace("gap:18px", "gap:8px")}">{chips_c}</nav>
 </section>'''
 
     # ---------------- pretraga s filterima ----------------
