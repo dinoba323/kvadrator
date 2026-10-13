@@ -1,0 +1,81 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+
+function Chevron({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Rubrika s naslovom i vodoravnom trakom kartica. Na mobitelu se traka prevlači prstom,
+ * a na računaru je pomjeraju i strelice. Traka počinje u ravnini sa sadržajem i ide do ruba ekrana.
+ */
+export function ScrollRow({
+  id,
+  label,
+  heading,
+  more,
+  bg = "#ffffff",
+  darkArrows = false,
+  className = "",
+  children,
+}: {
+  id?: string;
+  label: string;
+  heading: ReactNode;
+  more?: { href: string; text: string };
+  bg?: string;
+  darkArrows?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (dir: number) => {
+    const t = track.current;
+    if (!t) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollBy({ left: dir * Math.max(280, t.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
+  };
+  const btn = `hidden h-11 w-11 items-center justify-center rounded-full border-0 shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex ${
+    darkArrows ? "bg-navy text-white" : "bg-white text-navy"
+  }`;
+  return (
+    <section id={id} aria-label={label} className={`pb-2 pt-7 md:pb-5 md:pt-14 ${className}`} style={{ background: bg }}>
+      <div className="mx-auto mb-3.5 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 md:mb-5 md:px-6">
+        <div className="min-w-0 flex-[1_1_320px]">{heading}</div>
+        <div className="flex items-center gap-2.5">
+          <button type="button" aria-label="Prethodni" className={btn} onClick={() => scroll(-1)}>
+            <Chevron d="M15 6l-6 6 6 6" />
+          </button>
+          <button type="button" aria-label="Sljedeći" className={btn} onClick={() => scroll(1)}>
+            <Chevron d="M9 6l6 6-6 6" />
+          </button>
+          {more && (
+            <a href={more.href} className="h-display ml-1 py-2.5 text-[15px] no-underline hover:underline">
+              {more.text} ›
+            </a>
+          )}
+        </div>
+      </div>
+      <div ref={track} className="track">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** Naslov rubrike s kratkim podnaslovom. */
+export function RowHeading({ title, sub, color }: { title: string; sub?: string; color?: string }) {
+  return (
+    <>
+      <h2 className="h-display m-0 text-2xl leading-[1.15] md:text-[34px]" style={color ? { color } : undefined}>
+        {title}
+      </h2>
+      {sub && <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]">{sub}</p>}
+    </>
+  );
+}

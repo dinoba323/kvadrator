@@ -1,41 +1,31 @@
-import { CtaBanner } from "@/components/home/CtaBanner";
-import { FeaturedListings } from "@/components/home/FeaturedListings";
-import { HomeSearch } from "@/components/home/HomeSearch";
-import { KvadratorTV } from "@/components/home/KvadratorTV";
-import { Projects } from "@/components/home/Projects";
-import { Regions } from "@/components/home/Regions";
-import { Steps } from "@/components/home/Steps";
-import { HomeFooter } from "@/components/layout/HomeFooter";
-import { HomeHeader } from "@/components/layout/HomeHeader";
+import { Categories } from "@/components/home2/Categories";
+import { FilterSearch } from "@/components/home2/FilterSearch";
+import { Header2 } from "@/components/home2/Header2";
+import { SearchFeatured } from "@/components/home2/SearchFeatured";
+import { Aukcije, Footer2, Kontakt, KvadratorTV, Montazne, Novogradnja, Regije, Znanje } from "@/components/home2/Sections";
 
+/**
+ * Početna (redizajn 13.10.2026.): traka pametne pretrage, izdvojeni oglasi koji se prevlače vodoravno,
+ * šarene kategorije, pretraga s filterima, Kvadrator TV, novogradnja, montažne kuće, javne prodaje,
+ * zanimljivosti i znanje, regije i kontakt. Dizajn: docs/sajt/Home2.dc.html i Home2-mobil.dc.html.
+ */
 export default function Home() {
   return (
     <div className="bg-white text-navy">
-      <HomeHeader />
-      <HomeSearch />
-      <Projects />
-      <FeaturedListings />
-      <Steps
-        wide
-        photo="glavna"
-        photoAlt="Svijetao dnevni boravak"
-        intro="Obrazac se prilagođava kategoriji – prikazuju se samo polja koja vrijede za vašu nekretninu."
-        steps={[
-          { title: "Odaberite kategoriju i osnovne podatke", text: "Vrsta oglasa, cijena, površina i lokacija s pinom na mapi." },
-          { title: "Dodajte detalje i dokumente", text: "Atributi za vašu kategoriju, fotografije, tlocrt i dokumenti (ZK izvadak, energetski certifikat, dozvole)." },
-          { title: "Objavite i primajte upite", text: "Poruke stižu preko platforme, a status oglasa mijenjate u rezerviran ili prodan." },
-        ]}
-      />
-      <Regions />
-      <KvadratorTV />
-      <CtaBanner
-        wide
-        title="Imate nekretninu za prodaju ili najam?"
-        text="Objavite oglas besplatno i dođite do kupaca i zakupaca u cijeloj regiji."
-        photo="spavaca"
-        photoAlt="Spavaća soba"
-      />
-      <HomeFooter />
+      <Header2 />
+      <main>
+        <SearchFeatured />
+        <Categories />
+        <FilterSearch />
+        <KvadratorTV />
+        <Novogradnja />
+        <Montazne />
+        <Aukcije />
+        <Znanje />
+        <Regije />
+        <Kontakt />
+      </main>
+      <Footer2 />
     </div>
   );
 }

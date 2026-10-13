@@ -1,0 +1,176 @@
+# -*- coding: utf-8 -*-
+"""Sadržaj nove početne stranice (redizajn 13.10.2026.), zajednički za dizajn-platno i Next.js.
+
+Fotografije: ključ -> datoteka u public/photos (sajt) i /_blob/<id> na platnu.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "oglasi"))
+from values import LISTINGS  # noqa: E402
+
+# Fotografije iz Dropboxa autora (CHALK Studio, Svastara/Haris web) i iz prvog dizajna
+PHOTOS = {
+    # nove (Dropbox)
+    "stan-boravak": "/_blob/d37a9a97e40d163539e935f792236de4",
+    "stan-blagovaonica": "/_blob/aac93181a9557a4c732104f553af8985",
+    "stan-ulaz": "/_blob/8de25e34a2afe0d0c39821b686c0c646",
+    "soba": "/_blob/ca613e7e3cd4275df6c3db76ba093215",
+    "kupaonica2": "/_blob/c9898784010a14e66a71751855d6e464",
+    "brezuljci": "/_blob/0b896e4724c177db7e84e9e86c1e9710",
+    "dolina": "/_blob/8e86bf62b5b08d7d1fbe52cdebf623de",
+    "vinograd": "/_blob/dba215a33a1252b207289ebe12c78f00",
+    "izlozi": "/_blob/f7b44bf291c32aa5305ba6df5de25f81",
+    "fico": "/_blob/7ab872d4dd39dbfcfbeec70040557505",
+    "stepenice": "/_blob/aa2439bc68d011c9e49781e5c162e8dd",
+    "komsije": "/_blob/eac7d3d061f96269f1168fde3ae6ebb9",
+    "bijele-kuce": "/_blob/c4a6db5b5eab256ee096bddcb844730c",
+    "dvoriste": "/_blob/a90fb1ae032d780a5b27db22f3356ab3",
+    "plaza": "/_blob/9f12197115ba9c311f05916a1da7c1bc",
+    # iz prvog dizajna
+    "hero": "/_blob/03ed2fc6f7da827314687abd7401dcbf",
+    "glavna": "/_blob/baef19d89c66362f9005d47c1b904feb",
+    "spavaca": "/_blob/8b49a11c7921463f7e5817789a33471d",
+    "kuhinja": "/_blob/69e6620cff7190393a17e00fd7c16105",
+    "trpez": "/_blob/da8d9785eee65bdb7344c5cb5ea8dd30",
+    "vrata": "/_blob/b14ea19612a9626c69d69027cb7083a8",
+    "kupaonica": "/_blob/70a560a93fe5ebdc940cc44427c47c71",
+}
+LOGO = "/_blob/db01becbf9b554025d9cb674cfedd416"
+
+# Boje kategorija: lijevi zid (svijetli), desni zid, pod/krov (tamni), podloga pločice
+CAT_COLORS = {
+    "stanovi":      {"l": "#7CC4EA", "r": "#3399CC", "d": "#1D5F8C", "t": "#E4F2FA"},
+    "kuce":         {"l": "#FFC07A", "r": "#F28C38", "d": "#A8521A", "t": "#FEF0E2"},
+    "zemljista":    {"l": "#B7DB95", "r": "#7BB062", "d": "#3F7A3A", "t": "#EDF6E5"},
+    "odmor":        {"l": "#8EDDD3", "r": "#2FB3A6", "d": "#13756C", "t": "#E0F5F2"},
+    "poslovni":     {"l": "#A9B5F2", "r": "#5B6FD8", "d": "#2E3C8F", "t": "#E9ECFC"},
+    "turisticki":   {"l": "#FBA99C", "r": "#EF6F5E", "d": "#A23A2C", "t": "#FDE8E4"},
+    "investicione": {"l": "#CDB1EA", "r": "#9B6BC9", "d": "#5B3485", "t": "#F2EAFA"},
+    "luksuzne":     {"l": "#F2D57A", "r": "#D4A72C", "d": "#7D5E0A", "t": "#FAF2D9"},
+    "garaze":       {"l": "#AFC0CD", "r": "#6E8597", "d": "#36495A", "t": "#EBF0F4"},
+    "sobe":         {"l": "#F6A9C7", "r": "#E46F9C", "d": "#9A2E5B", "t": "#FCE8F0"},
+    "ostalo":       {"l": "#8FB7D6", "r": "#3D6E99", "d": "#003366", "t": "#E6EEF6"},
+}
+
+CATS = [
+    ("stanovi", "Stanovi", "Od garsonijere do penthousea"),
+    ("kuce", "Kuće", "Samostojeće, u nizu, montažne"),
+    ("zemljista", "Zemljišta", "Građevinska i poljoprivredna"),
+    ("odmor", "Za odmor", "Vikendice, brvnare, apartmani"),
+    ("poslovni", "Poslovni prostori", "Uredi, lokali, hale"),
+    ("turisticki", "Turistički smještaj", "Hoteli, pansioni, kampovi"),
+    ("investicione", "Investicije", "S najmom i projekti"),
+    ("luksuzne", "Luksuzne", "Vile i penthousei"),
+    ("garaze", "Garaže", "Garaže i parking mjesta"),
+    ("sobe", "Sobe", "Za studente i cimere"),
+    ("ostalo", "Ostalo", "Sve što ne staje u kalup"),
+]
+
+# Izdvojeni oglasi: kategorija -> fotografija (primjeri oglasa iz kataloga atributa)
+FEATURED_PHOTO = {
+    "stanovi": "stan-boravak", "kuce": "bijele-kuce", "zemljista": "brezuljci", "odmor": "dolina",
+    "poslovni": "izlozi", "turisticki": "dvoriste", "investicione": "stan-blagovaonica",
+    "luksuzne": "plaza", "garaze": "fico", "sobe": "soba", "ostalo": "stepenice",
+}
+FEATURED_ORDER = ["stanovi", "luksuzne", "odmor", "kuce", "zemljista", "sobe", "turisticki", "garaze", "investicione", "poslovni", "ostalo"]
+SLUG = {  # prva stranica oglasa po kategoriji (lib/oglasPoKategoriji.ts)
+    "stanovi": "kv-2026-004817", "kuce": "kv-2026-005132", "zemljista": "kv-2026-003390", "odmor": "kv-2026-006021",
+    "poslovni": "kv-2026-002741", "turisticki": "kv-2026-001508", "investicione": "kv-2026-007344",
+    "luksuzne": "kv-2026-000912", "garaze": "kv-2026-008106", "sobe": "kv-2026-009457", "ostalo": "kv-2026-004102",
+}
+CAT_LABEL = {c: l for c, l, _ in CATS}
+
+
+def featured():
+    out = []
+    for c in FEATURED_ORDER:
+        L = LISTINGS[c]
+        v = L["vrste"][0]
+        price = L["price"].prodaja if v == "prodaja" else L["price"].najam
+        city = L["city"].split(" – ")
+        loc = ", ".join([L["hood"], city[-1] if len(city) > 1 else city[0]])
+        facts = ", ".join(f[1] for f in L["facts"][:3])
+        out.append(dict(cat=c, catLabel=CAT_LABEL[c], vrsta="Najam" if v == "najam" else "Prodaja",
+                        title=L["title"], loc=loc, price=price[0], facts=facts,
+                        photo=FEATURED_PHOTO[c], slug=SLUG[c]))
+    return out
+
+
+SEARCH_EXAMPLES = [
+    "Dvosoban stan na Grbavici, do 200.000 KM",
+    "Vikendica blizu Jahorine",
+    "Soba blizu Kampusa, režije uključene",
+]
+
+FILTER_FIELDS = {
+    "stanovi": ("Tip stana", ["Svi tipovi", "Garsonijera", "Jednosoban", "Dvosoban", "Trosoban", "Četverosoban i veći"]),
+}
+
+# Kvadrator TV: emisije i video ture
+TV = [
+    dict(photo="dolina", dur="14:20", tag="Video tura", title="Brvnara na Jahorini: obilazak od podruma do galerije"),
+    dict(photo="stepenice", dur="09:05", tag="Znanje", title="Kako pročitati ZK izvadak u pet minuta"),
+    dict(photo="brezuljci", dur="18:40", tag="Montažne kuće", title="Montažna kuća od narudžbe do useljenja"),
+    dict(photo="stan-blagovaonica", dur="11:12", tag="Novogradnja", title="Šta pitati investitora prije kapare"),
+    dict(photo="plaza", dur="07:58", tag="Video tura", title="Vila uz more: šta sve ulazi u cijenu"),
+    dict(photo="fico", dur="06:30", tag="Kvartovi", title="Grbavica: parking, škole i tramvaj"),
+]
+
+# Konkretne rubrike u donjem dijelu
+NOVOGRADNJA = [
+    dict(photo="stan-ulaz", title="Zgrada uz Miljacku, Grbavica", facts="38 stanova od 42 do 118 m²", status="Završni radovi", date="Useljenje XII/2027."),
+    dict(photo="stan-boravak", title="Stambeni niz na Stupu, Ilidža", facts="64 stana, garaža u podrumu", status="Grubi radovi", date="Useljenje VI/2028."),
+    dict(photo="kupaonica2", title="Vile na Bjelavama, Centar", facts="12 stanova s terasom", status="Useljivo", date="Odmah"),
+    dict(photo="stan-blagovaonica", title="Kvart uz park, Bistrik", facts="24 stana, lift i ostave", status="Dozvole", date="Početak gradnje 2027."),
+]
+
+MONTAZNE = [
+    dict(icon="kuce", name="Prizemnica 86 m²", facts="2 spavaće, 1 kupaonica", price="od 1.390 KM/m²", note="Ključ u ruke za oko 5 mjeseci"),
+    dict(icon="odmor", name="A-frame vikendica 54 m²", facts="Galerija, velika staklena stijena", price="od 1.650 KM/m²", note="Pogodna za vikend parcelu"),
+    dict(icon="stanovi", name="Kuća na sprat 142 m²", facts="4 spavaće, 2 kupaonice", price="od 1.290 KM/m²", note="Niskoenergetski zidovi"),
+    dict(icon="luksuzne", name="Moderna kocka 120 m²", facts="Ravni krov, terasa na krovu", price="od 1.890 KM/m²", note="Spremno za solarne panele"),
+    dict(icon="ostalo", name="Kuća s garažom 104 m²", facts="3 spavaće, garaža za 1 auto", price="od 1.350 KM/m²", note="Temeljna ploča po dogovoru"),
+]
+
+AUKCIJE = [
+    dict(photo="stepenice", kind="Sudska prodaja", title="Poslovni prostor u Starom gradu, 96 m²", start="Početna cijena 168.000 KM", date="Licitacija 28.10.2026."),
+    dict(photo="vinograd", kind="Javni natječaj", title="Poljoprivredno zemljište, 2,4 ha", start="Početna cijena 61.000 KM", date="Ponude do 05.11.2026."),
+    dict(photo="izlozi", kind="Javna prodaja", title="Lokal s izlogom u pješačkoj zoni", start="Početna cijena 214.000 KM", date="Licitacija 12.11.2026."),
+    dict(photo="bijele-kuce", kind="Stečajna prodaja", title="Kuća s okućnicom na brdu, 160 m²", start="Početna cijena 132.000 KM", date="Licitacija 19.11.2026."),
+]
+
+# Zanimljivosti i znanje: provjerljive, opće činjenice o nekretninama (bez izmišljenih brojki)
+ZNANJE = [
+    dict(cat="stanovi", kicker="Dokumenti", title="ZK izvadak ima tri lista",
+         text="A list opisuje nekretninu, B list kaže ko je vlasnik, a C list pokazuje terete poput hipoteke. Prije kapare pogledajte sva tri."),
+    dict(cat="zemljista", kicker="Parcela", title="Šta su kig i kis",
+         text="Koeficijent izgrađenosti (kig) kaže koliki dio parcele smije biti pod objektom. Koeficijent iskorištenosti (kis) kaže koliko ukupno kvadrata smijete izgraditi u odnosu na parcelu."),
+    dict(cat="kuce", kicker="Kvadratura", title="Neto ili bruto?",
+         text="Bruto površina uključuje zidove, a neto je ono po čemu hodate. Kod poređenja dva stana uvijek pitajte koja je kvadratura navedena."),
+    dict(cat="investicione", kicker="Zgrada", title="Šta znači etažirano",
+         text="Etažiran stan ima svoj zaseban upis u zemljišnim knjigama kao posebni dio zgrade. Bez toga se teže dobija kredit i sporije prodaje."),
+    dict(cat="odmor", kicker="Energija", title="Energetski razred od A+ do G",
+         text="Razred pokazuje koliko energije zgrada troši na grijanje po kvadratu. Što je slovo bliže A, to su manji računi zimi."),
+    dict(cat="poslovni", kicker="Troškovi", title="Pričuva nije režija",
+         text="Pričuva je mjesečni doprinos za održavanje zajedničkih dijelova zgrade, poput krova, fasade i lifta. Režije (struja, voda, grijanje) plaćate odvojeno."),
+    dict(cat="sobe", kicker="Katastar", title="Posjedovni list nije vlasnički",
+         text="Posjedovni list iz katastra pokazuje ko koristi parcelu, a ZK izvadak ko je vlasnik. Kad se ne slažu, prvo ih treba uskladiti."),
+]
+
+REGIJE = [
+    ("Bosna i Hercegovina", ["Sarajevo", "Banja Luka", "Mostar", "Tuzla", "Zenica", "Bihać", "Neum"]),
+    ("Hrvatska", ["Zagreb", "Split", "Rijeka", "Dubrovnik", "Zadar", "Istra"]),
+    ("Crna Gora", ["Podgorica", "Budva", "Kotor", "Tivat", "Herceg Novi"]),
+    ("Srbija", ["Beograd", "Novi Sad", "Niš", "Zlatibor"]),
+]
+
+
+def as_json():
+    return dict(cats=[dict(id=c, label=l, sub=s, colors=CAT_COLORS[c], slug=SLUG[c]) for c, l, s in CATS],
+                featured=featured(), tv=TV, novogradnja=NOVOGRADNJA, montazne=MONTAZNE, aukcije=AUKCIJE,
+                znanje=ZNANJE, regije=[dict(country=a, cities=b) for a, b in REGIJE], examples=SEARCH_EXAMPLES)
+
+
+if __name__ == "__main__":
+    print(json.dumps(as_json(), ensure_ascii=False, indent=1)[:2000])

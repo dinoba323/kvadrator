@@ -1,7 +1,6 @@
 /**
- * Ključevi fotografija iz dizajna. Prostorije su prave fotografije preuzete iz
- * Claude Design platna (public/photos); zemljište, poslovni prostor i garaža su
- * SVG ilustracije iz dizajna.
+ * Ključevi fotografija. Prostorije su fotografije iz Claude Design platna i Dropboxa
+ * (public/photos); zemljište, poslovni prostor i garaža imaju i SVG ilustracije iz dizajna.
  */
 export type PhotoKey =
   | "hero"
@@ -13,7 +12,22 @@ export type PhotoKey =
   | "kupaonica"
   | "zemljiste"
   | "poslovni"
-  | "garaza";
+  | "garaza"
+  | "stan-boravak"
+  | "stan-blagovaonica"
+  | "stan-ulaz"
+  | "soba"
+  | "kupaonica2"
+  | "brezuljci"
+  | "dolina"
+  | "vinograd"
+  | "izlozi"
+  | "fico"
+  | "stepenice"
+  | "komsije"
+  | "bijele-kuce"
+  | "dvoriste"
+  | "plaza";
 
 export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   hero: "/photos/hero.jpg",
@@ -23,6 +37,22 @@ export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   trpez: "/photos/trpez.jpg",
   vrata: "/photos/vrata.jpg",
   kupaonica: "/photos/kupaonica.jpg",
+  // Dropbox (CHALK Studio, Svastara/Haris web), dodano za novu početnu
+  "stan-boravak": "/photos/stan-boravak.jpg",
+  "stan-blagovaonica": "/photos/stan-blagovaonica.jpg",
+  "stan-ulaz": "/photos/stan-ulaz.jpg",
+  "soba": "/photos/soba.jpg",
+  "kupaonica2": "/photos/kupaonica2.jpg",
+  "brezuljci": "/photos/brezuljci.jpg",
+  "dolina": "/photos/dolina.jpg",
+  "vinograd": "/photos/vinograd.jpg",
+  "izlozi": "/photos/izlozi.jpg",
+  "fico": "/photos/fico.jpg",
+  "stepenice": "/photos/stepenice.jpg",
+  "komsije": "/photos/komsije.jpg",
+  "bijele-kuce": "/photos/bijele-kuce.jpg",
+  "dvoriste": "/photos/dvoriste.jpg",
+  "plaza": "/photos/plaza.jpg",
 };
 
 export const SVG_PHOTOS: Partial<Record<PhotoKey, string>> = {

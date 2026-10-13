@@ -11,6 +11,7 @@
   --color-muted: #4a5f75;
   --color-ink: #1d3a57;
   --color-field: #5f7f9f;
+  --color-sun: #ffc93c;
 }
 
 @theme inline {
@@ -138,5 +139,55 @@
   details.acc[open] > summary {
     border-bottom: 1px solid var(--color-line-soft);
     margin-bottom: 4px;
+  }
+
+  /* nova početna: vodoravne trake kartica */
+  .track {
+    --edge: 16px;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding: 6px var(--edge) 22px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track > * {
+    scroll-snap-align: start;
+    flex: none;
+  }
+  @media (min-width: 768px) {
+    .track {
+      --edge: max(24px, calc((100% - 1192px) / 2));
+      gap: 18px;
+    }
+  }
+
+  a.lift {
+    transition: transform 0.2s;
+  }
+  a.lift:hover {
+    transform: translateY(-4px);
+    text-decoration: none;
+  }
+  a.lift .lift-icon {
+    transition: transform 0.25s;
+  }
+  a.lift:hover .lift-icon {
+    transform: scale(1.06);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.lift,
+    a.lift .lift-icon,
+    a.card,
+    .cat {
+      transition: none;
+    }
   }
 }
