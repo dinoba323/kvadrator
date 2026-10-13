@@ -72,7 +72,7 @@ export function ScrollRow({
 }
 
 /** Jedna vodoravna traka s vlastitim naslovom i strelicama; više njih može stajati u istoj rubrici. */
-export function TrackRow({ label, count, children }: { label: string; count?: string; children: ReactNode }) {
+export function TrackRow({ label, count, icon, children }: { label: string; count?: string; icon?: ReactNode; children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const scroll = (dir: number) => {
     const t = track.current;
@@ -82,9 +82,10 @@ export function TrackRow({ label, count, children }: { label: string; count?: st
   };
   const btn = "hidden h-10 w-10 items-center justify-center rounded-full border-0 bg-white text-navy shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex";
   return (
-    <div role="group" aria-label={label}>
+    <div role="group" aria-label={label} className="w-full">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 md:px-6">
-        <h3 className="h-display m-0 text-lg md:text-xl">
+        <h3 className="h-display m-0 flex items-center gap-2 text-lg md:text-xl">
+          {icon}
           {label}
           {count && <span className="ml-2 font-sans text-sm font-normal text-muted">{count}</span>}
         </h3>

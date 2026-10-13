@@ -35,6 +35,13 @@ PHOTOS = {
     "trpez": "/_blob/da8d9785eee65bdb7344c5cb5ea8dd30",
     "vrata": "/_blob/b14ea19612a9626c69d69027cb7083a8",
     "kupaonica": "/_blob/70a560a93fe5ebdc940cc44427c47c71",
+    # Dropbox, druga tura (izdvojene nekretnine u četiri niza)
+    "polje": "/_blob/e4c9603c65bf3e4a05f69a0dbe4fe26d",
+    "brezuljci2": "/_blob/0f11bb80bb5ba0144dc0fd1d2551a7d5",
+    "ulaz-kuca": "/_blob/1a3eca7e5435f5cf41aa560c9bf49507",
+    "stari-grad": "/_blob/1f8c7214952d8cdc7b2ec2c2958b4fb0",
+    "trg": "/_blob/6435f9a5d4c9fdf0bf498dbc63faf062",
+    "zemljiste": "/_blob/5b617ca3dbaeb5dba69a0a4007cf7439",
     # SVG ilustracije iz dizajna
     "garaza": "/_blob/4d694d4bd1f5768295ba1a13b09993f5",
     "poslovni": "/_blob/0dce93fff18dd7de52d2083654ba3123",
@@ -121,6 +128,59 @@ def featured():
     return out
 
 
+# Izdvojene nekretnine: četiri niza (stanovi, kuće, poslovni prostori, zemljišta), svaki se prevlači zasebno.
+# Prva dva oglasa u nizu su stranice iz kataloga atributa; ostali su ilustrativni primjeri i vode na stranicu tog tipa.
+def _c(photo, title, loc, price, facts, vrsta="Prodaja", slug=None):
+    return dict(photo=photo, title=title, loc=loc, price=price, facts=facts, vrsta=vrsta, slug=slug)
+
+
+FEATURED_ROWS = [
+    ("stanovi", "Stanovi", [
+        _c("stan-boravak", "Trosoban stan s balkonom i garažnim mjestom", "Hrasno, Novo Sarajevo", "289.000 KM", "78 m², 3 sobe, 4. kat", slug="kv-2026-004817"),
+        _c("glavna", "Trosoban stan s balkonom, za najam", "Hrasno, Novo Sarajevo", "900 KM/mj.", "78 m², namješten, lift", "Najam", "kv-2026-004818"),
+        _c("stan-blagovaonica", "Dvosoban stan u novogradnji", "Stup, Ilidža", "238.500 KM", "62 m², 2 sobe, 3. kat"),
+        _c("kuhinja", "Namještena garsonijera blizu Vijećnice", "Baščaršija, Stari Grad", "650 KM/mj.", "32 m², 2. kat", "Najam"),
+        _c("vrata", "Četverosoban stan s pogledom na grad", "Koševo, Centar", "365.000 KM", "104 m², 4 sobe, 6. kat"),
+        _c("spavaca", "Jednoiposoban stan, useljiv odmah", "Grbavica, Novo Sarajevo", "168.000 KM", "41 m², 1,5 soba, 1. kat"),
+    ]),
+    ("kuce", "Kuće", [
+        _c("bijele-kuce", "Samostojeća kuća s okućnicom i garažom", "Butmir, Ilidža", "495.000 KM", "185 m², 5 soba, 2 etaže", slug="kv-2026-005132"),
+        _c("hero", "Kuća s vrtom, za najam", "Butmir, Ilidža", "2.200 KM/mj.", "185 m², namještena", "Najam", "kv-2026-005133"),
+        _c("ulaz-kuca", "Kamena kuća s dvorištem", "Počitelj, Čapljina", "210.000 KM", "120 m², parcela 400 m²"),
+        _c("trpez", "Kuća u nizu, tri etaže", "Dobrinja, Novi Grad", "298.000 KM", "140 m², 4 sobe"),
+        _c("dolina", "Montažna kuća na velikoj parceli", "Pazarić, Hadžići", "179.000 KM", "96 m², parcela 900 m²"),
+        _c("stari-grad", "Kuća s pogledom na stari grad", "Bjelave, Centar", "420.000 KM", "160 m², terasa"),
+    ]),
+    ("poslovni", "Poslovni prostori", [
+        _c("stan-ulaz", "Uredski prostor u poslovnoj zgradi", "Marijin Dvor, Centar", "580.000 KM", "145 m², klasa A, 6. kat", slug="kv-2026-002741"),
+        _c("izlozi", "Lokal s izlogom u pješačkoj zoni", "Ferhadija, Centar", "3.200 KM/mj.", "70 m², prizemlje", "Zakup", "kv-2026-002742"),
+        _c("dvoriste", "Restoran s baštom u starom gradu", "Stari grad, Mostar", "690.000 KM", "210 m², bašta 60 m²"),
+        _c("trg", "Kafić na trgu, spreman za rad", "Centar, Banja Luka", "2.800 KM/mj.", "95 m², terasa", "Zakup"),
+        _c("stepenice", "Mali lokal u starom gradu", "Kovači, Stari Grad", "1.900 KM/mj.", "48 m², izlog", "Zakup"),
+        _c("poslovni", "Skladište s rampom za kamione", "Rajlovac, Novi Grad", "1.200.000 KM", "1.400 m², 8 m visine"),
+    ]),
+    ("zemljista", "Zemljišta", [
+        _c("brezuljci", "Građevinsko zemljište s dozvolom", "Ugorsko, Vogošća", "187.500 KM", "1.250 m², blagi nagib", slug="kv-2026-003390"),
+        _c("vinograd", "Zemljište u zakup", "Ugorsko, Vogošća", "400 KM/mj.", "1.250 m², najmanje 5 godina", "Zakup", "kv-2026-003391"),
+        _c("polje", "Poljoprivredno zemljište u polju", "Livanjsko polje, Livno", "61.000 KM", "2,4 ha, ravan teren"),
+        _c("brezuljci2", "Vikend parcela s pogledom", "Bjelašnica, Trnovo", "48.000 KM", "900 m², struja uz rub"),
+        _c("plaza", "Plac blizu mora", "Klek, Neum", "156.000 KM", "600 m², 300 m do plaže"),
+        _c("zemljiste", "Parcela za kuću, sve komunalije", "Butmir, Ilidža", "132.000 KM", "700 m², asfaltni put"),
+    ]),
+]
+
+
+def featured_rows():
+    out = []
+    for cat, label, cards in FEATURED_ROWS:
+        for c in cards:
+            c.setdefault("slug", None)
+            if not c["slug"]:
+                c["slug"] = SLUG[cat]
+        out.append(dict(cat=cat, label=label, cards=cards))
+    return out
+
+
 SEARCH_EXAMPLES = [
     "Dvosoban stan na Grbavici, do 200.000 KM",
     "Vikendica blizu Jahorine",
@@ -192,7 +252,7 @@ REGIJE = [
 
 def as_json():
     return dict(cats=[dict(id=c, label=l, sub=s, colors=CAT_COLORS[c], slug=SLUG[c]) for c, l, s in CATS],
-                featured=featured(), tv=TV, novogradnja=NOVOGRADNJA, montazne=MONTAZNE, aukcije=AUKCIJE,
+                featured=featured(), rows=featured_rows(), tv=TV, novogradnja=NOVOGRADNJA, montazne=MONTAZNE, aukcije=AUKCIJE,
                 znanje=ZNANJE, regije=[dict(country=a, cities=b) for a, b in REGIJE], examples=SEARCH_EXAMPLES)
 
 

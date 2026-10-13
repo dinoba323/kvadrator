@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Photo } from "@/components/Photo";
 import type { CategoryId } from "@/lib/categories";
-import { HOME2, type Home2Featured } from "@/lib/home2";
+import { HOME2 } from "@/lib/home2";
+import { CatIcon } from "./CatIcon";
 import { RowHeading, TrackRow } from "./ScrollRow";
 
 /** Ključne riječi upita -> kategorija (jednostavno pravilo u pregledniku, demo pametne pretrage). */
@@ -45,23 +46,23 @@ function nekretnina(n: number) {
 
 const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
 
-function card(f: Home2Featured) {
-  const c = COLORS[f.cat];
+type RowCard = (typeof HOME2.rows)[number]["cards"][number];
+
+function card(f: RowCard, cat: CategoryId, catLabel: string) {
+  const c = COLORS[cat];
   return (
     <Link
-      key={f.slug}
+      key={f.title}
       href={`/oglas/${f.slug}`}
       className="lift flex w-[220px] flex-col gap-2 rounded-3xl p-2 text-navy no-underline md:w-[270px]"
       style={{ background: c.t }}
     >
-      <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[210px]" style={{ background: c.l }}>
+      <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[200px]" style={{ background: c.l }}>
         <Photo k={f.photo} alt={f.title} />
         <span className="absolute left-2.5 top-2.5 rounded-full px-[11px] py-[5px] text-[13px] font-bold text-white" style={{ background: c.d }}>
-          {f.catLabel}
+          {f.vrsta}
         </span>
-        {f.vrsta !== "Prodaja" && f.vrsta !== "Najam" && (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-[5px] text-xs font-bold">{f.vrsta}</span>
-        )}
+        <span className="sr-only">{catLabel}</span>
         <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[6px] text-[15px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[17px]">
           {f.price}
         </span>
@@ -75,10 +76,6 @@ function card(f: Home2Featured) {
   );
 }
 
-const ROWS: [Home2Featured["tx"], string][] = [
-  ["prodaja", "Na prodaju"],
-  ["najam", "Za najam"],
-];
 
 /** Mala traka pametne pretrage i ispod nje izdvojeni oglasi koji se prevlače vodoravno. */
 export function SearchFeatured() {
@@ -86,8 +83,8 @@ export function SearchFeatured() {
   const [done, setDone] = useState("");
 
   const wanted = done ? findCats(done) : [];
-  const feat = wanted.length ? HOME2.featured.filter((f) => wanted.includes(f.cat)) : done ? [] : HOME2.featured;
-  const n = feat.length;
+  const rows = done ? HOME2.rows.filter((r) => wanted.includes(r.cat)) : HOME2.rows;
+  const n = rows.reduce((k, r) => k + r.cards.length, 0);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -155,24 +152,20 @@ export function SearchFeatured() {
         </div>
       </section>
 
-      <section aria-label="Izdvojene nekretnine" className="bg-white pb-2 pt-6 md:pb-5 md:pt-10">
-        <div className="mx-auto mb-3 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-6">
+      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 bg-white pb-2 pt-6 md:gap-3 md:pb-4 md:pt-10">
+        <div className="mx-auto mb-1 flex w-full max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-6">
           <div className="min-w-0 flex-[1_1_320px]">
-            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} sub="Prodaja i najam iz svih kategorija." />
+            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} sub="Stanovi, kuće, poslovni prostori i zemljišta." />
           </div>
           <a href="/oglasi" className="h-display py-2.5 text-[15px] no-underline hover:underline">
             Svi oglasi ›
           </a>
         </div>
-        {ROWS.map(([tx, label]) => {
-          const items = feat.filter((f) => f.tx === tx);
-          if (!items.length) return null;
-          return (
-            <TrackRow key={tx} label={label} count={`${items.length} ${nekretnina(items.length)}`}>
-              {items.map((f) => card(f))}
-            </TrackRow>
-          );
-        })}
+        {rows.map((r) => (
+          <TrackRow key={r.cat} label={r.label} count={`${r.cards.length} ${nekretnina(r.cards.length)}`} icon={<CatIcon id={r.cat} height={30} shadow={false} />}>
+            {r.cards.map((f) => card(f, r.cat, r.label))}
+          </TrackRow>
+        ))}
       </section>
     </>
   );

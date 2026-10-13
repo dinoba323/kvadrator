@@ -29,6 +29,7 @@ export type Home2Icon = {{ vb: string; polys: {{ fill: string; points: string }}
 type Home2Data = {{
   cats: Home2Cat[];
   featured: Home2Featured[];
+  rows: {{ cat: CategoryId; label: string; cards: {{ photo: PhotoKey; title: string; loc: string; price: string; facts: string; vrsta: string; slug: string }}[] }}[];
   tv: {{ photo: PhotoKey; dur: string; tag: string; title: string }}[];
   novogradnja: {{ photo: PhotoKey; title: string; facts: string; status: string; date: string }}[];
   montazne: {{ icon: CategoryId; name: string; facts: string; price: string; note: string }}[];

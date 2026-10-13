@@ -11,6 +11,7 @@ export type Home2Icon = { vb: string; polys: { fill: string; points: string }[] 
 type Home2Data = {
   cats: Home2Cat[];
   featured: Home2Featured[];
+  rows: { cat: CategoryId; label: string; cards: { photo: PhotoKey; title: string; loc: string; price: string; facts: string; vrsta: string; slug: string }[] }[];
   tv: { photo: PhotoKey; dur: string; tag: string; title: string }[];
   novogradnja: { photo: PhotoKey; title: string; facts: string; status: string; date: string }[];
   montazne: { icon: CategoryId; name: string; facts: string; price: string; note: string }[];
@@ -396,6 +397,248 @@ export const HOME2: Home2Data = {
    "facts": "260 m², Škola, 2 objekta",
    "photo": "poslovni",
    "slug": "kv-2026-004103"
+  }
+ ],
+ "rows": [
+  {
+   "cat": "stanovi",
+   "label": "Stanovi",
+   "cards": [
+    {
+     "photo": "stan-boravak",
+     "title": "Trosoban stan s balkonom i garažnim mjestom",
+     "loc": "Hrasno, Novo Sarajevo",
+     "price": "289.000 KM",
+     "facts": "78 m², 3 sobe, 4. kat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "glavna",
+     "title": "Trosoban stan s balkonom, za najam",
+     "loc": "Hrasno, Novo Sarajevo",
+     "price": "900 KM/mj.",
+     "facts": "78 m², namješten, lift",
+     "vrsta": "Najam",
+     "slug": "kv-2026-004818"
+    },
+    {
+     "photo": "stan-blagovaonica",
+     "title": "Dvosoban stan u novogradnji",
+     "loc": "Stup, Ilidža",
+     "price": "238.500 KM",
+     "facts": "62 m², 2 sobe, 3. kat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "kuhinja",
+     "title": "Namještena garsonijera blizu Vijećnice",
+     "loc": "Baščaršija, Stari Grad",
+     "price": "650 KM/mj.",
+     "facts": "32 m², 2. kat",
+     "vrsta": "Najam",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "vrata",
+     "title": "Četverosoban stan s pogledom na grad",
+     "loc": "Koševo, Centar",
+     "price": "365.000 KM",
+     "facts": "104 m², 4 sobe, 6. kat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "spavaca",
+     "title": "Jednoiposoban stan, useljiv odmah",
+     "loc": "Grbavica, Novo Sarajevo",
+     "price": "168.000 KM",
+     "facts": "41 m², 1,5 soba, 1. kat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    }
+   ]
+  },
+  {
+   "cat": "kuce",
+   "label": "Kuće",
+   "cards": [
+    {
+     "photo": "bijele-kuce",
+     "title": "Samostojeća kuća s okućnicom i garažom",
+     "loc": "Butmir, Ilidža",
+     "price": "495.000 KM",
+     "facts": "185 m², 5 soba, 2 etaže",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "hero",
+     "title": "Kuća s vrtom, za najam",
+     "loc": "Butmir, Ilidža",
+     "price": "2.200 KM/mj.",
+     "facts": "185 m², namještena",
+     "vrsta": "Najam",
+     "slug": "kv-2026-005133"
+    },
+    {
+     "photo": "ulaz-kuca",
+     "title": "Kamena kuća s dvorištem",
+     "loc": "Počitelj, Čapljina",
+     "price": "210.000 KM",
+     "facts": "120 m², parcela 400 m²",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "trpez",
+     "title": "Kuća u nizu, tri etaže",
+     "loc": "Dobrinja, Novi Grad",
+     "price": "298.000 KM",
+     "facts": "140 m², 4 sobe",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "dolina",
+     "title": "Montažna kuća na velikoj parceli",
+     "loc": "Pazarić, Hadžići",
+     "price": "179.000 KM",
+     "facts": "96 m², parcela 900 m²",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "stari-grad",
+     "title": "Kuća s pogledom na stari grad",
+     "loc": "Bjelave, Centar",
+     "price": "420.000 KM",
+     "facts": "160 m², terasa",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    }
+   ]
+  },
+  {
+   "cat": "poslovni",
+   "label": "Poslovni prostori",
+   "cards": [
+    {
+     "photo": "stan-ulaz",
+     "title": "Uredski prostor u poslovnoj zgradi",
+     "loc": "Marijin Dvor, Centar",
+     "price": "580.000 KM",
+     "facts": "145 m², klasa A, 6. kat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "izlozi",
+     "title": "Lokal s izlogom u pješačkoj zoni",
+     "loc": "Ferhadija, Centar",
+     "price": "3.200 KM/mj.",
+     "facts": "70 m², prizemlje",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002742"
+    },
+    {
+     "photo": "dvoriste",
+     "title": "Restoran s baštom u starom gradu",
+     "loc": "Stari grad, Mostar",
+     "price": "690.000 KM",
+     "facts": "210 m², bašta 60 m²",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "trg",
+     "title": "Kafić na trgu, spreman za rad",
+     "loc": "Centar, Banja Luka",
+     "price": "2.800 KM/mj.",
+     "facts": "95 m², terasa",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "stepenice",
+     "title": "Mali lokal u starom gradu",
+     "loc": "Kovači, Stari Grad",
+     "price": "1.900 KM/mj.",
+     "facts": "48 m², izlog",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "poslovni",
+     "title": "Skladište s rampom za kamione",
+     "loc": "Rajlovac, Novi Grad",
+     "price": "1.200.000 KM",
+     "facts": "1.400 m², 8 m visine",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    }
+   ]
+  },
+  {
+   "cat": "zemljista",
+   "label": "Zemljišta",
+   "cards": [
+    {
+     "photo": "brezuljci",
+     "title": "Građevinsko zemljište s dozvolom",
+     "loc": "Ugorsko, Vogošća",
+     "price": "187.500 KM",
+     "facts": "1.250 m², blagi nagib",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "vinograd",
+     "title": "Zemljište u zakup",
+     "loc": "Ugorsko, Vogošća",
+     "price": "400 KM/mj.",
+     "facts": "1.250 m², najmanje 5 godina",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-003391"
+    },
+    {
+     "photo": "polje",
+     "title": "Poljoprivredno zemljište u polju",
+     "loc": "Livanjsko polje, Livno",
+     "price": "61.000 KM",
+     "facts": "2,4 ha, ravan teren",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "brezuljci2",
+     "title": "Vikend parcela s pogledom",
+     "loc": "Bjelašnica, Trnovo",
+     "price": "48.000 KM",
+     "facts": "900 m², struja uz rub",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "plaza",
+     "title": "Plac blizu mora",
+     "loc": "Klek, Neum",
+     "price": "156.000 KM",
+     "facts": "600 m², 300 m do plaže",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "zemljiste",
+     "title": "Parcela za kuću, sve komunalije",
+     "loc": "Butmir, Ilidža",
+     "price": "132.000 KM",
+     "facts": "700 m², asfaltni put",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    }
+   ]
   }
  ],
  "tv": [

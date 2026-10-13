@@ -108,7 +108,19 @@ def page(mobile):
                   f'</div></a></sc-for>')
     feat_empty = (f'<sc-if value="{{{{noFeat}}}}" hint-placeholder-val="{{{{false}}}}"><div style="{wrap};font-size:16px;color:{INK};padding-bottom:12px">'
                   f'Za ovaj upit nema nekretnina. Probajte drugu riječ ili pretragu ispod.</div></sc-if>')
-    def sub_row(tx, label):
+    from content import featured_rows
+    def static_card(cat, f):
+        col = CAT_COLORS[cat]
+        return (f'<a class="card" href="Oglas-{cat}.dc.html" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
+                f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{col["l"]}">{img(f["photo"], f["title"])}'
+                f'<span style="position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:{col["d"]};color:#ffffff;font-size:13px;font-weight:700">{E(f["vrsta"])}</span>'
+                f'<span style="position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:12px;background:#ffffff;color:{NAVY};{H};font-size:{15 if M else 17}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{E(f["price"])}</span></div>'
+                f'<div style="padding:0 6px 6px;display:flex;flex-direction:column;gap:4px">'
+                f'<span style="{H};font-size:{14 if M else 15}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{E(f["title"])}</span>'
+                f'<span style="font-size:14px;color:{INK}">{E(f["loc"])}</span><span style="font-size:13px;color:{MUTED}">{E(f["facts"])}</span></div></a>')
+
+    def cat_row(r):
+        cat, label = r["cat"], r["label"]
         if M:
             ar = ""
         else:
@@ -117,52 +129,27 @@ def page(mobile):
             chev = lambda d: f'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             ar = (f'<div style="display:flex;gap:8px"><button type="button" aria-label="{label}: prethodni" onClick="{{{{scrollPrev}}}}" style="{bb}">{chev("M15 6l-6 6 6 6")}</button>'
                   f'<button type="button" aria-label="{label}: sljedeći" onClick="{{{{scrollNext}}}}" style="{bb}">{chev("M9 6l6 6-6 6")}</button></div>')
-        cards = feat_cards.replace('list="{{feat}}"', f'list="{{{{feat_{tx}}}}}"')
-        return (f'<sc-if value="{{{{has_{tx}}}}}" hint-placeholder-val="{{{{true}}}}"><div data-row role="group" aria-label="{label}">'
+        cards = "".join(static_card(cat, f) for f in r["cards"])
+        return (f'<sc-if value="{{{{show_{cat}}}}}" hint-placeholder-val="{{{{true}}}}"><div data-row role="group" aria-label="{label}" style="margin-top:{8 if M else 12}px">'
                 f'<div style="{wrap};display:flex;align-items:center;justify-content:space-between;gap:16px">'
-                f'<h3 style="margin:0;{H};font-size:{18 if M else 20}px">{label}<span style="margin-left:8px;font-family:{BODY};font-weight:400;font-size:14px;color:{MUTED}">{{{{count_{tx}}}}}</span></h3>{ar}</div>'
+                f'<h3 style="margin:0;display:flex;align-items:center;gap:8px;{H};font-size:{18 if M else 20}px">{icon(cat, CAT_COLORS[cat], 30, shadow=False)}{label}'
+                f'<span style="font-family:{BODY};font-weight:400;font-size:14px;color:{MUTED}">{len(r["cards"])} nekretnina</span></h3>{ar}</div>'
                 f'<div data-track class="track" style="{TRACK.replace("padding:6px", "padding:12px")}">{cards}</div></div></sc-if>')
     more_f = f'<a href="#" style="{H};font-size:15px;color:{NAVY};align-self:flex-end;padding:10px 0">Svi oglasi ›</a>'
-    featured_sec = f'''<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{26 if M else 40}px 0 {10 if M else 22}px">
-{head_row(h2("{{featTitle}}", "Prodaja i najam iz svih kategorija.") + more_f)}
+    featured_sec = f'''<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{26 if M else 40}px 0 {6 if M else 12}px">
+{head_row(h2("{{featTitle}}", "Stanovi, kuće, poslovni prostori i zemljišta.") + more_f)}
 {feat_empty}
-{sub_row("prodaja", "Na prodaju")}
-{sub_row("najam", "Za najam")}
+{"".join(cat_row(r) for r in featured_rows())}
 </section>'''
 
-    # ---------------- kategorije: 4 udarne + ostale u jednom redu ----------------
-    MAIN = ["kuce", "stanovi", "poslovni", "zemljista"]
-    meta = {c: (l, sub) for c, l, sub in CATS}
-    big = []
-    for c in MAIN:
-        col = CAT_COLORS[c]; label, sub = meta[c]
-        if M:
-            big.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;text-align:center;box-sizing:border-box">'
-                       f'<div style="height:64px;display:flex;align-items:flex-end">{icon(c, col, 64)}</div>'
-                       f'<span style="{H};font-size:16px;line-height:1.2">{E(label)}</span><span style="font-size:13px;color:{MUTED};line-height:1.3">{E(sub)}</span></a>')
-        else:
-            big.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;align-items:center;gap:16px;padding:20px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
-                       f'<div style="height:96px;display:flex;align-items:flex-end;flex:none">{icon(c, col, 92)}</div>'
-                       f'<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{H};font-size:20px;line-height:1.2">{E(label)}</span><span style="font-size:14px;color:{MUTED};line-height:1.3">{E(sub)}</span></div></a>')
-    small = []
-    for c, label, _ in CATS:
-        if c in MAIN:
-            continue
-        col = CAT_COLORS[c]
-        if M:
-            small.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:16px;background:{col["t"]};color:{NAVY};text-decoration:none">'
-                         f'{icon(c, col, 34, shadow=False)}<span style="{H};font-size:14px;white-space:nowrap">{E(label)}</span></a>')
-        else:
-            small.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;background:{col["t"]};color:{NAVY};text-decoration:none;text-align:center">'
-                         f'<div style="height:48px;display:flex;align-items:flex-end">{icon(c, col, 46)}</div><span style="{H};font-size:13px;line-height:1.2">{E(label)}</span></a>')
-    small_row = (f'<div class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 4px;")};margin-top:10px">{"".join(small)}</div>' if M else
-                 f'<div style="{wrap};display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:12px;margin-top:16px">{"".join(small)}</div>')
-    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{18 if M else 30}px 0 {24 if M else 48}px">
-{head_row(h2("Šta tražite?", "Odaberite vrstu nekretnine."))}
-<nav aria-label="Kategorije nekretnina">
-<div style="{wrap};display:grid;grid-template-columns:repeat({2 if M else 4}, minmax(0, 1fr));gap:{10 if M else 16}px">{"".join(big)}</div>
-{small_row}
-</nav>
+    # ---------------- sve kategorije u jednom redu ----------------
+    chips_c = "".join(
+        f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;width:{92 if M else 100}px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;background:{CAT_COLORS[c]["t"]};color:{NAVY};text-decoration:none;text-align:center;box-sizing:border-box">'
+        f'<div style="height:42px;display:flex;align-items:flex-end">{icon(c, CAT_COLORS[c], 40)}</div><span style="{H};font-size:{12 if M else 13}px;line-height:1.2">{E(label)}</span></a>'
+        for c, label, _ in CATS)
+    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{8 if M else 16}px 0 {24 if M else 40}px">
+<h2 style="{wrap};margin:0 auto 10px;{H};font-size:{18 if M else 20}px">Sve kategorije</h2>
+<nav aria-label="Kategorije nekretnina" class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 4px;").replace("gap:12px", "gap:8px").replace("gap:18px", "gap:10px")}">{chips_c}</nav>
 </section>'''
 
     # ---------------- pretraga s filterima ----------------
@@ -300,7 +287,7 @@ def page(mobile):
 <div style="{wrap};padding-top:14px;padding-bottom:24px;border-top:1px solid {LINE};font-size:13px;color:{MUTED}">© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.</div>
 </footer>'''
 
-    props = {"$preview": {"width": 390 if M else 1440, "height": 6500 if M else 5650}}
+    props = {"$preview": {"width": 390 if M else 1440, "height": 6800 if M else 6200}}
     feat = featured()
     feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], special=f["vrsta"] not in ("Prodaja", "Najam"), tx=f["tx"], title=f["title"], loc=f["loc"], price=f["price"],
                                facts=f["facts"], img=PHOTOS[f["photo"]], href=f"Oglas-{f['cat']}.dc.html",
@@ -347,7 +334,8 @@ class Component extends DCLogic {{
     const {{ q, done, vrsta, fcat, soba }} = this.state;
     const wanted = done ? findCats(done) : [];
     const feat = wanted.length ? FEAT.filter((f) => wanted.indexOf(f.cat) >= 0) : (done ? [] : FEAT);
-    const n = feat.length;
+    const ROWCATS = ['stanovi', 'kuce', 'poslovni', 'zemljista'];
+    const n = done ? ROWCATS.filter((c) => wanted.indexOf(c) >= 0).length * 6 : 24;
     return {{
       q: q,
       setQ: (e) => this.setState({{ q: e.target.value }}),
@@ -357,6 +345,10 @@ class Component extends DCLogic {{
       hasDone: !!done,
       doneText: done ? (n ? 'Za „' + done + '“: ' + n + ' ' + plural(n) + '.' : 'Za „' + done + '“ nema nekretnina.') : '',
       featTitle: done ? 'Nekretnine za vaš upit' : 'Izdvojene nekretnine',
+      show_stanovi: !done || wanted.indexOf('stanovi') >= 0,
+      show_kuce: !done || wanted.indexOf('kuce') >= 0,
+      show_poslovni: !done || wanted.indexOf('poslovni') >= 0,
+      show_zemljista: !done || wanted.indexOf('zemljista') >= 0,
       feat_prodaja: feat.filter((f) => f.tx === 'prodaja'),
       feat_najam: feat.filter((f) => f.tx === 'najam'),
       has_prodaja: feat.some((f) => f.tx === 'prodaja'),

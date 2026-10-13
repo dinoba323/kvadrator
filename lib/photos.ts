@@ -27,7 +27,12 @@ export type PhotoKey =
   | "komsije"
   | "bijele-kuce"
   | "dvoriste"
-  | "plaza";
+  | "plaza"
+  | "polje"
+  | "brezuljci2"
+  | "ulaz-kuca"
+  | "stari-grad"
+  | "trg";
 
 export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   hero: "/photos/hero.jpg",
@@ -53,6 +58,11 @@ export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   "bijele-kuce": "/photos/bijele-kuce.jpg",
   "dvoriste": "/photos/dvoriste.jpg",
   "plaza": "/photos/plaza.jpg",
+  "polje": "/photos/polje.jpg",
+  "brezuljci2": "/photos/brezuljci2.jpg",
+  "ulaz-kuca": "/photos/ulaz-kuca.jpg",
+  "stari-grad": "/photos/stari-grad.jpg",
+  "trg": "/photos/trg.jpg",
 };
 
 export const SVG_PHOTOS: Partial<Record<PhotoKey, string>> = {
