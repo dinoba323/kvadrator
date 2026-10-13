@@ -3,11 +3,13 @@ import { Footer2 } from "@/components/home2/Sections";
 import { CatIcon } from "@/components/home2/CatIcon";
 import { Header2 } from "@/components/home2/Header2";
 import { MapCard } from "@/components/oglas/MapCard";
-import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
-import type { Market } from "@/lib/i18n";
+import { localize, type Market } from "@/lib/i18n";
+import HIGHLIGHTS from "@/lib/oglasHighlights.json";
 import type { Oglas } from "@/lib/oglasi";
 import type { PhotoKey } from "@/lib/photos";
+import { Gallery } from "./Gallery";
+import { HlIcon } from "./HlIcon";
 import { QuickContact } from "./QuickContact";
 
 /** Grupe koje nisu podaci o nekretnini (prikazane su drugdje ili su interne). */
@@ -29,7 +31,11 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
   const cat = HOME2.cats.find((c) => c.id === oglas.cat)!;
   const col = cat.colors;
   const lead = HOME2.featured.find((f) => f.slug === oglas.slug)?.photo;
-  const photos: { k: PhotoKey; alt: string }[] = lead ? [{ k: lead, alt: oglas.title }, ...oglas.photos.filter((p) => p.k !== lead)] : oglas.photos;
+  // vlastite fotografije oglasa, dopunjene fotografijama iz iste kategorije da galerija ne bude prazna
+  const own: { k: PhotoKey; alt: string }[] = lead ? [{ k: lead, alt: oglas.title }, ...oglas.photos.filter((p) => p.k !== lead)] : oglas.photos;
+  const extra = [...(HOME2.rows.find((r) => r.cat === oglas.cat)?.cards ?? []), ...HOME2.featured.filter((f) => f.cat === oglas.cat)].map((c) => ({ k: c.photo, alt: oglas.title }));
+  const photos = [...own, ...extra].filter((p, i, a) => a.findIndex((q) => q.k === p.k) === i).slice(0, 7);
+  const highlights = localize(m, (HIGHLIGHTS as Record<string, { icon: string; title: string; text: string }[]>)[oglas.cat] ?? []);
   const groups = oglas.groups.filter((g) => !HIDDEN_GROUPS.has(g.title));
   const shown = groups.reduce((n, g) => n + g.rows.length, 0);
 
@@ -37,7 +43,7 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
     <div className="bg-white pb-24 text-navy md:pb-0">
       <Header2 />
 
-      <nav aria-label="Putanja" className="flex max-w-[1920px] flex-wrap gap-x-2 gap-y-1 px-4 pb-1 pt-4 text-sm text-muted md:px-8">
+      <nav aria-label="Putanja" className="flex max-w-[1320px] flex-wrap gap-x-2 gap-y-1 px-4 pb-1 pt-4 text-sm text-muted md:px-8">
         <Link href="/">Početna</Link>
         <span aria-hidden="true">›</span>
         <Link href="/oglasi">{oglas.catLabel}</Link>
@@ -46,33 +52,12 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
       </nav>
 
       <main>
-        {/* fotografije: na mobitelu traka koja se prevlači, na računaru velika + dvije manje */}
-        <section aria-label="Fotografije" className="pt-3">
-          <div className="track !pb-3 !pt-0 md:hidden">
-            {photos.map((p, i) => (
-              <div key={p.k} className="relative h-[240px] w-[86vw] max-w-[360px] overflow-hidden rounded-[22px]" style={{ background: col.l }}>
-                <Photo k={p.k} alt={p.alt} />
-                {i === 0 && <span className="absolute bottom-2.5 right-2.5 rounded-full bg-white px-3 py-1 text-[13px] font-bold">1 / {oglas.photoCount}</span>}
-              </div>
-            ))}
-          </div>
-          <div className="hidden max-w-[1920px] grid-cols-[2fr_1fr] gap-3 px-4 md:px-8 md:grid">
-            <div className="relative h-[440px] overflow-hidden rounded-3xl" style={{ background: col.l }}>
-              <Photo k={photos[0].k} alt={photos[0].alt} />
-              <span className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold">1 / {oglas.photoCount} fotografija</span>
-            </div>
-            <div className="grid grid-rows-2 gap-3">
-              {photos.slice(1, 3).map((p) => (
-                <div key={p.k} className="relative overflow-hidden rounded-3xl" style={{ background: col.l }}>
-                  <Photo k={p.k} alt={p.alt} />
-                </div>
-              ))}
-            </div>
-          </div>
+        <section aria-label="Fotografije" className="md:max-w-[1320px] md:px-8 md:pt-2">
+          <Gallery photos={photos} total={Math.max(oglas.photoCount, photos.length)} tint={col.l} />
         </section>
 
-        <div className="flex max-w-[1920px] flex-wrap items-start gap-x-10 gap-y-6 px-4 pb-14 pt-4 md:px-8 md:pt-8">
-          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
+        <div className="flex max-w-[1320px] flex-wrap items-start gap-x-10 gap-y-6 px-4 pb-14 pt-5 md:px-8 md:pt-8">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-8">
             {/* naslov i cijena */}
             <section aria-label="Naslov oglasa" className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -87,21 +72,41 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
                     <span key={b} className="rounded-full bg-sun px-3 py-1 text-[13px] font-bold">{b}</span>
                   ))}
               </div>
-              <h1 className="h-display m-0 text-[26px] leading-[1.15] md:text-[38px]">{oglas.title}</h1>
+              <h1 className="h-display m-0 text-[24px] leading-[1.2] md:text-[32px]">{oglas.title}</h1>
               <p className="m-0 text-base text-muted md:text-lg">{oglas.location}</p>
               <p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="h-display text-[30px] leading-none md:text-[40px]">{oglas.price.main}</span>
+                <span className="h-display text-[28px] leading-none md:text-[34px]">{oglas.price.main}</span>
                 {oglas.price.sub && <span className="text-[15px] text-muted">{oglas.price.sub}</span>}
                 {oglas.price.old && <span className="text-[15px] text-muted line-through">{oglas.price.old}</span>}
               </p>
             </section>
 
-            {/* četiri glavna podatka */}
-            <section aria-label="Glavni podaci" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
-              {oglas.keyFacts.map((f) => (
-                <div key={f.value + f.sub} className="flex flex-col gap-0.5 rounded-[18px] px-4 py-3.5" style={{ background: col.t }}>
-                  <span className="h-display text-xl leading-tight md:text-[22px]">{f.value}</span>
-                  <span className="text-sm leading-snug text-ink">{f.sub}</span>
+            {/* 3-4 stvari koje prodaju nekretninu */}
+            {highlights.length > 0 && (
+              <section aria-label="Zašto baš ova nekretnina" className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                {highlights.map((h) => (
+                  <div key={h.title} className="flex items-start gap-3.5">
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl" style={{ background: col.t }}>
+                      <HlIcon name={h.icon} color={col.d} />
+                    </span>
+                    <div className="min-w-0 pt-0.5">
+                      <div className="h-display text-[17px] leading-snug">{h.title}</div>
+                      <div className="text-[15px] leading-snug text-muted">{h.text}</div>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {/* osnovni podaci u jednom mirnom redu */}
+            <section aria-label="Osnovni podaci" className="grid grid-cols-2 rounded-2xl border border-line-soft md:grid-cols-4">
+              {oglas.keyFacts.map((f, i) => (
+                <div
+                  key={f.value + f.sub}
+                  className={`flex flex-col gap-0.5 px-4 py-3.5 ${i % 2 ? "border-l border-line-soft" : ""} ${i > 1 ? "border-t border-line-soft md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}
+                >
+                  <span className="h-display text-lg leading-tight">{f.value}</span>
+                  <span className="text-[13px] leading-snug text-muted">{f.sub}</span>
                 </div>
               ))}
             </section>

@@ -64,7 +64,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupatila.",
+      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljena kupatila.",
       "Uz stan idu balkon, garažno mjesto i podrumsko spremište. U blizini su tramvajsko stajalište, trgovine, škola i vrtić. Stan je djelomično namješten, useljiv odmah."
     ],
     "groups": [
@@ -749,7 +749,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupatila.",
+      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljena kupatila.",
       "Uz stan idu balkon, garažno mjesto i podrumsko spremište. U blizini su tramvajsko stajalište, trgovine, škola i vrtić. Stan je djelomično namješten, useljiv odmah."
     ],
     "groups": [
@@ -1413,7 +1413,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dvije kupatila.",
+      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dva kupatila.",
       "Grijanje toplinskom pumpom i podno grijanje, solarni paneli na krovu i garaža za dva automobila. Mirna ulica, asfaltni pristup, 10 minuta vožnje do centra Ilidže."
     ],
     "groups": [
@@ -1604,7 +1604,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Toplinska pumpa (podno grijanje)"
           },
           {
-            "dt": "Solarni paneli / fotonaponski sustav",
+            "dt": "Solarni paneli / fotonaponski sistem",
             "dd": "Da",
             "phase2": true
           },
@@ -2026,7 +2026,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dvije kupatila.",
+      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dva kupatila.",
       "Grijanje toplinskom pumpom i podno grijanje, solarni paneli na krovu i garaža za dva automobila. Mirna ulica, asfaltni pristup, 10 minuta vožnje do centra Ilidže."
     ],
     "groups": [
@@ -2212,7 +2212,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Toplinska pumpa (podno grijanje)"
           },
           {
-            "dt": "Solarni paneli / fotonaponski sustav",
+            "dt": "Solarni paneli / fotonaponski sistem",
             "dd": "Da",
             "phase2": true
           },
@@ -5815,7 +5815,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     ],
     "description": [
       "Porodični hotel s 12 smještajnih jedinica na četiri etaže, 400 metara od Starog mosta. Uz sobe tu su recepcija, restoran za doručak sa 30 mjesta, terasa s pogledom na Neretvu i parking za goste.",
-      "Hotel radi tijekom cijele godine i aktivan je na platformama Booking i Airbnb. Prodaje se zajedno s poslovanjem, opremom i namještajem; prošle godine popunjenost je bila 71%."
+      "Hotel radi tokom cijele godine i aktivan je na platformama Booking i Airbnb. Prodaje se zajedno s poslovanjem, opremom i namještajem; prošle godine popunjenost je bila 71%."
     ],
     "groups": [
       {
@@ -7328,7 +7328,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 spavaćih",
-        "sub": "5 kupatilo"
+        "sub": "5 kupatila"
       },
       {
         "icon": "floor",
@@ -7343,7 +7343,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     ],
     "description": [
       "Vila na tri etaže u prvom redu do mora, s infinity bazenom, privatnim pristupom plaži i vezom za brod. Dnevni prostor otvara se na terasu od 120 m² s pogledom na Pelješac.",
-      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
+      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sistem pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
     ],
     "groups": [
       {
@@ -7830,7 +7830,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 spavaćih",
-        "sub": "5 kupatilo"
+        "sub": "5 kupatila"
       },
       {
         "icon": "floor",
@@ -7845,7 +7845,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     ],
     "description": [
       "Vila na tri etaže u prvom redu do mora, s infinity bazenom, privatnim pristupom plaži i vezom za brod. Dnevni prostor otvara se na terasu od 120 m² s pogledom na Pelješac.",
-      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
+      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sistem pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
     ],
     "groups": [
       {

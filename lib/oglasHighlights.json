@@ -1,0 +1,68 @@
+{
+  "stanovi": [
+    {"icon": "sun", "title": "Pun sunca", "text": "Okrenut jugu i istoku, svijetao od jutra do popodneva."},
+    {"icon": "spark", "title": "Renoviran 2022.", "text": "Nova stolarija, podno grijanje i obnovljena kupatila."},
+    {"icon": "car", "title": "Garaža i balkon", "text": "Uz stan idu garažno mjesto i podrumsko spremište."},
+    {"icon": "pin", "title": "Sve na pješačkoj udaljenosti", "text": "Tramvaj 150 m, škola i vrtić za par minuta."}
+  ],
+  "kuce": [
+    {"icon": "tree", "title": "Okućnica 620 m²", "text": "Uređeno dvorište i natkrivena terasa uz boravak."},
+    {"icon": "leaf", "title": "Mali računi", "text": "Toplinska pumpa, podno grijanje i solarni paneli."},
+    {"icon": "car", "title": "Garaža za dva auta", "text": "Mirna ulica s asfaltnim pristupom."},
+    {"icon": "fire", "title": "Boravak s kaminom", "text": "Četiri spavaće sobe na spratu, za cijelu porodicu."}
+  ],
+  "zemljista": [
+    {"icon": "doc", "title": "Dozvola je izdana", "text": "Građevinska dozvola za kuću do 300 m², možete odmah graditi."},
+    {"icon": "sun", "title": "Južna strana i pogled", "text": "Blagi nagib prema jugu, otvoren pogled na dolinu."},
+    {"icon": "plug", "title": "Struja i voda na parceli", "text": "Asfaltni put dolazi do same međe."},
+    {"icon": "shield", "title": "Čisti papiri", "text": "Vlasništvo 1/1, bez tereta."}
+  ],
+  "odmor": [
+    {"icon": "mountain", "title": "300 m do ski-staze", "text": "Na skije pješice, bez auta i parkinga."},
+    {"icon": "drop", "title": "Jacuzzi na terasi", "text": "Za šest osoba, uz kamin u boravku."},
+    {"icon": "chart", "title": "Već zarađuje", "text": "Oko 38.000 KM prihoda prošle sezone, popunjenost 64%."},
+    {"icon": "key", "title": "Spremno za goste", "text": "Registrovano za iznajmljivanje, prodaje se namješteno."}
+  ],
+  "poslovni": [
+    {"icon": "building", "title": "Zgrada klase A", "text": "Recepcija, video nadzor i podzemna garaža."},
+    {"icon": "spark", "title": "Spremno za useljenje", "text": "Open space, tri ureda i sala za sastanke."},
+    {"icon": "car", "title": "Dva parking mjesta", "text": "Uključena uz prostor, u garaži zgrade."},
+    {"icon": "pin", "title": "Tramvaj ispred zgrade", "text": "Marijin Dvor, banke i restorani na 100 m."}
+  ],
+  "turisticki": [
+    {"icon": "pin", "title": "400 m od Starog mosta", "text": "Gosti do najpoznatijeg mjesta stižu pješice."},
+    {"icon": "chart", "title": "Radi cijele godine", "text": "Popunjenost 71% prošle godine, aktivno na Bookingu i Airbnb-u."},
+    {"icon": "key", "title": "Preuzimate posao", "text": "Prodaje se s poslovanjem, opremom i namještajem."},
+    {"icon": "view", "title": "Terasa nad Neretvom", "text": "Restoran za doručak i parking za goste."}
+  ],
+  "investicione": [
+    {"icon": "chart", "title": "Prinos 5,8% godišnje", "text": "Zakupac plaća 960 KM mjesečno."},
+    {"icon": "doc", "title": "Ugovor do 2028.", "text": "Siguran prihod bez traženja zakupca."},
+    {"icon": "pin", "title": "Uvijek tražena lokacija", "text": "Blizu Kliničkog centra i fakulteta."},
+    {"icon": "spark", "title": "Bez ulaganja", "text": "Adaptiran 2020. i namješten."}
+  ],
+  "luksuzne": [
+    {"icon": "wave", "title": "Prvi red do mora", "text": "Privatni pristup plaži i vez za brod."},
+    {"icon": "drop", "title": "Infinity bazen", "text": "Terasa od 120 m² s pogledom na Pelješac."},
+    {"icon": "star", "title": "Wellness i vinski podrum", "text": "Sauna, pet spavaćih soba s kupatilima."},
+    {"icon": "shield", "title": "Pametna kuća", "text": "Rasvjeta, klima i sigurnost na jedan dodir."}
+  ],
+  "garaze": [
+    {"icon": "plug", "title": "Punionica za električna vozila", "text": "Na istoj razini garaže."},
+    {"icon": "shield", "title": "Video nadzor", "text": "Daljinski ulaz i rasvjeta sa senzorom."},
+    {"icon": "doc", "title": "Zaseban vlasnički list", "text": "Etažirano mjesto, čisto za kupovinu."},
+    {"icon": "pin", "title": "Grbavica", "text": "Tramvaj 200 m, ulaz u zgradu 15 m."}
+  ],
+  "sobe": [
+    {"icon": "wifi", "title": "Režije i internet uključeni", "text": "Jedna cijena, bez iznenađenja na kraju mjeseca."},
+    {"icon": "pin", "title": "10 minuta do Kampusa", "text": "Pješice, tramvaj 200 m od zgrade."},
+    {"icon": "key", "title": "Namještena, s balkonom", "text": "Krevet, ormar i radni stol, useljiva odmah."},
+    {"icon": "spark", "title": "Čisto svake sedmice", "text": "Zajedničke prostorije se redovno čiste."}
+  ],
+  "ostalo": [
+    {"icon": "tree", "title": "Ravna parcela 2.400 m²", "text": "Uz školu je i pomoćni objekt od 40 m²."},
+    {"icon": "doc", "title": "Moguća promjena namjene", "text": "Stambeni, turistički ili poslovni objekat."},
+    {"icon": "spark", "title": "Novi krov iz 2018.", "text": "Ostatak zgrade čeka vašu ideju."},
+    {"icon": "plug", "title": "Struja i voda priključeni", "text": "Regionalna cesta prolazi uz parcelu."}
+  ]
+}

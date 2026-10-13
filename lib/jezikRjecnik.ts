@@ -2,6 +2,10 @@
 // Bosanski -> hrvatski, za posjetioce iz Hrvatske. Fraze prije pojedinačnih riječi.
 export const BS_HR: [string, string][] = [
  [
+  "obnovljena kupatila",
+  "obnovljene kupaonice"
+ ],
+ [
   "upotrebna dozvola",
   "uporabna dozvola"
  ],
@@ -34,6 +38,10 @@ export const BS_HR: [string, string][] = [
   "javni prijevoz"
  ],
  [
+  "dva kupatila",
+  "dvije kupaonice"
+ ],
+ [
   "ovu sedmicu",
   "ovaj tjedan"
  ],
@@ -44,6 +52,10 @@ export const BS_HR: [string, string][] = [
  [
   "veš-mašine",
   "perilice rublja"
+ ],
+ [
+  "5 kupatila",
+  "5 kupaonica"
  ],
  [
   "kupatilima",
@@ -174,6 +186,10 @@ export const BS_HR: [string, string][] = [
   "ručnici"
  ],
  [
+  "sistem",
+  "sustav"
+ ],
+ [
   "sprata",
   "kata"
  ],
@@ -200,6 +216,10 @@ export const BS_HR: [string, string][] = [
  [
   "uslova",
   "uvjeta"
+ ],
+ [
+  "tokom",
+  "tijekom"
  ],
  [
   "sprat",

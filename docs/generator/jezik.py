@@ -13,6 +13,8 @@ PAIRS = [
     ("perilica rublja", "veš-mašina"), ("perilice rublja", "veš-mašine"), ("perilica posuđa", "mašina za suđe"),
     ("perilice posuđa", "mašine za suđe"), ("uređen vrt", "uređena bašta"), ("uporabna dozvola", "upotrebna dozvola"),
     ("pričuva / održavanje", "održavanje zgrade"), ("javni prijevoz", "javni prevoz"),
+    ("obnovljene kupaonice", "obnovljena kupatila"), ("dvije kupaonice", "dva kupatila"), ("5 kupaonica", "5 kupatila"),
+    ("tijekom", "tokom"), ("sustav", "sistem"),
     # sprat
     ("kat", "sprat"), ("kata", "sprata"), ("katu", "spratu"), ("katom", "spratom"), ("katova", "spratova"), ("katovi", "spratovi"),
     # kupatilo
