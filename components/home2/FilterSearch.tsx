@@ -29,9 +29,9 @@ export function FilterSearch() {
   };
 
   return (
-    <section id="pretraga" aria-label="Pretraga s filterima" className="bg-sand py-8 md:py-16">
+    <section id="pretraga" aria-label="Pretraga" className="bg-sand py-8 md:py-16">
       <div className="mx-auto mb-3.5 max-w-[1240px] px-4 md:mb-5 md:px-6">
-        <RowHeading title="Pretraga s filterima" sub="Kad tačno znate šta tražite: vrsta, mjesto, cijena i kvadratura." />
+        <RowHeading title="Pretraga" sub="Vrsta, mjesto, cijena i površina." />
       </div>
       <div className="mx-auto max-w-[1240px] px-4 md:px-6">
         <form onSubmit={submit} className="m-0 flex flex-col gap-[18px] rounded-3xl bg-white p-[18px] shadow-[0_10px_30px_rgba(0,51,102,0.08)] md:p-7">

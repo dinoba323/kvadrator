@@ -14,14 +14,15 @@ const KW: [string, CategoryId][] = [
   ["vikend", "odmor"], ["brvnar", "odmor"], ["apartman", "odmor"], ["jahorin", "odmor"], ["ured", "poslovni"],
   ["lokal", "poslovni"], ["poslov", "poslovni"], ["hotel", "turisticki"], ["pansion", "turisticki"],
   ["investic", "investicione"], ["prinos", "investicione"], ["vil", "luksuzne"], ["luksuz", "luksuzne"],
-  ["penthouse", "luksuzne"], ["more", "luksuzne"], ["garaž", "garaze"], ["garaz", "garaze"], ["parking", "garaze"],
+  ["penthouse", "luksuzne"], ["mor", "luksuzne"], ["garaž", "garaze"], ["garaz", "garaze"], ["parking", "garaze"],
   ["sob", "sobe"], ["cimer", "sobe"], ["student", "sobe"], ["kampus", "sobe"], ["škol", "ostalo"],
 ];
 
 function findCats(q: string): CategoryId[] {
-  const s = q.toLowerCase();
+  // riječ mora počinjati ključem, pa "trosoban" ne znači "soba"
+  const words = q.toLowerCase().split(/[^a-zčćžšđ0-9]+/);
   const out: CategoryId[] = [];
-  for (const [k, c] of KW) if (s.includes(k) && !out.includes(c)) out.push(c);
+  for (const [k, c] of KW) if (words.some((w) => w.startsWith(k)) && !out.includes(c)) out.push(c);
   return out;
 }
 
@@ -32,6 +33,14 @@ function Spark() {
       <path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#003366" />
     </svg>
   );
+}
+
+/** 1 nekretnina, 2–4 nekretnine, 5 i više nekretnina (11–14 nekretnina). */
+function nekretnina(n: number) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "nekretnina";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "nekretnine";
+  return "nekretnina";
 }
 
 const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
@@ -94,8 +103,8 @@ export function SearchFeatured() {
           {done && (
             <p className="m-0 mt-2.5 text-[15px] text-ink" aria-live="polite">
               {n
-                ? `Za „${done}“ ${n === 1 ? "izdvojili smo 1 oglas." : `izdvojili smo ${n} oglasa.`}`
-                : `Za „${done}“ nemamo izdvojen oglas. Probajte drugu riječ ili pretragu s filterima ispod.`}{" "}
+                ? `Za „${done}“: ${n} ${nekretnina(n)}.`
+                : `Za „${done}“ nema nekretnina. Probajte drugu riječ ili pretragu ispod.`}{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -115,12 +124,13 @@ export function SearchFeatured() {
         label="Izdvojeni oglasi"
         heading={
           <RowHeading
-            title={done ? "Izdvojeno za vaš upit" : "Izdvojeno ovog tjedna"}
-            sub="Ručno odabrani oglasi iz svih kategorija. Prevucite za još, a klik otvara cijeli oglas."
+            title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"}
+            sub="Prodaja i najam iz svih kategorija."
           />
         }
         more={{ href: "/oglasi", text: "Svi oglasi" }}
         className="!pt-6 md:!pt-10"
+        trackClassName="track-2"
       >
         {feat.map((f) => {
           const c = COLORS[f.cat];
@@ -128,21 +138,21 @@ export function SearchFeatured() {
             <Link
               key={f.slug}
               href={`/oglas/${f.slug}`}
-              className="lift flex w-[260px] flex-col gap-2.5 rounded-3xl p-2.5 text-navy no-underline md:w-[300px]"
+              className="lift flex flex-col gap-2 rounded-3xl p-2 text-navy no-underline"
               style={{ background: c.t }}
             >
-              <div className="relative h-[230px] overflow-hidden rounded-[18px] md:h-[300px]" style={{ background: c.l }}>
+              <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[210px]" style={{ background: c.l }}>
                 <Photo k={f.photo} alt={f.title} />
                 <span className="absolute left-2.5 top-2.5 rounded-full px-[11px] py-[5px] text-[13px] font-bold text-white" style={{ background: c.d }}>
                   {f.catLabel}
                 </span>
                 <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-[5px] text-xs font-bold">{f.vrsta}</span>
-                <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[7px] text-[17px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[19px]">
+                <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[6px] text-[15px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[17px]">
                   {f.price}
                 </span>
               </div>
               <div className="flex flex-col gap-1 px-1.5 pb-1.5">
-                <span className="h-display line-clamp-2 min-h-[2.6em] text-[15px] leading-[1.3] md:text-base">{f.title}</span>
+                <span className="h-display line-clamp-2 min-h-[2.6em] text-sm leading-[1.3] md:text-[15px]">{f.title}</span>
                 <span className="text-sm text-ink">{f.loc}</span>
                 <span className="text-[13px] text-muted">{f.facts}</span>
               </div>

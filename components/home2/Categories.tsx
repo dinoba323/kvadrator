@@ -7,7 +7,7 @@ export function Categories() {
   return (
     <section id="kategorije" aria-label="Kategorije" className="bg-white pb-8 pt-5 md:pb-14 md:pt-8">
       <div className="mx-auto mb-3.5 max-w-[1240px] px-4 md:mb-5 md:px-6">
-        <RowHeading title="Šta tražite?" sub="Svaka vrsta nekretnine ima svoja pitanja, pa i svoj oglas." />
+        <RowHeading title="Šta tražite?" sub="Odaberite vrstu nekretnine." />
       </div>
       <nav
         aria-label="Kategorije nekretnina"

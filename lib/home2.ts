@@ -169,6 +169,17 @@ export const HOME2: Home2Data = {
    "slug": "kv-2026-004817"
   },
   {
+   "cat": "odmor",
+   "catLabel": "Za odmor",
+   "vrsta": "Najam po noći",
+   "title": "Brvnara s jacuzzijem 300 m od ski-staze",
+   "loc": "Jahorina – Poljice, Pale",
+   "price": "240 KM/noć",
+   "facts": "85 m², 2 spavaće, 2 etaže",
+   "photo": "spavaca",
+   "slug": "kv-2026-006022"
+  },
+  {
    "cat": "luksuzne",
    "catLabel": "Luksuzne",
    "vrsta": "Prodaja",
@@ -178,39 +189,6 @@ export const HOME2: Home2Data = {
    "facts": "420 m², 5 spavaćih, 3 etaže",
    "photo": "plaza",
    "slug": "kv-2026-000912"
-  },
-  {
-   "cat": "odmor",
-   "catLabel": "Za odmor",
-   "vrsta": "Prodaja",
-   "title": "Brvnara s jacuzzijem 300 m od ski-staze",
-   "loc": "Jahorina – Poljice, Pale",
-   "price": "330.000 KM",
-   "facts": "85 m², 2 spavaće, 2 etaže",
-   "photo": "dolina",
-   "slug": "kv-2026-006021"
-  },
-  {
-   "cat": "kuce",
-   "catLabel": "Kuće",
-   "vrsta": "Prodaja",
-   "title": "Samostojeća kuća s okućnicom i garažom",
-   "loc": "Butmir, Ilidža",
-   "price": "495.000 KM",
-   "facts": "185 m², 5 soba, 2 etaže",
-   "photo": "bijele-kuce",
-   "slug": "kv-2026-005132"
-  },
-  {
-   "cat": "zemljista",
-   "catLabel": "Zemljišta",
-   "vrsta": "Prodaja",
-   "title": "Građevinsko zemljište s građevinskom dozvolom, 1.250 m²",
-   "loc": "Ugorsko, Vogošća",
-   "price": "187.500 KM",
-   "facts": "1.250 m², Građevinsko, Blagi nagib",
-   "photo": "brezuljci",
-   "slug": "kv-2026-003390"
   },
   {
    "cat": "sobe",
@@ -224,6 +202,72 @@ export const HOME2: Home2Data = {
    "slug": "kv-2026-009457"
   },
   {
+   "cat": "odmor",
+   "catLabel": "Za odmor",
+   "vrsta": "Prodaja",
+   "title": "Brvnara s jacuzzijem 300 m od ski-staze",
+   "loc": "Jahorina – Poljice, Pale",
+   "price": "330.000 KM",
+   "facts": "85 m², 2 spavaće, 2 etaže",
+   "photo": "dolina",
+   "slug": "kv-2026-006021"
+  },
+  {
+   "cat": "stanovi",
+   "catLabel": "Stanovi",
+   "vrsta": "Najam",
+   "title": "Trosoban stan s balkonom i garažnim mjestom",
+   "loc": "Hrasno, Novo Sarajevo",
+   "price": "900 KM/mj.",
+   "facts": "78 m², 3 sobe, 4. kat",
+   "photo": "glavna",
+   "slug": "kv-2026-004818"
+  },
+  {
+   "cat": "kuce",
+   "catLabel": "Kuće",
+   "vrsta": "Prodaja",
+   "title": "Samostojeća kuća s okućnicom i garažom",
+   "loc": "Butmir, Ilidža",
+   "price": "495.000 KM",
+   "facts": "185 m², 5 soba, 2 etaže",
+   "photo": "bijele-kuce",
+   "slug": "kv-2026-005132"
+  },
+  {
+   "cat": "poslovni",
+   "catLabel": "Poslovni prostori",
+   "vrsta": "Zakup",
+   "title": "Uredski prostor u poslovnoj zgradi, Marijin Dvor",
+   "loc": "Marijin Dvor, Centar",
+   "price": "3.200 KM/mj.",
+   "facts": "145 m², Klasa A, 6. kat",
+   "photo": "stan-ulaz",
+   "slug": "kv-2026-002742"
+  },
+  {
+   "cat": "zemljista",
+   "catLabel": "Zemljišta",
+   "vrsta": "Prodaja",
+   "title": "Građevinsko zemljište s građevinskom dozvolom, 1.250 m²",
+   "loc": "Ugorsko, Vogošća",
+   "price": "187.500 KM",
+   "facts": "1.250 m², Građevinsko, Blagi nagib",
+   "photo": "brezuljci",
+   "slug": "kv-2026-003390"
+  },
+  {
+   "cat": "luksuzne",
+   "catLabel": "Luksuzne",
+   "vrsta": "Najam",
+   "title": "Vila s infinity bazenom i privatnim pristupom moru",
+   "loc": "Moluni, Neum",
+   "price": "12.000 KM/mj.",
+   "facts": "420 m², 5 spavaćih, 3 etaže",
+   "photo": "trpez",
+   "slug": "kv-2026-000913"
+  },
+  {
    "cat": "turisticki",
    "catLabel": "Turistički smještaj",
    "vrsta": "Prodaja",
@@ -233,6 +277,17 @@ export const HOME2: Home2Data = {
    "facts": "620 m², 12 jedinica, 3 zvjezdice",
    "photo": "dvoriste",
    "slug": "kv-2026-001508"
+  },
+  {
+   "cat": "kuce",
+   "catLabel": "Kuće",
+   "vrsta": "Najam",
+   "title": "Samostojeća kuća s okućnicom i garažom",
+   "loc": "Butmir, Ilidža",
+   "price": "2.200 KM/mj.",
+   "facts": "185 m², 5 soba, 2 etaže",
+   "photo": "hero",
+   "slug": "kv-2026-005133"
   },
   {
    "cat": "garaze",
@@ -246,6 +301,17 @@ export const HOME2: Home2Data = {
    "slug": "kv-2026-008106"
   },
   {
+   "cat": "zemljista",
+   "catLabel": "Zemljišta",
+   "vrsta": "Zakup",
+   "title": "Građevinsko zemljište s građevinskom dozvolom, 1.250 m²",
+   "loc": "Ugorsko, Vogošća",
+   "price": "400 KM/mj.",
+   "facts": "1.250 m², Građevinsko, Blagi nagib",
+   "photo": "vinograd",
+   "slug": "kv-2026-003391"
+  },
+  {
    "cat": "investicione",
    "catLabel": "Investicije",
    "vrsta": "Prodaja",
@@ -255,6 +321,17 @@ export const HOME2: Home2Data = {
    "facts": "54 m², 5,8%, S zakupcem",
    "photo": "stan-blagovaonica",
    "slug": "kv-2026-007344"
+  },
+  {
+   "cat": "garaze",
+   "catLabel": "Garaže",
+   "vrsta": "Najam",
+   "title": "Garažno mjesto u podzemnoj garaži, Grbavica",
+   "loc": "Grbavica, Novo Sarajevo",
+   "price": "120 KM/mj.",
+   "facts": "14 m², 1 vozilo, Razina −2",
+   "photo": "garaza",
+   "slug": "kv-2026-008107"
   },
   {
    "cat": "poslovni",
@@ -268,6 +345,17 @@ export const HOME2: Home2Data = {
    "slug": "kv-2026-002741"
   },
   {
+   "cat": "turisticki",
+   "catLabel": "Turistički smještaj",
+   "vrsta": "Zakup",
+   "title": "Mali obiteljski hotel s 12 soba u blizini Starog mosta",
+   "loc": "Stari grad, Mostar",
+   "price": "9.500 KM/mj.",
+   "facts": "620 m², 12 jedinica, 3 zvjezdice",
+   "photo": "kupaonica2",
+   "slug": "kv-2026-001509"
+  },
+  {
    "cat": "ostalo",
    "catLabel": "Ostalo",
    "vrsta": "Prodaja",
@@ -277,6 +365,17 @@ export const HOME2: Home2Data = {
    "facts": "260 m², Škola, 2 objekta",
    "photo": "stepenice",
    "slug": "kv-2026-004102"
+  },
+  {
+   "cat": "ostalo",
+   "catLabel": "Ostalo",
+   "vrsta": "Najam",
+   "title": "Bivša seoska škola na parceli od 2.400 m²",
+   "loc": "Rakovica, Ilidža",
+   "price": "600 KM/mj.",
+   "facts": "260 m², Škola, 2 objekta",
+   "photo": "poslovni",
+   "slug": "kv-2026-004103"
   }
  ],
  "tv": [

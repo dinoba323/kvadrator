@@ -91,27 +91,27 @@ def page(mobile):
 </div></section>'''
 
     # ---------------- izdvojeni oglasi ----------------
-    cw = 260 if M else 300
-    ph = 230 if M else 300
-    feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="5">'
-                  f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
+    cw = 220 if M else 270
+    ph = 150 if M else 210
+    feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
+                  f'<a class="card" href="{{{{f.href}}}}" style="scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                   f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{{{{f.side}}}}">'
                   f'<img src="{{{{f.img}}}}" alt="{{{{f.title}}}}" style="width:100%;height:100%;object-fit:cover;display:block">'
                   f'<span style="position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:{{{{f.dark}}}};color:#ffffff;font-size:13px;font-weight:700">{{{{f.catLabel}}}}</span>'
                   f'<span style="position:absolute;right:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.92);color:{NAVY};font-size:12px;font-weight:700">{{{{f.vrsta}}}}</span>'
-                  f'<span style="position:absolute;left:10px;bottom:10px;padding:7px 12px;border-radius:12px;background:#ffffff;color:{NAVY};{H};font-size:{17 if M else 19}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{{{{f.price}}}}</span>'
+                  f'<span style="position:absolute;left:10px;bottom:10px;padding:7px 12px;border-radius:12px;background:#ffffff;color:{NAVY};{H};font-size:{15 if M else 17}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{{{{f.price}}}}</span>'
                   f'</div>'
                   f'<div style="padding:0 6px 6px;display:flex;flex-direction:column;gap:4px">'
-                  f'<span style="{H};font-size:{15 if M else 16}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{{{{f.title}}}}</span>'
+                  f'<span style="{H};font-size:{14 if M else 15}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{{{{f.title}}}}</span>'
                   f'<span style="font-size:14px;color:{INK}">{{{{f.loc}}}}</span>'
                   f'<span style="font-size:13px;color:{MUTED}">{{{{f.facts}}}}</span>'
                   f'</div></a></sc-for>')
     feat_empty = (f'<sc-if value="{{{{noFeat}}}}" hint-placeholder-val="{{{{false}}}}"><div style="{wrap};font-size:16px;color:{INK};padding-bottom:12px">'
-                  f'Za ovaj upit nemamo izdvojen oglas. Probajte drugu riječ ili otvorite pretragu s filterima ispod.</div></sc-if>')
+                  f'Za ovaj upit nema nekretnina. Probajte drugu riječ ili pretragu ispod.</div></sc-if>')
     featured_sec = f'''<section data-row aria-label="Izdvojeni oglasi" style="background:#ffffff;padding:{26 if M else 40}px 0 {10 if M else 22}px">
-{head_row(h2("{{featTitle}}", "Prevucite za još oglasa, a klik otvara cijeli oglas." if M else "Ručno odabrani oglasi iz svih kategorija. Klik otvara cijeli oglas.") + arrows())}
+{head_row(h2("{{featTitle}}", "Prodaja i najam iz svih kategorija." if M else "Prodaja i najam iz svih kategorija.") + arrows())}
 {feat_empty}
-<div data-track class="track" style="{TRACK}">{feat_cards}</div>
+<div data-track class="track" style="{TRACK.replace('display:flex;', f'display:grid;grid-auto-flow:column;grid-template-rows:repeat(2, auto);grid-auto-columns:{cw}px;')}">{feat_cards}</div>
 </section>'''
 
     # ---------------- kategorije ----------------
@@ -126,7 +126,7 @@ def page(mobile):
             '</a>')
     grid = "repeat(3, minmax(0, 1fr))" if M else "repeat(auto-fill, minmax(150px, 1fr))"
     cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{18 if M else 30}px 0 {30 if M else 56}px">
-{head_row(h2("Šta tražite?", "Svaka vrsta nekretnine ima svoja pitanja, pa i svoj oglas."))}
+{head_row(h2("Šta tražite?", "Odaberite vrstu nekretnine."))}
 <div style="{wrap};display:grid;grid-template-columns:{grid};gap:{10 if M else 14}px">{"".join(tiles)}</div>
 </section>'''
 
@@ -143,8 +143,8 @@ def page(mobile):
     rooms = ('<div role="group" aria-label="Broj soba" style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{sobe}}" as="s" hint-placeholder-count="5">'
              '<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" '
              f'style="min-width:46px;height:44px;border-radius:12px;border:1px solid #9fb6cc;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;{{{{s.style}}}}">{{{{s.label}}}}</button></sc-for></div>')
-    filt_sec = f'''<section id="pretraga" aria-label="Pretraga s filterima" style="background:{SAND};padding:{32 if M else 64}px 0">
-{head_row(h2("Pretraga s filterima", "Kad tačno znate šta tražite: vrsta, mjesto, cijena i kvadratura."))}
+    filt_sec = f'''<section id="pretraga" aria-label="Pretraga" style="background:{SAND};padding:{32 if M else 64}px 0">
+{head_row(h2("Pretraga", "Vrsta, mjesto, cijena i površina."))}
 <div style="{wrap}">
 <form onSubmit="{{{{noSubmit}}}}" style="margin:0;background:#ffffff;border-radius:24px;padding:{18 if M else 28}px;display:flex;flex-direction:column;gap:18px;box-shadow:0 10px 30px rgba(0,51,102,0.08)">
 {seg}
@@ -175,7 +175,7 @@ def page(mobile):
         for t in TV)
     tv_badge = f'<span style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:{NAVY};color:{YELLOW};font-size:13px;font-weight:700;margin-bottom:10px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Nove epizode svake sedmice</span>'
     tv_head = (f'<div style="flex:1 1 320px;min-width:0">{tv_badge}<h2 style="margin:0;{H};font-size:{30 if M else 46}px;line-height:1.05;color:{NAVY}">Kvadrator TV</h2>'
-               f'<p style="margin:8px 0 0;font-size:{15 if M else 18}px;color:{NAVY};max-width:620px">Video obilasci, savjeti prije kupovine i priče iz kvartova. Kratko i bez reklamnog tona.</p></div>')
+               f'<p style="margin:8px 0 0;font-size:{15 if M else 18}px;color:{NAVY};max-width:620px">Video obilasci nekretnina i savjeti za kupce.</p></div>')
     tv_sec = f'''<section data-row aria-label="Kvadrator TV" style="background:{YELLOW};padding:{30 if M else 64}px 0 {14 if M else 34}px">
 {head_row(tv_head + (arrows(dark=True) if not M else ""))}
 <div data-track class="track" style="{TRACK}">{tv_cards}</div>
@@ -224,10 +224,10 @@ def page(mobile):
                 f'<p style="margin:0;font-size:15px;line-height:1.5;color:{INK}">{E(z["text"])}</p></article>')
     zn_cards = "".join(zn_card(z) for z in ZNANJE)
 
-    lower = (row_section("novogradnja", "Novogradnja", "Projekti u izgradnji, s fazom radova i rokom useljenja.", ng_cards, link="Svi projekti")
-             + row_section("montazne", "Montažne kuće", "Gotovi modeli s cijenom po kvadratu. Birate model, a parcela je vaša.", mont_cards, bg=SAND, link="Svi modeli")
-             + row_section("aukcije", "Javne prodaje i aukcije", "Sudske, stečajne i javne prodaje na jednom mjestu, s datumom licitacije.", auk_cards, bg=ICE, link="Sve prodaje")
-             + row_section("znanje", "Zanimljivosti i znanje", "Kratke činjenice koje je dobro znati prije potpisa.", zn_cards, link="Svi tekstovi"))
+    lower = (row_section("novogradnja", "Novogradnja", "Stanovi u izgradnji, s rokom useljenja.", ng_cards, link="Svi projekti")
+             + row_section("montazne", "Montažne kuće", "Modeli kuća s cijenom po kvadratu.", mont_cards, bg=SAND, link="Svi modeli")
+             + row_section("aukcije", "Javne prodaje i aukcije", "Sudske i javne prodaje, s datumom licitacije.", auk_cards, bg=ICE, link="Sve prodaje")
+             + row_section("znanje", "Zanimljivosti i znanje", "Kratko o dokumentima, kvadraturi i troškovima.", zn_cards, link="Svi tekstovi"))
 
     # ---------------- regije ----------------
     reg = "".join(
@@ -236,7 +236,7 @@ def page(mobile):
             f'<a href="#" style="padding:7px 12px;border-radius:999px;background:{ICE};color:{NAVY};text-decoration:none;font-size:14px">{E(c)}</a>' for c in cities) + '</div></div>'
         for country, cities in REGIJE)
     reg_sec = f'''<section aria-label="Pretraga po regijama" style="background:#ffffff;padding:{30 if M else 56}px 0">
-{head_row(h2("Gdje tražite?", "Isti oglasnik za cijelu regiju."))}
+{head_row(h2("Gdje tražite?", "BiH, Hrvatska, Crna Gora i Srbija."))}
 <div style="{wrap};display:flex;flex-wrap:wrap;gap:22px 32px">{reg}</div></section>'''
 
     # ---------------- kontakt / objava ----------------
@@ -245,7 +245,7 @@ def page(mobile):
 <div style="flex:1 1 360px;height:{220 if M else 320}px;border-radius:24px;overflow:hidden">{img("komsije", "Komšije ispred dućana u starom dijelu grada")}</div>
 <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:14px;min-width:0">
 <h2 style="margin:0;{H};font-size:{26 if M else 38}px;line-height:1.12">Prodajete ili izdajete?</h2>
-<p style="margin:0;font-size:{16 if M else 18}px;line-height:1.55;color:{SKY}">Oglas se sam prilagodi vrsti nekretnine, pa pitamo samo ono što kupca zaista zanima: kakve su komšije, koliko je do škole, ima li lift. Ako negdje zapne, javite nam se.</p>
+<p style="margin:0;font-size:{16 if M else 18}px;line-height:1.55;color:{SKY}">Objava je besplatna. Pitamo samo ono što kupce zanima, a ako zapne, javite nam se.</p>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
 <a href="#" style="display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:{YELLOW};color:{NAVY};text-decoration:none;{H};font-size:16px;border-radius:12px">Objavi oglas</a>
 <a href="#" style="display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border:2px solid #ffffff;color:#ffffff;text-decoration:none;{H};font-size:16px;border-radius:12px;box-sizing:border-box">Pozovi +387 33 000 000</a>
@@ -265,7 +265,7 @@ def page(mobile):
 <div style="{wrap};padding-top:14px;padding-bottom:24px;border-top:1px solid {LINE};font-size:13px;color:{MUTED}">© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.</div>
 </footer>'''
 
-    props = {"$preview": {"width": 390 if M else 1440, "height": 6600 if M else 5500}}
+    props = {"$preview": {"width": 390 if M else 1440, "height": 6550 if M else 5700}}
     feat = featured()
     feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], title=f["title"], loc=f["loc"], price=f["price"],
                                facts=f["facts"], img=PHOTOS[f["photo"]], href=f"Oglas-{f['cat']}.dc.html",
@@ -283,7 +283,7 @@ def page(mobile):
         "stan": "stanovi", "garsonijer": "stanovi", "dvosob": "stanovi", "trosob": "stanovi", "jednosob": "stanovi", "kuć": "kuce", "kuc": "kuce",
         "zemlj": "zemljista", "parcel": "zemljista", "plac": "zemljista", "vikend": "odmor", "brvnar": "odmor", "apartman": "odmor", "jahorin": "odmor",
         "ured": "poslovni", "lokal": "poslovni", "poslov": "poslovni", "hotel": "turisticki", "pansion": "turisticki", "investic": "investicione",
-        "prinos": "investicione", "vil": "luksuzne", "luksuz": "luksuzne", "penthouse": "luksuzne", "more": "luksuzne", "garaž": "garaze", "garaz": "garaze",
+        "prinos": "investicione", "vil": "luksuzne", "luksuz": "luksuzne", "penthouse": "luksuzne", "mor": "luksuzne", "garaž": "garaze", "garaz": "garaze",
         "parking": "garaze", "sob": "sobe", "cimer": "sobe", "student": "sobe", "kampus": "sobe", "škol": "ostalo"}, ensure_ascii=False)
 
     script = f'''<script type="text/x-dc" data-dc-script data-props='{json.dumps(props)}'>
@@ -294,10 +294,11 @@ const KW = {kw_js};
 const EXAMPLES = {json.dumps(SEARCH_EXAMPLES, ensure_ascii=False)};
 const VRSTE = [['prodaja', 'Prodaja'], ['najam', 'Najam'], ['trazim', 'Tražim']];
 const SOBE = ['1', '2', '3', '4', '5+'];
+const plural = (n) => {{ const d = n % 10, h = n % 100; if (d === 1 && h !== 11) return 'nekretnina'; if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'nekretnine'; return 'nekretnina'; }};
 const findCats = (q) => {{
-  const s = q.toLowerCase();
+  const words = q.toLowerCase().split(/[^a-zčćžšđ0-9]+/);
   const out = [];
-  Object.keys(KW).forEach((k) => {{ if (s.indexOf(k) >= 0 && out.indexOf(KW[k]) < 0) out.push(KW[k]); }});
+  Object.keys(KW).forEach((k) => {{ if (words.some((w) => w.indexOf(k) === 0) && out.indexOf(KW[k]) < 0) out.push(KW[k]); }});
   return out;
 }};
 const scrollBy = (e, dir) => {{
@@ -319,8 +320,8 @@ class Component extends DCLogic {{
       clear: () => this.setState({{ q: '', done: '' }}),
       examples: EXAMPLES.map((x) => ({{ label: x, pick: () => this.setState({{ q: x, done: x }}) }})),
       hasDone: !!done,
-      doneText: done ? (n ? 'Za „' + done + '“ ' + (n === 1 ? 'izdvojili smo 1 oglas.' : 'izdvojili smo ' + n + ' oglasa.') : 'Za „' + done + '“ nemamo izdvojen oglas.') : '',
-      featTitle: done ? 'Izdvojeno za vaš upit' : 'Izdvojeno ovog tjedna',
+      doneText: done ? (n ? 'Za „' + done + '“: ' + n + ' ' + plural(n) + '.' : 'Za „' + done + '“ nema nekretnina.') : '',
+      featTitle: done ? 'Nekretnine za vaš upit' : 'Izdvojene nekretnine',
       feat: feat,
       noFeat: !!done && n === 0,
       scrollPrev: (e) => scrollBy(e, -1),

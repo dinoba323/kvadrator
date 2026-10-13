@@ -22,6 +22,7 @@ export function ScrollRow({
   bg = "#ffffff",
   darkArrows = false,
   className = "",
+  trackClassName = "",
   children,
 }: {
   id?: string;
@@ -31,6 +32,8 @@ export function ScrollRow({
   bg?: string;
   darkArrows?: boolean;
   className?: string;
+  /** Dodatna klasa trake, npr. "track-2" za dva reda. */
+  trackClassName?: string;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export function ScrollRow({
           )}
         </div>
       </div>
-      <div ref={track} className="track">
+      <div ref={track} className={`track ${trackClassName}`}>
         {children}
       </div>
     </section>

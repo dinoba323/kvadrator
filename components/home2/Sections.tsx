@@ -33,7 +33,7 @@ export function KvadratorTV() {
             Nove epizode svake sedmice
           </span>
           <h2 className="h-display m-0 text-[30px] leading-[1.05] md:text-[46px]">Kvadrator TV</h2>
-          <p className="m-0 mt-2 max-w-[620px] text-[15px] md:text-lg">Video obilasci, savjeti prije kupovine i priče iz kvartova. Kratko i bez reklamnog tona.</p>
+          <p className="m-0 mt-2 max-w-[620px] text-[15px] md:text-lg">Video obilasci nekretnina i savjeti za kupce.</p>
         </>
       }
     >
@@ -63,7 +63,7 @@ export function Novogradnja() {
     <ScrollRow
       id="novogradnja"
       label="Novogradnja"
-      heading={<RowHeading title="Novogradnja" sub="Projekti u izgradnji, s fazom radova i rokom useljenja." />}
+      heading={<RowHeading title="Novogradnja" sub="Stanovi u izgradnji, s rokom useljenja." />}
       more={{ href: "#novogradnja", text: "Svi projekti" }}
     >
       {HOME2.novogradnja.map((n) => (
@@ -89,7 +89,7 @@ export function Montazne() {
       id="montazne"
       label="Montažne kuće"
       bg="#f6f1e9"
-      heading={<RowHeading title="Montažne kuće" sub="Gotovi modeli s cijenom po kvadratu. Birate model, a parcela je vaša." />}
+      heading={<RowHeading title="Montažne kuće" sub="Modeli kuća s cijenom po kvadratu." />}
       more={{ href: "#montazne", text: "Svi modeli" }}
     >
       {HOME2.montazne.map((m) => {
@@ -116,7 +116,7 @@ export function Aukcije() {
       id="aukcije"
       label="Javne prodaje i aukcije"
       bg="#eaf4fb"
-      heading={<RowHeading title="Javne prodaje i aukcije" sub="Sudske, stečajne i javne prodaje na jednom mjestu, s datumom licitacije." />}
+      heading={<RowHeading title="Javne prodaje i aukcije" sub="Sudske i javne prodaje, s datumom licitacije." />}
       more={{ href: "#aukcije", text: "Sve prodaje" }}
     >
       {HOME2.aukcije.map((a) => (
@@ -143,7 +143,7 @@ export function Znanje() {
     <ScrollRow
       id="znanje"
       label="Zanimljivosti i znanje"
-      heading={<RowHeading title="Zanimljivosti i znanje" sub="Kratke činjenice koje je dobro znati prije potpisa." />}
+      heading={<RowHeading title="Zanimljivosti i znanje" sub="Kratko o dokumentima, kvadraturi i troškovima." />}
       more={{ href: "#znanje", text: "Svi tekstovi" }}
     >
       {HOME2.znanje.map((z) => {
@@ -167,7 +167,7 @@ export function Regije() {
   return (
     <section aria-label="Pretraga po regijama" className="bg-white py-8 md:py-14">
       <div className="mx-auto mb-4 max-w-[1240px] px-4 md:mb-6 md:px-6">
-        <RowHeading title="Gdje tražite?" sub="Isti oglasnik za cijelu regiju." />
+        <RowHeading title="Gdje tražite?" sub="BiH, Hrvatska, Crna Gora i Srbija." />
       </div>
       <div className="mx-auto flex max-w-[1240px] flex-wrap gap-x-8 gap-y-5 px-4 md:px-6">
         {HOME2.regije.map((r) => (
@@ -197,8 +197,7 @@ export function Kontakt() {
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
           <h2 className="h-display m-0 text-[26px] leading-[1.12] md:text-[38px]">Prodajete ili izdajete?</h2>
           <p className="m-0 text-base leading-[1.55] text-sky md:text-lg">
-            Oglas se sam prilagodi vrsti nekretnine, pa pitamo samo ono što kupca zaista zanima: kakve su komšije, koliko je do škole, ima li lift. Ako negdje
-            zapne, javite nam se.
+            Objava je besplatna. Pitamo samo ono što kupce zanima, a ako zapne, javite nam se.
           </p>
           <div className="mt-1 flex flex-wrap gap-2.5">
             <a href="#" className="h-display inline-flex min-h-[52px] items-center rounded-xl bg-sun px-6 text-base text-navy no-underline">

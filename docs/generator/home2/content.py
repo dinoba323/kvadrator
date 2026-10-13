@@ -35,6 +35,9 @@ PHOTOS = {
     "trpez": "/_blob/da8d9785eee65bdb7344c5cb5ea8dd30",
     "vrata": "/_blob/b14ea19612a9626c69d69027cb7083a8",
     "kupaonica": "/_blob/70a560a93fe5ebdc940cc44427c47c71",
+    # SVG ilustracije iz dizajna
+    "garaza": "/_blob/4d694d4bd1f5768295ba1a13b09993f5",
+    "poslovni": "/_blob/0dce93fff18dd7de52d2083654ba3123",
 }
 LOGO = "/_blob/db01becbf9b554025d9cb674cfedd416"
 
@@ -82,18 +85,39 @@ SLUG = {  # prva stranica oglasa po kategoriji (lib/oglasPoKategoriji.ts)
 CAT_LABEL = {c: l for c, l, _ in CATS}
 
 
+# Druga fotografija za oglas za najam (zakup) istog tipa
+FEATURED_PHOTO_NAJAM = {
+    "stanovi": "glavna", "kuce": "hero", "zemljista": "vinograd", "odmor": "spavaca", "poslovni": "stan-ulaz",
+    "turisticki": "kupaonica2", "luksuzne": "trpez", "garaze": "garaza", "ostalo": "poslovni",
+}
+# Redoslijed u dva reda: traka se puni po kolonama (gore, dolje), pa susjedne kartice imaju različite boje
+FEATURED_SEQ = [
+    ("stanovi", "prodaja"), ("odmor", "najam"), ("luksuzne", "prodaja"), ("sobe", "najam"),
+    ("odmor", "prodaja"), ("stanovi", "najam"), ("kuce", "prodaja"), ("poslovni", "najam"),
+    ("zemljista", "prodaja"), ("luksuzne", "najam"), ("turisticki", "prodaja"), ("kuce", "najam"),
+    ("garaze", "prodaja"), ("zemljista", "najam"), ("investicione", "prodaja"), ("garaze", "najam"),
+    ("poslovni", "prodaja"), ("turisticki", "najam"), ("ostalo", "prodaja"), ("ostalo", "najam"),
+]
+
+
+def _slug(c, v):
+    head, num = SLUG[c].rsplit("-", 1)
+    i = LISTINGS[c]["vrste"].index(v)
+    return f"{head}-{int(num) + i:0{len(num)}d}"
+
+
 def featured():
     out = []
-    for c in FEATURED_ORDER:
+    for c, v in FEATURED_SEQ:
         L = LISTINGS[c]
-        v = L["vrste"][0]
         price = L["price"].prodaja if v == "prodaja" else L["price"].najam
         city = L["city"].split(" – ")
         loc = ", ".join([L["hood"], city[-1] if len(city) > 1 else city[0]])
         facts = ", ".join(f[1] for f in L["facts"][:3])
-        out.append(dict(cat=c, catLabel=CAT_LABEL[c], vrsta="Najam" if v == "najam" else "Prodaja",
-                        title=L["title"], loc=loc, price=price[0], facts=facts,
-                        photo=FEATURED_PHOTO[c], slug=SLUG[c]))
+        label = "Prodaja" if v == "prodaja" else L.get("vrstaNajamLabel", "Najam")
+        photo = FEATURED_PHOTO[c] if v == L["vrste"][0] else FEATURED_PHOTO_NAJAM[c]
+        out.append(dict(cat=c, catLabel=CAT_LABEL[c], vrsta=label, title=L["title"], loc=loc,
+                        price=price[0], facts=facts, photo=photo, slug=_slug(c, v)))
     return out
 
 
