@@ -130,20 +130,39 @@ def page(mobile):
 {sub_row("najam", "Za najam")}
 </section>'''
 
-    # ---------------- kategorije ----------------
-    tiles = []
-    for c, label, sub in CATS:
+    # ---------------- kategorije: 4 udarne + ostale u jednom redu ----------------
+    MAIN = ["kuce", "stanovi", "poslovni", "zemljista"]
+    meta = {c: (l, sub) for c, l, sub in CATS}
+    big = []
+    for c in MAIN:
+        col = CAT_COLORS[c]; label, sub = meta[c]
+        if M:
+            big.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;text-align:center;box-sizing:border-box">'
+                       f'<div style="height:64px;display:flex;align-items:flex-end">{icon(c, col, 64)}</div>'
+                       f'<span style="{H};font-size:16px;line-height:1.2">{E(label)}</span><span style="font-size:13px;color:{MUTED};line-height:1.3">{E(sub)}</span></a>')
+        else:
+            big.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;align-items:center;gap:16px;padding:20px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
+                       f'<div style="height:96px;display:flex;align-items:flex-end;flex:none">{icon(c, col, 92)}</div>'
+                       f'<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{H};font-size:20px;line-height:1.2">{E(label)}</span><span style="font-size:14px;color:{MUTED};line-height:1.3">{E(sub)}</span></div></a>')
+    small = []
+    for c, label, _ in CATS:
+        if c in MAIN:
+            continue
         col = CAT_COLORS[c]
-        tiles.append(
-            f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:{6 if M else 8}px;padding:{14 if M else 20}px {6 if M else 10}px {12 if M else 16}px;border-radius:22px;background:{col["t"]};color:{NAVY};text-decoration:none;text-align:center;box-sizing:border-box">'
-            f'<div style="height:{56 if M else 78}px;display:flex;align-items:flex-end;justify-content:center">{icon(c, col, 56 if M else 76)}</div>'
-            f'<span style="{H};font-size:{13 if M else 15}px;line-height:1.2">{E(label)}</span>'
-            + ("" if M else f'<span style="font-size:13px;color:{MUTED};line-height:1.3">{E(sub)}</span>') +
-            '</a>')
-    grid = "repeat(3, minmax(0, 1fr))" if M else "repeat(auto-fill, minmax(150px, 1fr))"
-    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{18 if M else 30}px 0 {30 if M else 56}px">
+        if M:
+            small.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:16px;background:{col["t"]};color:{NAVY};text-decoration:none">'
+                         f'{icon(c, col, 34, shadow=False)}<span style="{H};font-size:14px;white-space:nowrap">{E(label)}</span></a>')
+        else:
+            small.append(f'<a class="cat" href="Oglas-{c}.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;background:{col["t"]};color:{NAVY};text-decoration:none;text-align:center">'
+                         f'<div style="height:48px;display:flex;align-items:flex-end">{icon(c, col, 46)}</div><span style="{H};font-size:13px;line-height:1.2">{E(label)}</span></a>')
+    small_row = (f'<div class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 4px;")};margin-top:10px">{"".join(small)}</div>' if M else
+                 f'<div style="{wrap};display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:12px;margin-top:16px">{"".join(small)}</div>')
+    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{18 if M else 30}px 0 {24 if M else 48}px">
 {head_row(h2("Šta tražite?", "Odaberite vrstu nekretnine."))}
-<div style="{wrap};display:grid;grid-template-columns:{grid};gap:{10 if M else 14}px">{"".join(tiles)}</div>
+<nav aria-label="Kategorije nekretnina">
+<div style="{wrap};display:grid;grid-template-columns:repeat({2 if M else 4}, minmax(0, 1fr));gap:{10 if M else 16}px">{"".join(big)}</div>
+{small_row}
+</nav>
 </section>'''
 
     # ---------------- pretraga s filterima ----------------
@@ -281,7 +300,7 @@ def page(mobile):
 <div style="{wrap};padding-top:14px;padding-bottom:24px;border-top:1px solid {LINE};font-size:13px;color:{MUTED}">© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.</div>
 </footer>'''
 
-    props = {"$preview": {"width": 390 if M else 1440, "height": 6600 if M else 5750}}
+    props = {"$preview": {"width": 390 if M else 1440, "height": 6500 if M else 5650}}
     feat = featured()
     feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], special=f["vrsta"] not in ("Prodaja", "Najam"), tx=f["tx"], title=f["title"], loc=f["loc"], price=f["price"],
                                facts=f["facts"], img=PHOTOS[f["photo"]], href=f"Oglas-{f['cat']}.dc.html",
