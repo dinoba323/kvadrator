@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Photo } from "@/components/Photo";
 import type { CategoryId } from "@/lib/categories";
-import { HOME2 } from "@/lib/home2";
-import { RowHeading, ScrollRow } from "./ScrollRow";
+import { HOME2, type Home2Featured } from "@/lib/home2";
+import { RowHeading, TrackRow } from "./ScrollRow";
 
 /** Ključne riječi upita -> kategorija (jednostavno pravilo u pregledniku, demo pametne pretrage). */
 const KW: [string, CategoryId][] = [
@@ -44,6 +44,41 @@ function nekretnina(n: number) {
 }
 
 const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
+
+function card(f: Home2Featured) {
+  const c = COLORS[f.cat];
+  return (
+    <Link
+      key={f.slug}
+      href={`/oglas/${f.slug}`}
+      className="lift flex w-[220px] flex-col gap-2 rounded-3xl p-2 text-navy no-underline md:w-[270px]"
+      style={{ background: c.t }}
+    >
+      <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[210px]" style={{ background: c.l }}>
+        <Photo k={f.photo} alt={f.title} />
+        <span className="absolute left-2.5 top-2.5 rounded-full px-[11px] py-[5px] text-[13px] font-bold text-white" style={{ background: c.d }}>
+          {f.catLabel}
+        </span>
+        {f.vrsta !== "Prodaja" && f.vrsta !== "Najam" && (
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-[5px] text-xs font-bold">{f.vrsta}</span>
+        )}
+        <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[6px] text-[15px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[17px]">
+          {f.price}
+        </span>
+      </div>
+      <div className="flex flex-col gap-1 px-1.5 pb-1.5">
+        <span className="h-display line-clamp-2 min-h-[2.6em] text-sm leading-[1.3] md:text-[15px]">{f.title}</span>
+        <span className="text-sm text-ink">{f.loc}</span>
+        <span className="text-[13px] text-muted">{f.facts}</span>
+      </div>
+    </Link>
+  );
+}
+
+const ROWS: [Home2Featured["tx"], string][] = [
+  ["prodaja", "Na prodaju"],
+  ["najam", "Za najam"],
+];
 
 /** Mala traka pametne pretrage i ispod nje izdvojeni oglasi koji se prevlače vodoravno. */
 export function SearchFeatured() {
@@ -120,46 +155,25 @@ export function SearchFeatured() {
         </div>
       </section>
 
-      <ScrollRow
-        label="Izdvojeni oglasi"
-        heading={
-          <RowHeading
-            title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"}
-            sub="Prodaja i najam iz svih kategorija."
-          />
-        }
-        more={{ href: "/oglasi", text: "Svi oglasi" }}
-        className="!pt-6 md:!pt-10"
-        trackClassName="track-2"
-      >
-        {feat.map((f) => {
-          const c = COLORS[f.cat];
+      <section aria-label="Izdvojene nekretnine" className="bg-white pb-2 pt-6 md:pb-5 md:pt-10">
+        <div className="mx-auto mb-3 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-6">
+          <div className="min-w-0 flex-[1_1_320px]">
+            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} sub="Prodaja i najam iz svih kategorija." />
+          </div>
+          <a href="/oglasi" className="h-display py-2.5 text-[15px] no-underline hover:underline">
+            Svi oglasi ›
+          </a>
+        </div>
+        {ROWS.map(([tx, label]) => {
+          const items = feat.filter((f) => f.tx === tx);
+          if (!items.length) return null;
           return (
-            <Link
-              key={f.slug}
-              href={`/oglas/${f.slug}`}
-              className="lift flex flex-col gap-2 rounded-3xl p-2 text-navy no-underline"
-              style={{ background: c.t }}
-            >
-              <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[210px]" style={{ background: c.l }}>
-                <Photo k={f.photo} alt={f.title} />
-                <span className="absolute left-2.5 top-2.5 rounded-full px-[11px] py-[5px] text-[13px] font-bold text-white" style={{ background: c.d }}>
-                  {f.catLabel}
-                </span>
-                <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-[5px] text-xs font-bold">{f.vrsta}</span>
-                <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[6px] text-[15px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[17px]">
-                  {f.price}
-                </span>
-              </div>
-              <div className="flex flex-col gap-1 px-1.5 pb-1.5">
-                <span className="h-display line-clamp-2 min-h-[2.6em] text-sm leading-[1.3] md:text-[15px]">{f.title}</span>
-                <span className="text-sm text-ink">{f.loc}</span>
-                <span className="text-[13px] text-muted">{f.facts}</span>
-              </div>
-            </Link>
+            <TrackRow key={tx} label={label} count={`${items.length} ${nekretnina(items.length)}`}>
+              {items.map((f) => card(f))}
+            </TrackRow>
           );
         })}
-      </ScrollRow>
+      </section>
     </>
   );
 }

@@ -23,7 +23,7 @@ import type {{ PhotoKey }} from "./photos";
 
 export type CatColors = {{ l: string; r: string; d: string; t: string }};
 export type Home2Cat = {{ id: CategoryId; label: string; sub: string; colors: CatColors; slug: string }};
-export type Home2Featured = {{ cat: CategoryId; catLabel: string; vrsta: string; title: string; loc: string; price: string; facts: string; photo: PhotoKey; slug: string }};
+export type Home2Featured = {{ cat: CategoryId; catLabel: string; vrsta: string; tx: "prodaja" | "najam"; title: string; loc: string; price: string; facts: string; photo: PhotoKey; slug: string }};
 export type Home2Icon = {{ vb: string; polys: {{ fill: string; points: string }}[] }};
 
 type Home2Data = {{

@@ -32,7 +32,7 @@ export function ScrollRow({
   bg?: string;
   darkArrows?: boolean;
   className?: string;
-  /** Dodatna klasa trake, npr. "track-2" za dva reda. */
+  /** Dodatna klasa trake. */
   trackClassName?: string;
   children: ReactNode;
 }) {
@@ -68,6 +68,39 @@ export function ScrollRow({
         {children}
       </div>
     </section>
+  );
+}
+
+/** Jedna vodoravna traka s vlastitim naslovom i strelicama; više njih može stajati u istoj rubrici. */
+export function TrackRow({ label, count, children }: { label: string; count?: string; children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (dir: number) => {
+    const t = track.current;
+    if (!t) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollBy({ left: dir * Math.max(280, t.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
+  };
+  const btn = "hidden h-10 w-10 items-center justify-center rounded-full border-0 bg-white text-navy shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex";
+  return (
+    <div role="group" aria-label={label}>
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 md:px-6">
+        <h3 className="h-display m-0 text-lg md:text-xl">
+          {label}
+          {count && <span className="ml-2 font-sans text-sm font-normal text-muted">{count}</span>}
+        </h3>
+        <div className="flex gap-2">
+          <button type="button" aria-label={`${label}: prethodni`} className={btn} onClick={() => scroll(-1)}>
+            <Chevron d="M15 6l-6 6 6 6" />
+          </button>
+          <button type="button" aria-label={`${label}: sljedeći`} className={btn} onClick={() => scroll(1)}>
+            <Chevron d="M9 6l6 6-6 6" />
+          </button>
+        </div>
+      </div>
+      <div ref={track} className="track !pt-3">
+        {children}
+      </div>
+    </div>
   );
 }
 

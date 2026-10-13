@@ -161,20 +161,10 @@
     scroll-snap-align: start;
     flex: none;
   }
-  /* dva reda kartica: traka se puni po kolonama i prevlači vodoravno */
-  .track.track-2 {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 220px;
-  }
   @media (min-width: 768px) {
     .track {
       --edge: max(24px, calc((100% - 1192px) / 2));
       gap: 18px;
-    }
-    .track.track-2 {
-      grid-auto-columns: 270px;
     }
   }
 

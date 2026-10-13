@@ -94,11 +94,11 @@ def page(mobile):
     cw = 220 if M else 270
     ph = 150 if M else 210
     feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
-                  f'<a class="card" href="{{{{f.href}}}}" style="scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
+                  f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                   f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{{{{f.side}}}}">'
                   f'<img src="{{{{f.img}}}}" alt="{{{{f.title}}}}" style="width:100%;height:100%;object-fit:cover;display:block">'
                   f'<span style="position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:{{{{f.dark}}}};color:#ffffff;font-size:13px;font-weight:700">{{{{f.catLabel}}}}</span>'
-                  f'<span style="position:absolute;right:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.92);color:{NAVY};font-size:12px;font-weight:700">{{{{f.vrsta}}}}</span>'
+                  f'<sc-if value="{{{{f.special}}}}" hint-placeholder-val="{{{{false}}}}"><span style="position:absolute;right:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.92);color:{NAVY};font-size:12px;font-weight:700">{{{{f.vrsta}}}}</span></sc-if>'
                   f'<span style="position:absolute;left:10px;bottom:10px;padding:7px 12px;border-radius:12px;background:#ffffff;color:{NAVY};{H};font-size:{15 if M else 17}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{{{{f.price}}}}</span>'
                   f'</div>'
                   f'<div style="padding:0 6px 6px;display:flex;flex-direction:column;gap:4px">'
@@ -108,10 +108,26 @@ def page(mobile):
                   f'</div></a></sc-for>')
     feat_empty = (f'<sc-if value="{{{{noFeat}}}}" hint-placeholder-val="{{{{false}}}}"><div style="{wrap};font-size:16px;color:{INK};padding-bottom:12px">'
                   f'Za ovaj upit nema nekretnina. Probajte drugu riječ ili pretragu ispod.</div></sc-if>')
-    featured_sec = f'''<section data-row aria-label="Izdvojeni oglasi" style="background:#ffffff;padding:{26 if M else 40}px 0 {10 if M else 22}px">
-{head_row(h2("{{featTitle}}", "Prodaja i najam iz svih kategorija." if M else "Prodaja i najam iz svih kategorija.") + arrows())}
+    def sub_row(tx, label):
+        if M:
+            ar = ""
+        else:
+            bb = (f"width:40px;height:40px;border-radius:999px;border:0;background:#ffffff;color:{NAVY};cursor:pointer;"
+                  f"display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,51,102,0.14)")
+            chev = lambda d: f'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            ar = (f'<div style="display:flex;gap:8px"><button type="button" aria-label="{label}: prethodni" onClick="{{{{scrollPrev}}}}" style="{bb}">{chev("M15 6l-6 6 6 6")}</button>'
+                  f'<button type="button" aria-label="{label}: sljedeći" onClick="{{{{scrollNext}}}}" style="{bb}">{chev("M9 6l6 6-6 6")}</button></div>')
+        cards = feat_cards.replace('list="{{feat}}"', f'list="{{{{feat_{tx}}}}}"')
+        return (f'<sc-if value="{{{{has_{tx}}}}}" hint-placeholder-val="{{{{true}}}}"><div data-row role="group" aria-label="{label}">'
+                f'<div style="{wrap};display:flex;align-items:center;justify-content:space-between;gap:16px">'
+                f'<h3 style="margin:0;{H};font-size:{18 if M else 20}px">{label}<span style="margin-left:8px;font-family:{BODY};font-weight:400;font-size:14px;color:{MUTED}">{{{{count_{tx}}}}}</span></h3>{ar}</div>'
+                f'<div data-track class="track" style="{TRACK.replace("padding:6px", "padding:12px")}">{cards}</div></div></sc-if>')
+    more_f = f'<a href="#" style="{H};font-size:15px;color:{NAVY};align-self:flex-end;padding:10px 0">Svi oglasi ›</a>'
+    featured_sec = f'''<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{26 if M else 40}px 0 {10 if M else 22}px">
+{head_row(h2("{{featTitle}}", "Prodaja i najam iz svih kategorija.") + more_f)}
 {feat_empty}
-<div data-track class="track" style="{TRACK.replace('display:flex;', f'display:grid;grid-auto-flow:column;grid-template-rows:repeat(2, auto);grid-auto-columns:{cw}px;')}">{feat_cards}</div>
+{sub_row("prodaja", "Na prodaju")}
+{sub_row("najam", "Za najam")}
 </section>'''
 
     # ---------------- kategorije ----------------
@@ -265,9 +281,9 @@ def page(mobile):
 <div style="{wrap};padding-top:14px;padding-bottom:24px;border-top:1px solid {LINE};font-size:13px;color:{MUTED}">© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.</div>
 </footer>'''
 
-    props = {"$preview": {"width": 390 if M else 1440, "height": 6550 if M else 5700}}
+    props = {"$preview": {"width": 390 if M else 1440, "height": 6600 if M else 5750}}
     feat = featured()
-    feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], title=f["title"], loc=f["loc"], price=f["price"],
+    feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], special=f["vrsta"] not in ("Prodaja", "Najam"), tx=f["tx"], title=f["title"], loc=f["loc"], price=f["price"],
                                facts=f["facts"], img=PHOTOS[f["photo"]], href=f"Oglas-{f['cat']}.dc.html",
                                tint=CAT_COLORS[f["cat"]]["t"], dark=CAT_COLORS[f["cat"]]["d"], side=CAT_COLORS[f["cat"]]["l"]) for f in feat],
                          ensure_ascii=False)
@@ -322,7 +338,12 @@ class Component extends DCLogic {{
       hasDone: !!done,
       doneText: done ? (n ? 'Za „' + done + '“: ' + n + ' ' + plural(n) + '.' : 'Za „' + done + '“ nema nekretnina.') : '',
       featTitle: done ? 'Nekretnine za vaš upit' : 'Izdvojene nekretnine',
-      feat: feat,
+      feat_prodaja: feat.filter((f) => f.tx === 'prodaja'),
+      feat_najam: feat.filter((f) => f.tx === 'najam'),
+      has_prodaja: feat.some((f) => f.tx === 'prodaja'),
+      has_najam: feat.some((f) => f.tx === 'najam'),
+      count_prodaja: (() => {{ const k = feat.filter((f) => f.tx === 'prodaja').length; return k + ' ' + plural(k); }})(),
+      count_najam: (() => {{ const k = feat.filter((f) => f.tx === 'najam').length; return k + ' ' + plural(k); }})(),
       noFeat: !!done && n === 0,
       scrollPrev: (e) => scrollBy(e, -1),
       scrollNext: (e) => scrollBy(e, 1),

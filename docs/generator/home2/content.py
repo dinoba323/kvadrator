@@ -116,7 +116,7 @@ def featured():
         facts = ", ".join(f[1] for f in L["facts"][:3])
         label = "Prodaja" if v == "prodaja" else L.get("vrstaNajamLabel", "Najam")
         photo = FEATURED_PHOTO[c] if v == L["vrste"][0] else FEATURED_PHOTO_NAJAM[c]
-        out.append(dict(cat=c, catLabel=CAT_LABEL[c], vrsta=label, title=L["title"], loc=loc,
+        out.append(dict(cat=c, catLabel=CAT_LABEL[c], vrsta=label, tx=v, title=L["title"], loc=loc,
                         price=price[0], facts=facts, photo=photo, slug=_slug(c, v)))
     return out
 
