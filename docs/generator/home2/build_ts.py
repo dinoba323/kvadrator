@@ -9,10 +9,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from content import CAT_COLORS, CATS, as_json  # noqa: E402
 from ikone import polygons, viewbox  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, ".."))
+from jezik import bs_deep, export_ts  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
-data = as_json()
+data = bs_deep(as_json())  # osnovni jezik sajta je bosanski
 data["icons"] = {c: dict(vb=viewbox(c), polys=[dict(fill=f, points=p) for f, p in polygons(c, CAT_COLORS[c])]) for c, _, _ in CATS}
 # ikone za montažne kuće i znanje koriste iste ključeve kategorija
 
@@ -43,4 +45,5 @@ type Home2Data = {{
 export const HOME2: Home2Data = {json.dumps(data, ensure_ascii=False, indent=1)};
 """
 open(os.path.join(ROOT, "lib", "home2.ts"), "w", encoding="utf-8").write(src)
+export_ts(os.path.join(ROOT, "lib", "jezikRjecnik.ts"))
 print("lib/home2.ts", len(src))

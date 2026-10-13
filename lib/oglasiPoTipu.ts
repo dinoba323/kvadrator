@@ -33,7 +33,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       },
       {
         "k": "vrata",
@@ -50,11 +50,11 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "3 sobe",
-        "sub": "2 kupaonice"
+        "sub": "2 kupatila"
       },
       {
         "icon": "floor",
-        "value": "4. kat",
+        "value": "4. sprat",
         "sub": "od 6, s liftom"
       },
       {
@@ -64,7 +64,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Svijetao trosoban stan na četvrtom katu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupaonice.",
+      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupatila.",
       "Uz stan idu balkon, garažno mjesto i podrumsko spremište. U blizini su tramvajsko stajalište, trgovine, škola i vrtić. Stan je djelomično namješten, useljiv odmah."
     ],
     "groups": [
@@ -129,7 +129,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "3"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "2"
           },
           {
@@ -215,15 +215,15 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Zgrada",
         "rows": [
           {
-            "dt": "Kat",
+            "dt": "Sprat",
             "dd": "4"
           },
           {
-            "dt": "Oznaka kata",
-            "dd": "Kat"
+            "dt": "Oznaka sprata",
+            "dd": "Sprat"
           },
           {
-            "dt": "Ukupno katova zgrade",
+            "dt": "Ukupno spratova zgrade",
             "dd": "6"
           },
           {
@@ -249,7 +249,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Da"
           },
           {
-            "dt": "Nije posljednji kat",
+            "dt": "Nije posljednji sprat",
             "dd": "Da",
             "phase2": true
           },
@@ -377,7 +377,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Ne"
           },
           {
-            "dt": "Vrt",
+            "dt": "Bašta",
             "dd": "Ne"
           },
           {
@@ -408,7 +408,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Površina vrta (m²)",
+            "dt": "Površina bašte (m²)",
             "dd": "—",
             "phase2": true
           },
@@ -454,7 +454,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Linije javnog prijevoza u blizini",
+            "dt": "Linije javnog prevoza u blizini",
             "dd": "Tramvaj 3, autobus 31E",
             "phase2": true
           },
@@ -474,11 +474,11 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Uknjiženo"
           },
           {
-            "dt": "Uporabna dozvola",
+            "dt": "Upotrebna dozvola",
             "dd": "Da"
           },
           {
-            "dt": "Pričuva (mjesečno)",
+            "dt": "Održavanje zgrade (mjesečno)",
             "dd": "45 KM mjesečno",
             "phase2": true
           },
@@ -503,7 +503,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Pogodno za kupnju kreditom",
+            "dt": "Pogodno za kupovinu kreditom",
             "dd": "Da",
             "phase2": true
           }
@@ -600,7 +600,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Aktivan"
           },
           {
-            "dt": "Povijest promjene cijene",
+            "dt": "Historija promjene cijene",
             "dd": "02.10.2026.: 305.000 KM → 289.000 KM",
             "phase2": true
           },
@@ -718,7 +718,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       },
       {
         "k": "vrata",
@@ -735,11 +735,11 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "3 sobe",
-        "sub": "2 kupaonice"
+        "sub": "2 kupatila"
       },
       {
         "icon": "floor",
-        "value": "4. kat",
+        "value": "4. sprat",
         "sub": "od 6, s liftom"
       },
       {
@@ -749,7 +749,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Svijetao trosoban stan na četvrtom katu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupaonice.",
+      "Svijetao trosoban stan na četvrtom spratu zgrade s liftom, orijentiran prema jugu i istoku. Adaptiran 2022. godine: nova stolarija, podno grijanje u dnevnom boravku i obnovljene kupatila.",
       "Uz stan idu balkon, garažno mjesto i podrumsko spremište. U blizini su tramvajsko stajalište, trgovine, škola i vrtić. Stan je djelomično namješten, useljiv odmah."
     ],
     "groups": [
@@ -801,7 +801,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "3"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "2"
           },
           {
@@ -877,15 +877,15 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Zgrada",
         "rows": [
           {
-            "dt": "Kat",
+            "dt": "Sprat",
             "dd": "4"
           },
           {
-            "dt": "Oznaka kata",
-            "dd": "Kat"
+            "dt": "Oznaka sprata",
+            "dd": "Sprat"
           },
           {
-            "dt": "Ukupno katova zgrade",
+            "dt": "Ukupno spratova zgrade",
             "dd": "6"
           },
           {
@@ -907,7 +907,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Da"
           },
           {
-            "dt": "Nije posljednji kat",
+            "dt": "Nije posljednji sprat",
             "dd": "Da",
             "phase2": true
           },
@@ -989,7 +989,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Uređaji u stanu",
-            "dd": "Perilica rublja, perilica posuđa, hladnjak, štednjak"
+            "dd": "Veš-mašina, mašina za suđe, frižider, štednjak"
           },
           {
             "dt": "Energetski certifikat (status)",
@@ -1024,7 +1024,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Ne"
           },
           {
-            "dt": "Vrt",
+            "dt": "Bašta",
             "dd": "Ne"
           },
           {
@@ -1055,7 +1055,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Površina vrta (m²)",
+            "dt": "Površina bašte (m²)",
             "dd": "—",
             "phase2": true
           },
@@ -1101,7 +1101,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Linije javnog prijevoza u blizini",
+            "dt": "Linije javnog prevoza u blizini",
             "dd": "Tramvaj 3, autobus 31E",
             "phase2": true
           },
@@ -1117,7 +1117,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Pravno i financijsko",
         "rows": [
           {
-            "dt": "Pričuva (mjesečno)",
+            "dt": "Održavanje zgrade (mjesečno)",
             "dd": "45 KM mjesečno",
             "phase2": true
           },
@@ -1164,8 +1164,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Moguća"
           },
           {
-            "dt": "Pogodno za (studenti / obitelji / parovi)",
-            "dd": "Obitelji, parovi",
+            "dt": "Pogodno za (studenti / porodice / parovi)",
+            "dd": "Porodice, parovi",
             "phase2": true
           },
           {
@@ -1270,7 +1270,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Aktivan"
           },
           {
-            "dt": "Povijest promjene cijene",
+            "dt": "Historija promjene cijene",
             "dd": "02.10.2026.: 305.000 KM → 289.000 KM",
             "phase2": true
           },
@@ -1386,7 +1386,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 22,
@@ -1399,12 +1399,12 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 soba",
-        "sub": "3 kupaonice"
+        "sub": "3 kupatila"
       },
       {
         "icon": "floor",
         "value": "2 etaže",
-        "sub": "prizemlje i kat"
+        "sub": "prizemlje i sprat"
       },
       {
         "icon": "year",
@@ -1413,7 +1413,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na katu su četiri spavaće sobe i dvije kupaonice.",
+      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dvije kupatila.",
       "Grijanje toplinskom pumpom i podno grijanje, solarni paneli na krovu i garaža za dva automobila. Mirna ulica, asfaltni pristup, 10 minuta vožnje do centra Ilidže."
     ],
     "groups": [
@@ -1467,7 +1467,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "4"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "3"
           }
         ],
@@ -1524,7 +1524,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Etaže koje kuća ima",
-            "dd": "Prizemlje, kat",
+            "dd": "Prizemlje, sprat",
             "phase2": true
           },
           {
@@ -1658,7 +1658,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "2 u garaži, 2 u dvorištu"
           },
           {
-            "dt": "Uređen vrt / okućnica",
+            "dt": "Uređena bašta / okućnica",
             "dd": "Da",
             "phase2": true
           },
@@ -1780,7 +1780,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Legalan"
           },
           {
-            "dt": "Pogodno za kupnju kreditom",
+            "dt": "Pogodno za kupovinu kreditom",
             "dd": "Da"
           },
           {
@@ -1999,7 +1999,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 22,
@@ -2012,12 +2012,12 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 soba",
-        "sub": "3 kupaonice"
+        "sub": "3 kupatila"
       },
       {
         "icon": "floor",
         "value": "2 etaže",
-        "sub": "prizemlje i kat"
+        "sub": "prizemlje i sprat"
       },
       {
         "icon": "year",
@@ -2026,7 +2026,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na katu su četiri spavaće sobe i dvije kupaonice.",
+      "Samostojeća kuća na dvije etaže s uređenom okućnicom od 620 m², izgrađena 2015. Prizemlje čine dnevni boravak s kaminom, kuhinja s blagovaonicom i izlaz na natkrivenu terasu; na spratu su četiri spavaće sobe i dvije kupatila.",
       "Grijanje toplinskom pumpom i podno grijanje, solarni paneli na krovu i garaža za dva automobila. Mirna ulica, asfaltni pristup, 10 minuta vožnje do centra Ilidže."
     ],
     "groups": [
@@ -2075,7 +2075,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "4"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "3"
           }
         ],
@@ -2132,7 +2132,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Etaže koje kuća ima",
-            "dd": "Prizemlje, kat",
+            "dd": "Prizemlje, sprat",
             "phase2": true
           },
           {
@@ -2266,7 +2266,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "2 u garaži, 2 u dvorištu"
           },
           {
-            "dt": "Uređen vrt / okućnica",
+            "dt": "Uređena bašta / okućnica",
             "dd": "Da",
             "phase2": true
           },
@@ -2772,7 +2772,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Maksimalna visina / broj etaža",
-            "dd": "Prizemlje + kat + potkrovlje",
+            "dd": "Prizemlje + sprat + potkrovlje",
             "phase2": true
           },
           {
@@ -2934,7 +2934,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Pogodno za kupnju kreditom",
+            "dt": "Pogodno za kupovinu kreditom",
             "dd": "Da"
           }
         ],
@@ -3573,7 +3573,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 18,
@@ -3600,7 +3600,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Brvnara na dvije etaže, 300 metara od ski-staze Poljice. U prizemlju su dnevni boravak s kaminom, kuhinja i kupaonica, a na galeriji dvije spavaće sobe. Na natkrivenoj terasi je jacuzzi za šest osoba.",
+      "Brvnara na dvije etaže, 300 metara od ski-staze Poljice. U prizemlju su dnevni boravak s kaminom, kuhinja i kupatilo, a na galeriji dvije spavaće sobe. Na natkrivenoj terasi je jacuzzi za šest osoba.",
       "Objekt je registriran za turističko iznajmljivanje i prodaje se namješten. Prošle sezone ostvaren je prihod od oko 38.000 KM uz popunjenost od 64%."
     ],
     "groups": [
@@ -3662,7 +3662,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "2"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "1"
           }
         ],
@@ -3797,7 +3797,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Da"
           },
           {
-            "dt": "Vrt",
+            "dt": "Bašta",
             "dd": "Ne"
           },
           {
@@ -4128,7 +4128,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 18,
@@ -4155,8 +4155,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Brvnara na dvije etaže za do šest gostiju, 300 metara od ski-staze Poljice. U prizemlju su dnevni boravak s kaminom, kuhinja i kupaonica, a na galeriji dvije spavaće sobe. Na natkrivenoj terasi je jacuzzi.",
-      "Posteljina, ručnici i drva za kamin su uključeni. Najmanji boravak je tri noći; prijava od 15:00, odjava do 10:00. Parking za dva automobila uz brvnaru."
+      "Brvnara na dvije etaže za do šest gostiju, 300 metara od ski-staze Poljice. U prizemlju su dnevni boravak s kaminom, kuhinja i kupatilo, a na galeriji dvije spavaće sobe. Na natkrivenoj terasi je jacuzzi.",
+      "Posteljina, peškiri i drva za kamin su uključeni. Najmanji boravak je tri noći; prijava od 15:00, odjava do 10:00. Parking za dva automobila uz brvnaru."
     ],
     "groups": [
       {
@@ -4208,7 +4208,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "2"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "1"
           }
         ],
@@ -4312,7 +4312,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Uređaji u stanu",
-            "dd": "Perilica rublja, perilica posuđa, hladnjak, TV, štednjak"
+            "dd": "Veš-mašina, mašina za suđe, frižider, TV, štednjak"
           },
           {
             "dt": "Ugrađena kuhinja",
@@ -4347,7 +4347,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Da"
           },
           {
-            "dt": "Vrt",
+            "dt": "Bašta",
             "dd": "Ne"
           },
           {
@@ -4696,7 +4696,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "icon": "floor",
-        "value": "6. kat",
+        "value": "6. sprat",
         "sub": "od 12, dva lifta"
       },
       {
@@ -4706,7 +4706,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Uredski prostor na šestom katu poslovne zgrade klase A, uređen kao open space s tri zasebna ureda i salom za sastanke. Spušteni strop, podni kanali za instalacije i centralna klimatizacija.",
+      "Uredski prostor na šestom spratu poslovne zgrade klase A, uređen kao open space s tri zasebna ureda i salom za sastanke. Spušteni strop, podni kanali za instalacije i centralna klimatizacija.",
       "Zgrada ima recepciju, video nadzor i podzemnu garažu; uz prostor idu dva parking mjesta. Tramvajsko stajalište je ispred zgrade."
     ],
     "groups": [
@@ -4853,11 +4853,11 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Kat",
+            "dt": "Sprat",
             "dd": "6"
           },
           {
-            "dt": "Ukupno katova zgrade",
+            "dt": "Ukupno spratova zgrade",
             "dd": "12"
           },
           {
@@ -4973,7 +4973,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Javni prijevoz u blizini (m)",
+            "dt": "Javni prevoz u blizini (m)",
             "dd": "80 m",
             "phase2": true
           }
@@ -5004,7 +5004,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, tlocrt, uporabna dozvola (PDF)",
+            "dd": "ZK izvadak, tlocrt, upotrebna dozvola (PDF)",
             "phase2": true
           },
           {
@@ -5016,7 +5016,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "3% cijene"
           },
           {
-            "dt": "PDV na kupnju",
+            "dt": "PDV na kupovinu",
             "dd": "PDV uključen",
             "phase2": true
           },
@@ -5037,7 +5037,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Najam",
         "rows": [
           {
-            "dt": "Troškovi održavanja / pričuva (mjesečno)",
+            "dt": "Troškovi održavanja / održavanje zgrade (mjesečno)",
             "dd": "290 KM mjesečno",
             "phase2": true
           }
@@ -5249,7 +5249,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "icon": "floor",
-        "value": "6. kat",
+        "value": "6. sprat",
         "sub": "od 12, dva lifta"
       },
       {
@@ -5259,7 +5259,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Uredski prostor na šestom katu poslovne zgrade klase A, uređen kao open space s tri zasebna ureda i salom za sastanke. Spušteni strop, podni kanali za instalacije i centralna klimatizacija.",
+      "Uredski prostor na šestom spratu poslovne zgrade klase A, uređen kao open space s tri zasebna ureda i salom za sastanke. Spušteni strop, podni kanali za instalacije i centralna klimatizacija.",
       "Zgrada ima recepciju, video nadzor i podzemnu garažu; uz prostor idu dva parking mjesta. Tramvajsko stajalište je ispred zgrade."
     ],
     "groups": [
@@ -5397,11 +5397,11 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Kat",
+            "dt": "Sprat",
             "dd": "6"
           },
           {
-            "dt": "Ukupno katova zgrade",
+            "dt": "Ukupno spratova zgrade",
             "dd": "12"
           },
           {
@@ -5517,7 +5517,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Javni prijevoz u blizini (m)",
+            "dt": "Javni prevoz u blizini (m)",
             "dd": "80 m",
             "phase2": true
           }
@@ -5529,7 +5529,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "rows": [
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, tlocrt, uporabna dozvola (PDF)",
+            "dd": "ZK izvadak, tlocrt, upotrebna dozvola (PDF)",
             "phase2": true
           },
           {
@@ -5561,7 +5561,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Troškovi održavanja / pričuva (mjesečno)",
+            "dt": "Troškovi održavanja / održavanje zgrade (mjesečno)",
             "dd": "290 KM mjesečno",
             "phase2": true
           },
@@ -5761,7 +5761,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     "catLabel": "Turistički smještaj",
     "vrsta": "prodaja",
     "vrstaLabel": "Prodaja",
-    "title": "Mali obiteljski hotel s 12 soba u blizini Starog mosta",
+    "title": "Mali porodični hotel s 12 soba u blizini Starog mosta",
     "location": "Stari grad, Mostar",
     "crumbCity": "Mostar",
     "badges": [
@@ -5779,7 +5779,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica u sobi"
+        "alt": "Kupatilo u sobi"
       },
       {
         "k": "trpez",
@@ -5814,7 +5814,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Obiteljski hotel s 12 smještajnih jedinica na četiri etaže, 400 metara od Starog mosta. Uz sobe tu su recepcija, restoran za doručak sa 30 mjesta, terasa s pogledom na Neretvu i parking za goste.",
+      "Porodični hotel s 12 smještajnih jedinica na četiri etaže, 400 metara od Starog mosta. Uz sobe tu su recepcija, restoran za doručak sa 30 mjesta, terasa s pogledom na Neretvu i parking za goste.",
       "Hotel radi tijekom cijele godine i aktivan je na platformama Booking i Airbnb. Prodaje se zajedno s poslovanjem, opremom i namještajem; prošle godine popunjenost je bila 71%."
     ],
     "groups": [
@@ -5827,7 +5827,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Naslov",
-            "dd": "Mali obiteljski hotel s 12 soba u blizini Starog mosta"
+            "dd": "Mali porodični hotel s 12 soba u blizini Starog mosta"
           },
           {
             "dt": "Vrsta oglasa",
@@ -5861,7 +5861,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Vrsta objekta",
-            "dd": "Mali obiteljski hotel"
+            "dd": "Mali porodični hotel"
           },
           {
             "dt": "Što se prodaje",
@@ -6050,7 +6050,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, rješenje o kategorizaciji, uporabna dozvola (PDF)",
+            "dd": "ZK izvadak, rješenje o kategorizaciji, upotrebna dozvola (PDF)",
             "phase2": true
           },
           {
@@ -6131,7 +6131,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "rows": [
           {
             "dt": "Sadržaji",
-            "dd": "Restoran, bar, parking, prijevoz s aerodroma"
+            "dd": "Restoran, bar, parking, prevoz s aerodroma"
           },
           {
             "dt": "Struktura jedinica",
@@ -6316,7 +6316,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     "catLabel": "Turistički smještaj",
     "vrsta": "najam",
     "vrstaLabel": "Zakup",
-    "title": "Mali obiteljski hotel s 12 soba u blizini Starog mosta",
+    "title": "Mali porodični hotel s 12 soba u blizini Starog mosta",
     "location": "Stari grad, Mostar",
     "crumbCity": "Mostar",
     "badges": [
@@ -6333,7 +6333,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica u sobi"
+        "alt": "Kupatilo u sobi"
       },
       {
         "k": "trpez",
@@ -6368,7 +6368,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Obiteljski hotel s 12 smještajnih jedinica na četiri etaže, 400 metara od Starog mosta. Uz sobe tu su recepcija, restoran za doručak sa 30 mjesta, terasa s pogledom na Neretvu i parking za goste.",
+      "Porodični hotel s 12 smještajnih jedinica na četiri etaže, 400 metara od Starog mosta. Uz sobe tu su recepcija, restoran za doručak sa 30 mjesta, terasa s pogledom na Neretvu i parking za goste.",
       "Hotel se daje u zakup zajedno s opremom, namještajem i rješenjem o kategorizaciji, na najmanje pet godina. Prošle godine popunjenost je bila 71%."
     ],
     "groups": [
@@ -6381,7 +6381,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Naslov",
-            "dd": "Mali obiteljski hotel s 12 soba u blizini Starog mosta"
+            "dd": "Mali porodični hotel s 12 soba u blizini Starog mosta"
           },
           {
             "dt": "Vrsta oglasa",
@@ -6406,7 +6406,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Vrsta objekta",
-            "dd": "Mali obiteljski hotel"
+            "dd": "Mali porodični hotel"
           }
         ],
         "open": true
@@ -6572,7 +6572,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "rows": [
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, rješenje o kategorizaciji, uporabna dozvola (PDF)",
+            "dd": "ZK izvadak, rješenje o kategorizaciji, upotrebna dozvola (PDF)",
             "phase2": true
           },
           {
@@ -6628,7 +6628,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "rows": [
           {
             "dt": "Sadržaji",
-            "dd": "Restoran, bar, parking, prijevoz s aerodroma"
+            "dd": "Restoran, bar, parking, prevoz s aerodroma"
           },
           {
             "dt": "Struktura jedinica",
@@ -6862,7 +6862,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Dvosoban stan na Koševskom brdu iznajmljen na dugoročni najam s ugovorom do lipnja 2028. Zakupac uredno plaća 960 KM mjesečno, što daje bruto prinos od 5,8% godišnje.",
+      "Dvosoban stan na Koševskom brdu iznajmljen na dugoročni najam s ugovorom do juna 2028. Zakupac uredno plaća 960 KM mjesečno, što daje bruto prinos od 5,8% godišnje.",
       "Stan je adaptiran 2020. i namješten. Lokacija u blizini Kliničkog centra i fakulteta osigurava stabilnu potražnju za najmom."
     ],
     "groups": [
@@ -7045,7 +7045,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "PDV na kupnju",
+            "dt": "PDV na kupovinu",
             "dd": "Nije primjenjivo",
             "phase2": true
           }
@@ -7069,7 +7069,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Godišnji troškovi (održavanje, porez, pričuva)",
+            "dt": "Godišnji troškovi (održavanje, porez, održavanje zgrade)",
             "dd": "1.790 KM",
             "phase2": true
           },
@@ -7315,7 +7315,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 48,
@@ -7328,7 +7328,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 spavaćih",
-        "sub": "5 kupaonica"
+        "sub": "5 kupatilo"
       },
       {
         "icon": "floor",
@@ -7343,7 +7343,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     ],
     "description": [
       "Vila na tri etaže u prvom redu do mora, s infinity bazenom, privatnim pristupom plaži i vezom za brod. Dnevni prostor otvara se na terasu od 120 m² s pogledom na Pelješac.",
-      "Pet spavaćih soba s kupaonicama, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
+      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
     ],
     "groups": [
       {
@@ -7409,7 +7409,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "5"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "5"
           }
         ],
@@ -7565,7 +7565,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
           },
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, uporabna dozvola, energetski certifikat (PDF)",
+            "dd": "ZK izvadak, upotrebna dozvola, energetski certifikat (PDF)",
             "phase2": true
           },
           {
@@ -7577,7 +7577,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "3% cijene"
           },
           {
-            "dt": "Pogodno za kupnju kreditom",
+            "dt": "Pogodno za kupovinu kreditom",
             "dd": "Da"
           }
         ],
@@ -7817,7 +7817,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       }
     ],
     "photoCount": 48,
@@ -7830,7 +7830,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       {
         "icon": "rooms",
         "value": "5 spavaćih",
-        "sub": "5 kupaonica"
+        "sub": "5 kupatilo"
       },
       {
         "icon": "floor",
@@ -7845,7 +7845,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
     ],
     "description": [
       "Vila na tri etaže u prvom redu do mora, s infinity bazenom, privatnim pristupom plaži i vezom za brod. Dnevni prostor otvara se na terasu od 120 m² s pogledom na Pelješac.",
-      "Pet spavaćih soba s kupaonicama, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
+      "Pet spavaćih soba s kupatilima, wellness s saunom, vinski podrum i zasebna kuća za osoblje. Sustav pametne kuće upravlja rasvjetom, klimom i sigurnošću. Razgledanje isključivo uz najavu, preko ekskluzivnog zastupnika."
     ],
     "groups": [
       {
@@ -7902,7 +7902,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "5"
           },
           {
-            "dt": "Broj kupaonica / WC",
+            "dt": "Broj kupatilo / WC",
             "dd": "5"
           }
         ],
@@ -8039,7 +8039,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "rows": [
           {
             "dt": "Dokumenti (PDF)",
-            "dd": "ZK izvadak, uporabna dozvola, energetski certifikat (PDF)",
+            "dd": "ZK izvadak, upotrebna dozvola, energetski certifikat (PDF)",
             "phase2": true
           },
           {
@@ -8506,7 +8506,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Zona / blizina javnog prijevoza",
+            "dt": "Zona / blizina javnog prevoza",
             "dd": "Zona 1, tramvaj 200 m",
             "phase2": true
           }
@@ -8553,7 +8553,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Da"
           },
           {
-            "dt": "Pričuva / održavanje (mjesečno)",
+            "dt": "Održavanje zgrade (mjesečno)",
             "dd": "8 KM mjesečno",
             "phase2": true
           }
@@ -8949,7 +8949,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Zona / blizina javnog prijevoza",
+            "dt": "Zona / blizina javnog prevoza",
             "dd": "Zona 1, tramvaj 200 m",
             "phase2": true
           }
@@ -8973,7 +8973,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "50% mjesečne najamnine"
           },
           {
-            "dt": "Pričuva / održavanje (mjesečno)",
+            "dt": "Održavanje zgrade (mjesečno)",
             "dd": "8 KM mjesečno",
             "phase2": true
           }
@@ -9197,7 +9197,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "k": "kupaonica",
-        "alt": "Kupaonica"
+        "alt": "Kupatilo"
       },
       {
         "k": "glavna",
@@ -9218,7 +9218,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       },
       {
         "icon": "floor",
-        "value": "3. kat",
+        "value": "3. sprat",
         "sub": "s liftom"
       },
       {
@@ -9228,8 +9228,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
       }
     ],
     "description": [
-      "Namještena jednokrevetna soba u trosobnom stanu koji dijele tri studenta. Soba ima krevet, ormar, radni stol i balkon; kuhinja, kupaonica i dnevni boravak su zajednički.",
-      "Režije i internet su uključeni u cijenu, a zajedničke prostorije čiste se jednom tjedno. Kampus Univerziteta je 10 minuta pješice."
+      "Namještena jednokrevetna soba u trosobnom stanu koji dijele tri studenta. Soba ima krevet, ormar, radni stol i balkon; kuhinja, kupatilo i dnevni boravak su zajednički.",
+      "Režije i internet su uključeni u cijenu, a zajedničke prostorije čiste se jednom sedmično. Kampus Univerziteta je 10 minuta pješice."
     ],
     "groups": [
       {
@@ -9321,7 +9321,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "1"
           },
           {
-            "dt": "Kupaonica",
+            "dt": "Kupatilo",
             "dd": "Zajednička"
           },
           {
@@ -9348,7 +9348,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Kat",
+            "dt": "Sprat",
             "dd": "3"
           },
           {
@@ -9378,8 +9378,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "dd": "Centralno (gradsko)"
           },
           {
-            "dt": "Perilica rublja / uređaji u zajedničkom korištenju",
-            "dd": "Perilica rublja, perilica posuđa, mikrovalna",
+            "dt": "Veš-mašina / uređaji u zajedničkom korištenju",
+            "dd": "Veš-mašina, mašina za suđe, mikrovalna",
             "phase2": true
           },
           {
@@ -9832,8 +9832,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Zgrada",
         "rows": [
           {
-            "dt": "Kat",
-            "dd": "Prizemlje i kat"
+            "dt": "Sprat",
+            "dd": "Prizemlje i sprat"
           },
           {
             "dt": "Godina izgradnje",
@@ -9973,7 +9973,7 @@ export const OGLASI_PO_TIPU: Oglas[] = [
             "phase2": true
           },
           {
-            "dt": "Pogodno za kupnju kreditom",
+            "dt": "Pogodno za kupovinu kreditom",
             "dd": "Da"
           }
         ],
@@ -10310,8 +10310,8 @@ export const OGLASI_PO_TIPU: Oglas[] = [
         "title": "Zgrada",
         "rows": [
           {
-            "dt": "Kat",
-            "dd": "Prizemlje i kat"
+            "dt": "Sprat",
+            "dd": "Prizemlje i sprat"
           },
           {
             "dt": "Godina izgradnje",

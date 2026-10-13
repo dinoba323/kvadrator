@@ -48,7 +48,7 @@ export function ScrollRow({
   }`;
   return (
     <section id={id} aria-label={label} className={`pb-2 pt-7 md:pb-5 md:pt-14 ${className}`} style={{ background: bg }}>
-      <div className="mx-auto mb-3.5 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 md:mb-5 md:px-6">
+      <div className="mb-3.5 flex max-w-[1920px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 md:mb-5 md:px-8">
         <div className="min-w-0 flex-[1_1_320px]">{heading}</div>
         <div className="flex items-center gap-2.5">
           <button type="button" aria-label="Prethodni" className={btn} onClick={() => scroll(-1)}>
@@ -83,7 +83,7 @@ export function TrackRow({ label, count, icon, children }: { label: string; coun
   const btn = "hidden h-10 w-10 items-center justify-center rounded-full border-0 bg-white text-navy shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex";
   return (
     <div role="group" aria-label={label} className="w-full">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 md:px-6">
+      <div className="flex max-w-[1920px] items-center justify-between gap-4 px-4 md:px-8">
         <h3 className="h-display m-0 flex items-center gap-2 text-lg md:text-xl">
           {icon}
           {label}

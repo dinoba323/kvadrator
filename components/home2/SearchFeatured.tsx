@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Photo } from "@/components/Photo";
 import type { CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
+import { localize, MARKET_SEARCH, tr, type Market } from "@/lib/i18n";
 import { CatIcon } from "./CatIcon";
 import { RowHeading, TrackRow } from "./ScrollRow";
 
@@ -44,7 +45,7 @@ function nekretnina(n: number) {
   return "nekretnina";
 }
 
-const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
+const COLORS: Record<string, (typeof HOME2.cats)[number]["colors"]> = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
 
 type RowCard = (typeof HOME2.rows)[number]["cards"][number];
 
@@ -54,23 +55,22 @@ function card(f: RowCard, cat: CategoryId, catLabel: string) {
     <Link
       key={f.title}
       href={`/oglas/${f.slug}`}
-      className="lift flex w-[220px] flex-col gap-2 rounded-3xl p-2 text-navy no-underline md:w-[270px]"
+      className="lift flex w-[168px] flex-col gap-1.5 rounded-[20px] p-1.5 text-navy no-underline md:w-[208px]"
       style={{ background: c.t }}
     >
-      <div className="relative h-[150px] overflow-hidden rounded-[18px] md:h-[200px]" style={{ background: c.l }}>
+      <div className="relative h-[118px] overflow-hidden rounded-2xl md:h-[148px]" style={{ background: c.l }}>
         <Photo k={f.photo} alt={f.title} />
-        <span className="absolute left-2.5 top-2.5 rounded-full px-[11px] py-[5px] text-[13px] font-bold text-white" style={{ background: c.d }}>
+        <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: c.d }}>
           {f.vrsta}
         </span>
         <span className="sr-only">{catLabel}</span>
-        <span className="h-display absolute bottom-2.5 left-2.5 rounded-xl bg-white px-3 py-[6px] text-[15px] shadow-[0_6px_16px_rgba(0,0,0,0.14)] md:text-[17px]">
+        <span className="h-display absolute bottom-2 left-2 rounded-lg bg-white px-2 py-1 text-[13px] shadow-[0_4px_12px_rgba(0,0,0,0.14)] md:text-[15px]">
           {f.price}
         </span>
       </div>
-      <div className="flex flex-col gap-1 px-1.5 pb-1.5">
-        <span className="h-display line-clamp-2 min-h-[2.6em] text-sm leading-[1.3] md:text-[15px]">{f.title}</span>
-        <span className="text-sm text-ink">{f.loc}</span>
-        <span className="text-[13px] text-muted">{f.facts}</span>
+      <div className="flex flex-col gap-0.5 px-1 pb-1">
+        <span className="h-display line-clamp-2 min-h-[2.5em] text-[13px] leading-[1.25] md:text-sm">{f.title}</span>
+        <span className="truncate text-[12px] text-muted md:text-[13px]">{f.loc}</span>
       </div>
     </Link>
   );
@@ -78,12 +78,14 @@ function card(f: RowCard, cat: CategoryId, catLabel: string) {
 
 
 /** Mala traka pametne pretrage i ispod nje izdvojeni oglasi koji se prevlače vodoravno. */
-export function SearchFeatured() {
+export function SearchFeatured({ m }: { m: Market }) {
+  const H = localize(m, HOME2);
+  const S = MARKET_SEARCH[m];
   const [q, setQ] = useState("");
   const [done, setDone] = useState("");
 
   const wanted = done ? findCats(done) : [];
-  const rows = done ? HOME2.rows.filter((r) => wanted.includes(r.cat)) : HOME2.rows;
+  const rows = done ? H.rows.filter((r) => wanted.includes(r.cat)) : H.rows;
   const n = rows.reduce((k, r) => k + r.cards.length, 0);
 
   const submit = (e: FormEvent) => {
@@ -94,7 +96,7 @@ export function SearchFeatured() {
   return (
     <>
       <section aria-label="Pametna pretraga" className="bg-ice py-3.5 md:py-4">
-        <div className="mx-auto max-w-[1240px] px-4 md:px-6">
+        <div className="max-w-[1920px] px-4 md:px-8">
           <form
             onSubmit={submit}
             role="search"
@@ -102,14 +104,14 @@ export function SearchFeatured() {
           >
             <Spark />
             <label htmlFor="ai-q" className="sr-only">
-              Pametna pretraga: opišite šta tražite
+              {tr(m, "Pametna pretraga: opišite šta tražite")}
             </label>
             <input
               id="ai-q"
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Opišite šta tražite, npr. dvosoban stan na Grbavici do 200.000 KM"
+              placeholder={S.placeholder}
               className="h-11 min-w-0 flex-auto border-0 bg-transparent text-base text-navy outline-none placeholder:text-muted md:h-[46px]"
             />
             <button type="submit" className="btn-primary h-11 flex-none rounded-xl px-4 text-[15px] md:h-[46px] md:px-6">
@@ -118,7 +120,7 @@ export function SearchFeatured() {
           </form>
           <div className="mt-2.5 hidden flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted md:flex">
             <span>Probajte:</span>
-            {HOME2.examples.map((x) => (
+            {S.examples.map((x) => (
               <button
                 key={x}
                 type="button"
@@ -153,13 +155,13 @@ export function SearchFeatured() {
       </section>
 
       <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 bg-white pb-2 pt-6 md:gap-3 md:pb-4 md:pt-10">
-        <div className="mx-auto mb-1 flex w-full max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-6">
+        <div className="mb-1 flex w-full max-w-[1920px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-8">
           <div className="min-w-0 flex-[1_1_320px]">
             <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} sub="Stanovi, kuće, poslovni prostori i zemljišta." />
           </div>
-          <a href="/oglasi" className="h-display py-2.5 text-[15px] no-underline hover:underline">
+          <Link href="/oglasi" className="h-display py-2.5 text-[15px] no-underline hover:underline">
             Svi oglasi ›
-          </a>
+          </Link>
         </div>
         {rows.map((r) => (
           <TrackRow key={r.cat} label={r.label} count={`${r.cards.length} ${nekretnina(r.cards.length)}`} icon={<CatIcon id={r.cat} height={30} shadow={false} />}>

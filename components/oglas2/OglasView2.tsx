@@ -5,6 +5,7 @@ import { Header2 } from "@/components/home2/Header2";
 import { MapCard } from "@/components/oglas/MapCard";
 import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
+import type { Market } from "@/lib/i18n";
 import type { Oglas } from "@/lib/oglasi";
 import type { PhotoKey } from "@/lib/photos";
 import { QuickContact } from "./QuickContact";
@@ -24,7 +25,7 @@ function ChevronDown() {
  * Jednostavna stranica oglasa: fotografije, cijena, četiri glavna podatka i kontakt jednim klikom.
  * Svi ostali atributi iz kataloga su ispod, pod „Ako vas zanima još“, u zatvorenim grupama.
  */
-export function OglasView2({ oglas }: { oglas: Oglas }) {
+export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
   const cat = HOME2.cats.find((c) => c.id === oglas.cat)!;
   const col = cat.colors;
   const lead = HOME2.featured.find((f) => f.slug === oglas.slug)?.photo;
@@ -36,7 +37,7 @@ export function OglasView2({ oglas }: { oglas: Oglas }) {
     <div className="bg-white pb-24 text-navy md:pb-0">
       <Header2 />
 
-      <nav aria-label="Putanja" className="mx-auto flex max-w-[1240px] flex-wrap gap-x-2 gap-y-1 px-4 pb-1 pt-4 text-sm text-muted md:px-6">
+      <nav aria-label="Putanja" className="flex max-w-[1920px] flex-wrap gap-x-2 gap-y-1 px-4 pb-1 pt-4 text-sm text-muted md:px-8">
         <Link href="/">Početna</Link>
         <span aria-hidden="true">›</span>
         <Link href="/oglasi">{oglas.catLabel}</Link>
@@ -55,7 +56,7 @@ export function OglasView2({ oglas }: { oglas: Oglas }) {
               </div>
             ))}
           </div>
-          <div className="mx-auto hidden max-w-[1240px] grid-cols-[2fr_1fr] gap-3 px-6 md:grid">
+          <div className="hidden max-w-[1920px] grid-cols-[2fr_1fr] gap-3 px-4 md:px-8 md:grid">
             <div className="relative h-[440px] overflow-hidden rounded-3xl" style={{ background: col.l }}>
               <Photo k={photos[0].k} alt={photos[0].alt} />
               <span className="absolute bottom-3 left-3 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold">1 / {oglas.photoCount} fotografija</span>
@@ -70,7 +71,7 @@ export function OglasView2({ oglas }: { oglas: Oglas }) {
           </div>
         </section>
 
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-start gap-x-10 gap-y-6 px-4 pb-14 pt-4 md:px-6 md:pt-8">
+        <div className="flex max-w-[1920px] flex-wrap items-start gap-x-10 gap-y-6 px-4 pb-14 pt-4 md:px-8 md:pt-8">
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
             {/* naslov i cijena */}
             <section aria-label="Naslov oglasa" className="flex flex-col gap-2.5">
@@ -152,7 +153,7 @@ export function OglasView2({ oglas }: { oglas: Oglas }) {
                   <div className="text-sm text-muted">{oglas.advertiser.private ? "Privatna osoba" : "Agencija, provjeren oglašivač"}</div>
                 </div>
               </div>
-              <QuickContact phone={oglas.advertiser.phone} whatsapp="+387 61 000 000" subject={oglas.title} />
+              <QuickContact m={m} phone={oglas.advertiser.phone} whatsapp="+387 61 000 000" subject={oglas.title} />
               <p className="m-0 text-[13px] text-muted">
                 Šifra {oglas.code}, objavljeno {oglas.published}
               </p>
@@ -173,7 +174,7 @@ export function OglasView2({ oglas }: { oglas: Oglas }) {
         </a>
       </div>
 
-      <Footer2 />
+      <Footer2 m={m} />
     </div>
   );
 }

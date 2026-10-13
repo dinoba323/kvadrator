@@ -166,7 +166,7 @@ export const HOME2: Home2Data = {
    "title": "Trosoban stan s balkonom i garažnim mjestom",
    "loc": "Hrasno, Novo Sarajevo",
    "price": "289.000 KM",
-   "facts": "78 m², 3 sobe, 4. kat",
+   "facts": "78 m², 3 sobe, 4. sprat",
    "photo": "stan-boravak",
    "slug": "kv-2026-004817"
   },
@@ -202,7 +202,7 @@ export const HOME2: Home2Data = {
    "title": "Namještena soba u trosobnom stanu, 10 minuta od Kampusa",
    "loc": "Marijin Dvor, Centar",
    "price": "380 KM/mj.",
-   "facts": "14 m², 2 cimera, 3. kat",
+   "facts": "14 m², 2 cimera, 3. sprat",
    "photo": "soba",
    "slug": "kv-2026-009457"
   },
@@ -226,7 +226,7 @@ export const HOME2: Home2Data = {
    "title": "Trosoban stan s balkonom i garažnim mjestom",
    "loc": "Hrasno, Novo Sarajevo",
    "price": "900 KM/mj.",
-   "facts": "78 m², 3 sobe, 4. kat",
+   "facts": "78 m², 3 sobe, 4. sprat",
    "photo": "glavna",
    "slug": "kv-2026-004818"
   },
@@ -250,7 +250,7 @@ export const HOME2: Home2Data = {
    "title": "Uredski prostor u poslovnoj zgradi, Marijin Dvor",
    "loc": "Marijin Dvor, Centar",
    "price": "3.200 KM/mj.",
-   "facts": "145 m², Klasa A, 6. kat",
+   "facts": "145 m², Klasa A, 6. sprat",
    "photo": "stan-ulaz",
    "slug": "kv-2026-002742"
   },
@@ -283,7 +283,7 @@ export const HOME2: Home2Data = {
    "catLabel": "Turistički smještaj",
    "vrsta": "Prodaja",
    "tx": "prodaja",
-   "title": "Mali obiteljski hotel s 12 soba u blizini Starog mosta",
+   "title": "Mali porodični hotel s 12 soba u blizini Starog mosta",
    "loc": "Stari grad, Mostar",
    "price": "2.350.000 KM",
    "facts": "620 m², 12 jedinica, 3 zvjezdice",
@@ -358,7 +358,7 @@ export const HOME2: Home2Data = {
    "title": "Uredski prostor u poslovnoj zgradi, Marijin Dvor",
    "loc": "Marijin Dvor, Centar",
    "price": "580.000 KM",
-   "facts": "145 m², Klasa A, 6. kat",
+   "facts": "145 m², Klasa A, 6. sprat",
    "photo": "izlozi",
    "slug": "kv-2026-002741"
   },
@@ -367,7 +367,7 @@ export const HOME2: Home2Data = {
    "catLabel": "Turistički smještaj",
    "vrsta": "Zakup",
    "tx": "najam",
-   "title": "Mali obiteljski hotel s 12 soba u blizini Starog mosta",
+   "title": "Mali porodični hotel s 12 soba u blizini Starog mosta",
    "loc": "Stari grad, Mostar",
    "price": "9.500 KM/mj.",
    "facts": "620 m², 12 jedinica, 3 zvjezdice",
@@ -409,7 +409,7 @@ export const HOME2: Home2Data = {
      "title": "Trosoban stan s balkonom i garažnim mjestom",
      "loc": "Hrasno, Novo Sarajevo",
      "price": "289.000 KM",
-     "facts": "78 m², 3 sobe, 4. kat",
+     "facts": "78 m², 3 sobe, 4. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-004817"
     },
@@ -427,7 +427,7 @@ export const HOME2: Home2Data = {
      "title": "Dvosoban stan u novogradnji",
      "loc": "Stup, Ilidža",
      "price": "238.500 KM",
-     "facts": "62 m², 2 sobe, 3. kat",
+     "facts": "62 m², 2 sobe, 3. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-004817"
     },
@@ -436,7 +436,7 @@ export const HOME2: Home2Data = {
      "title": "Namještena garsonijera blizu Vijećnice",
      "loc": "Baščaršija, Stari Grad",
      "price": "650 KM/mj.",
-     "facts": "32 m², 2. kat",
+     "facts": "32 m², 2. sprat",
      "vrsta": "Najam",
      "slug": "kv-2026-004817"
     },
@@ -445,7 +445,7 @@ export const HOME2: Home2Data = {
      "title": "Četverosoban stan s pogledom na grad",
      "loc": "Koševo, Centar",
      "price": "365.000 KM",
-     "facts": "104 m², 4 sobe, 6. kat",
+     "facts": "104 m², 4 sobe, 6. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-004817"
     },
@@ -454,7 +454,61 @@ export const HOME2: Home2Data = {
      "title": "Jednoiposoban stan, useljiv odmah",
      "loc": "Grbavica, Novo Sarajevo",
      "price": "168.000 KM",
-     "facts": "41 m², 1,5 soba, 1. kat",
+     "facts": "41 m², 1,5 soba, 1. sprat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "stan-trpezarija",
+     "title": "Trosoban stan s velikom trpezarijom",
+     "loc": "Ciglane, Centar",
+     "price": "312.000 KM",
+     "facts": "88 m², 3 sobe, 3. sprat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "stan-police",
+     "title": "Dvosoban stan s ugradbenim policama",
+     "loc": "Otoka, Novi Grad",
+     "price": "1.050 KM/mj.",
+     "facts": "64 m², namješten",
+     "vrsta": "Najam",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "stan-dnevni",
+     "title": "Svijetao stan blizu tramvaja",
+     "loc": "Čengić Vila, Novo Sarajevo",
+     "price": "205.000 KM",
+     "facts": "59 m², 2 sobe, 5. sprat",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "stan-balkon",
+     "title": "Stan s balkonom prema parku",
+     "loc": "Velešići, Novo Sarajevo",
+     "price": "1.200 KM/mj.",
+     "facts": "82 m², 3 sobe",
+     "vrsta": "Najam",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "kupaonica",
+     "title": "Renoviran stan u Starom Gradu",
+     "loc": "Bistrik, Stari Grad",
+     "price": "254.000 KM",
+     "facts": "67 m², 2 sobe",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-004817"
+    },
+    {
+     "photo": "trpez",
+     "title": "Porodični stan blizu škole",
+     "loc": "Mojmilo, Novi Grad",
+     "price": "226.000 KM",
+     "facts": "73 m², 3 sobe, 2. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-004817"
     }
@@ -475,7 +529,7 @@ export const HOME2: Home2Data = {
     },
     {
      "photo": "hero",
-     "title": "Kuća s vrtom, za najam",
+     "title": "Kuća s baštom, za najam",
      "loc": "Butmir, Ilidža",
      "price": "2.200 KM/mj.",
      "facts": "185 m², namještena",
@@ -517,6 +571,60 @@ export const HOME2: Home2Data = {
      "facts": "160 m², terasa",
      "vrsta": "Prodaja",
      "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "brezuljci2",
+     "title": "Kuća na selu s velikom okućnicom",
+     "loc": "Kiseljak",
+     "price": "185.000 KM",
+     "facts": "130 m², parcela 2.000 m²",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "stan-dnevni",
+     "title": "Kuća s uređenim prizemljem",
+     "loc": "Vogošća",
+     "price": "1.600 KM/mj.",
+     "facts": "150 m², 4 sobe",
+     "vrsta": "Najam",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "stepenice",
+     "title": "Stara kamena kuća za renoviranje",
+     "loc": "Blagaj, Mostar",
+     "price": "98.000 KM",
+     "facts": "90 m², dvorište",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "stan-balkon",
+     "title": "Kuća s terasom i pogledom",
+     "loc": "Sedrenik, Stari Grad",
+     "price": "315.000 KM",
+     "facts": "170 m², 3 etaže",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "polje",
+     "title": "Kuća uz rijeku s voćnjakom",
+     "loc": "Visoko",
+     "price": "235.000 KM",
+     "facts": "145 m², parcela 1.500 m²",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
+    },
+    {
+     "photo": "kupatilo",
+     "title": "Novogradnja, kuća u nizu",
+     "loc": "Stup, Ilidža",
+     "price": "349.000 KM",
+     "facts": "155 m², 2 kupatila",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-005132"
     }
    ]
   },
@@ -529,7 +637,7 @@ export const HOME2: Home2Data = {
      "title": "Uredski prostor u poslovnoj zgradi",
      "loc": "Marijin Dvor, Centar",
      "price": "580.000 KM",
-     "facts": "145 m², klasa A, 6. kat",
+     "facts": "145 m², klasa A, 6. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-002741"
     },
@@ -575,6 +683,60 @@ export const HOME2: Home2Data = {
      "loc": "Rajlovac, Novi Grad",
      "price": "1.200.000 KM",
      "facts": "1.400 m², 8 m visine",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "komsije",
+     "title": "Prodavnica u starom dijelu grada",
+     "loc": "Baščaršija, Stari Grad",
+     "price": "2.400 KM/mj.",
+     "facts": "40 m², izlog",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "stan-police",
+     "title": "Kancelarija s dvije prostorije",
+     "loc": "Skenderija, Centar",
+     "price": "1.400 KM/mj.",
+     "facts": "55 m², 2. sprat",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "stan-trpezarija",
+     "title": "Prostor za sastanke i radionice",
+     "loc": "Grbavica, Novo Sarajevo",
+     "price": "198.000 KM",
+     "facts": "68 m², prizemlje",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "kuhinja",
+     "title": "Prostor za kafić ili pekaru",
+     "loc": "Čengić Vila, Novo Sarajevo",
+     "price": "2.100 KM/mj.",
+     "facts": "80 m², kuhinja",
+     "vrsta": "Zakup",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "stari-grad",
+     "title": "Hostel u starom gradu",
+     "loc": "Bjelave, Centar",
+     "price": "540.000 KM",
+     "facts": "260 m², 9 soba",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-002741"
+    },
+    {
+     "photo": "vrata",
+     "title": "Prostor za ordinaciju ili salon",
+     "loc": "Koševo, Centar",
+     "price": "245.000 KM",
+     "facts": "72 m², 1. sprat",
      "vrsta": "Prodaja",
      "slug": "kv-2026-002741"
     }
@@ -635,6 +797,24 @@ export const HOME2: Home2Data = {
      "loc": "Butmir, Ilidža",
      "price": "132.000 KM",
      "facts": "700 m², asfaltni put",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "dolina",
+     "title": "Parcela uz šumu, za vikendicu",
+     "loc": "Pale",
+     "price": "39.000 KM",
+     "facts": "1.100 m², blagi nagib",
+     "vrsta": "Prodaja",
+     "slug": "kv-2026-003390"
+    },
+    {
+     "photo": "bijele-kuce",
+     "title": "Građevinska parcela u naselju",
+     "loc": "Mostar",
+     "price": "118.000 KM",
+     "facts": "650 m², struja i voda",
      "vrsta": "Prodaja",
      "slug": "kv-2026-003390"
     }
@@ -713,7 +893,7 @@ export const HOME2: Home2Data = {
   {
    "icon": "kuce",
    "name": "Prizemnica 86 m²",
-   "facts": "2 spavaće, 1 kupaonica",
+   "facts": "2 spavaće, 1 kupatilo",
    "price": "od 1.390 KM/m²",
    "note": "Ključ u ruke za oko 5 mjeseci"
   },
@@ -727,7 +907,7 @@ export const HOME2: Home2Data = {
   {
    "icon": "stanovi",
    "name": "Kuća na sprat 142 m²",
-   "facts": "4 spavaće, 2 kupaonice",
+   "facts": "4 spavaće, 2 kupatila",
    "price": "od 1.290 KM/m²",
    "note": "Niskoenergetski zidovi"
   },
@@ -810,8 +990,8 @@ export const HOME2: Home2Data = {
   {
    "cat": "poslovni",
    "kicker": "Troškovi",
-   "title": "Pričuva nije režija",
-   "text": "Pričuva je mjesečni doprinos za održavanje zajedničkih dijelova zgrade, poput krova, fasade i lifta. Režije (struja, voda, grijanje) plaćate odvojeno."
+   "title": "Održavanje zgrade nije režija",
+   "text": "Održavanje zgrade je mjesečni doprinos za održavanje zajedničkih dijelova zgrade, poput krova, fasade i lifta. Režije (struja, voda, grijanje) plaćate odvojeno."
   },
   {
    "cat": "sobe",

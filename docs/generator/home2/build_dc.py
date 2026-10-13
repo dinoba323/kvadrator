@@ -14,8 +14,10 @@ sys.path.insert(0, HERE)
 from content import (AUKCIJE, CAT_COLORS, CATS, LOGO, MONTAZNE, NOVOGRADNJA, PHOTOS, REGIJE,  # noqa: E402
                      SEARCH_EXAMPLES, TV, ZNANJE, featured)
 from ikone import svg as icon  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, ".."))
+from jezik import bs, bs_deep  # noqa: E402
 
-E = html.escape
+E = lambda s: html.escape(bs(s))  # osnovni jezik je bosanski
 NAVY, BLUE, MUTED, INK = "#003366", "#3399cc", "#4a5f75", "#1d3a57"
 SAND, SKY, ICE, LINE = "#f6f1e9", "#d3e8f5", "#eaf4fb", "#efe7d9"
 YELLOW = "#FFC93C"
@@ -25,11 +27,11 @@ BODY = "'Questrial','Century Gothic','CenturyGothic','Montserrat',sans-serif"
 
 def page(mobile):
     M = mobile
-    pad = 16 if M else 24
-    wrap = f"max-width:1240px;margin:0 auto;padding-left:{pad}px;padding-right:{pad}px;box-sizing:border-box"
+    pad = 16 if M else 32
+    wrap = f"max-width:1920px;padding-left:{pad}px;padding-right:{pad}px;box-sizing:border-box"
     # vodoravna traka: počinje u ravnini sa sadržajem, a desno ide do ruba ekrana
-    track_pad = f"{pad}px" if M else "max(24px, calc((100% - 1192px) / 2))"
-    TRACK = (f"display:flex;gap:{12 if M else 18}px;overflow-x:auto;scroll-snap-type:x mandatory;"
+    track_pad = f"{pad}px"
+    TRACK = (f"display:flex;gap:{12 if M else 18}px;overflow-x:auto;scroll-snap-type:x proximity;"
              f"padding:6px {track_pad} 22px;scroll-padding-left:{track_pad};-webkit-overflow-scrolling:touch")
 
     def h2(text, sub=None, color=NAVY, subcolor=MUTED, extra=""):
@@ -91,8 +93,8 @@ def page(mobile):
 </div></section>'''
 
     # ---------------- izdvojeni oglasi ----------------
-    cw = 220 if M else 270
-    ph = 150 if M else 210
+    cw = 168 if M else 208
+    ph = 118 if M else 148
     feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
                   f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                   f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{{{{f.side}}}}">'
@@ -111,13 +113,13 @@ def page(mobile):
     from content import featured_rows
     def static_card(cat, f):
         col = CAT_COLORS[cat]
-        return (f'<a class="card" href="Oglas-{cat}.dc.html" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
+        return (f'<a class="card" href="Oglas-{cat}.dc.html" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:20px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                 f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{col["l"]}">{img(f["photo"], f["title"])}'
                 f'<span style="position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:{col["d"]};color:#ffffff;font-size:13px;font-weight:700">{E(f["vrsta"])}</span>'
-                f'<span style="position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:12px;background:#ffffff;color:{NAVY};{H};font-size:{15 if M else 17}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{E(f["price"])}</span></div>'
-                f'<div style="padding:0 6px 6px;display:flex;flex-direction:column;gap:4px">'
-                f'<span style="{H};font-size:{14 if M else 15}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{E(f["title"])}</span>'
-                f'<span style="font-size:14px;color:{INK}">{E(f["loc"])}</span><span style="font-size:13px;color:{MUTED}">{E(f["facts"])}</span></div></a>')
+                f'<span style="position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:10px;background:#ffffff;color:{NAVY};{H};font-size:{13 if M else 14}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{E(f["price"])}</span></div>'
+                f'<div style="padding:0 4px 4px;display:flex;flex-direction:column;gap:3px">'
+                f'<span style="{H};font-size:{13 if M else 14}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{E(f["title"])}</span>'
+                f'<span style="font-size:12px;color:{MUTED};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{E(f["loc"])}</span></div></a>')
 
     def cat_row(r):
         cat, label = r["cat"], r["label"]
@@ -288,7 +290,7 @@ def page(mobile):
 </footer>'''
 
     props = {"$preview": {"width": 390 if M else 1440, "height": 6800 if M else 6200}}
-    feat = featured()
+    feat = bs_deep(featured())
     feat_js = json.dumps([dict(cat=f["cat"], catLabel=f["catLabel"], vrsta=f["vrsta"], special=f["vrsta"] not in ("Prodaja", "Najam"), tx=f["tx"], title=f["title"], loc=f["loc"], price=f["price"],
                                facts=f["facts"], img=PHOTOS[f["photo"]], href=f"Oglas-{f['cat']}.dc.html",
                                tint=CAT_COLORS[f["cat"]]["t"], dark=CAT_COLORS[f["cat"]]["d"], side=CAT_COLORS[f["cat"]]["l"]) for f in feat],

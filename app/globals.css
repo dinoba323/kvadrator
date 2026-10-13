@@ -147,7 +147,8 @@
     display: flex;
     gap: 12px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    /* proximity: kartice se ne "lijepe" na fiksne položaje, pa prevlačenje djeluje prirodnije */
+    scroll-snap-type: x proximity;
     scroll-padding-inline: var(--edge);
     padding: 6px var(--edge) 22px;
     scrollbar-width: none;
@@ -163,7 +164,7 @@
   }
   @media (min-width: 768px) {
     .track {
-      --edge: max(24px, calc((100% - 1192px) / 2));
+      --edge: 32px;
       gap: 18px;
     }
   }

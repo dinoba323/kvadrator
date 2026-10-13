@@ -26,7 +26,7 @@ function IconBadge({ href, label, count, children }: { href: string; label: stri
 export function Header2() {
   return (
     <header className="sticky top-0 z-20 border-b border-sky bg-white md:static">
-      <div className="mx-auto flex max-w-[1240px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-6 md:py-3.5">
+      <div className="flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
         <Link href="/" aria-label="Kvadrator – početna" className="mr-auto flex no-underline md:mr-0">
           <span className="md:hidden">
             <Logo height={30} />

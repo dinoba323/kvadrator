@@ -5,19 +5,24 @@ import { Header2 } from "@/components/home2/Header2";
 import { Footer2 } from "@/components/home2/Sections";
 import { Photo } from "@/components/Photo";
 import { CATS } from "@/lib/categories";
-import { OGLASI } from "@/lib/oglasi";
+import { notFound } from "next/navigation";
+import { isMarket, localize } from "@/lib/i18n";
+import { OGLASI as OGLASI_BS } from "@/lib/oglasi";
 
 export const metadata: Metadata = {
   title: "Oglasi po tipu nekretnine",
   description: "Primjer stranice oglasa za svaki tip nekretnine, sa svim atributima iz kataloga.",
 };
 
-export default function OglasiPage() {
+export default async function OglasiPage({ params }: PageProps<"/[m]/oglasi">) {
+  const { m } = await params;
+  if (!isMarket(m)) notFound();
+  const OGLASI = localize(m, OGLASI_BS);
   const cats = CATS.filter((c) => OGLASI.some((o) => o.cat === c.id));
   return (
     <div className="min-h-screen bg-white text-navy">
       <Header2 />
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pb-[72px] pt-8">
+      <main className="flex max-w-[1920px] flex-col gap-10 px-4 md:px-8 pb-[72px] pt-8">
         <header className="flex flex-col gap-2">
           <h1 className="h-display m-0 text-[32px] leading-[1.1] sm:text-[44px]">Oglasi po tipu nekretnine</h1>
           <p className="m-0 max-w-[720px] text-[17px] text-muted">
@@ -53,7 +58,7 @@ export default function OglasiPage() {
           </section>
         ))}
       </main>
-      <Footer2 />
+      <Footer2 m={m} />
     </div>
   );
 }

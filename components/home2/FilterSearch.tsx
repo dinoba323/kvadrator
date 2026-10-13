@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CATS, type CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
+import { localize, MARKET_SEARCH, tr, type Market } from "@/lib/i18n";
 import { OGLAS_PO_KATEGORIJI } from "@/lib/oglasPoKategoriji";
 import { RowHeading } from "./ScrollRow";
 
@@ -15,11 +16,12 @@ const SOBE = ["1", "2", "3", "4", "5+"];
 const FIELD = "h-[50px] w-full rounded-xl border border-[#9fb6cc] bg-white px-3 text-base text-navy";
 
 /** Klasična pretraga s filterima; polja i brzi filteri se prilagode kategoriji. */
-export function FilterSearch() {
+export function FilterSearch({ m }: { m: Market }) {
+  const H = localize(m, HOME2);
   const [vrsta, setVrsta] = useState<(typeof VRSTE)[number]["id"]>("prodaja");
   const [cat, setCat] = useState<CategoryId>("stanovi");
   const [soba, setSoba] = useState("");
-  const cur = CATS.find((c) => c.id === cat)!;
+  const cur = localize(m, CATS.find((c) => c.id === cat)!);
   const tint = HOME2.cats.find((c) => c.id === cat)!.colors.t;
   const showRooms = cat === "stanovi" || cat === "kuce" || cat === "odmor" || cat === "luksuzne";
 
@@ -30,10 +32,10 @@ export function FilterSearch() {
 
   return (
     <section id="pretraga" aria-label="Pretraga" className="bg-sand py-8 md:py-16">
-      <div className="mx-auto mb-3.5 max-w-[1240px] px-4 md:mb-5 md:px-6">
+      <div className="mb-3.5 max-w-[1920px] px-4 md:mb-5 md:px-8">
         <RowHeading title="Pretraga" sub="Vrsta, mjesto, cijena i površina." />
       </div>
-      <div className="mx-auto max-w-[1240px] px-4 md:px-6">
+      <div className="max-w-[1920px] px-4 md:px-8">
         <form onSubmit={submit} className="m-0 flex flex-col gap-[18px] rounded-3xl bg-white p-[18px] shadow-[0_10px_30px_rgba(0,51,102,0.08)] md:p-7">
           <div role="group" aria-label="Vrsta oglasa" className="flex flex-wrap gap-1.5">
             {VRSTE.map((v) => (
@@ -52,7 +54,7 @@ export function FilterSearch() {
             <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
               <label htmlFor="f-kat" className="text-sm font-bold">Kategorija</label>
               <select id="f-kat" value={cat} onChange={(e) => setCat(e.target.value as CategoryId)} className={FIELD}>
-                {HOME2.cats.map((c) => (
+                {H.cats.map((c) => (
                   <option key={c.id} value={c.id}>{c.label}</option>
                 ))}
               </select>
@@ -67,10 +69,10 @@ export function FilterSearch() {
             </div>
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
               <label htmlFor="f-lok" className="text-sm font-bold">Mjesto</label>
-              <input id="f-lok" type="text" placeholder="Grad, općina ili kvart" className={FIELD} />
+              <input id="f-lok" type="text" placeholder={MARKET_SEARCH[m].city} className={FIELD} />
             </div>
             <div className="flex min-w-0 flex-[1_1_160px] flex-col gap-1.5">
-              <label htmlFor="f-cij" className="text-sm font-bold">{vrsta === "najam" ? "Cijena do (KM/mj.)" : "Cijena do (KM)"}</label>
+              <label htmlFor="f-cij" className="text-sm font-bold">{tr(m, vrsta === "najam" ? "Cijena do (KM/mj.)" : "Cijena do (KM)")}</label>
               <input id="f-cij" type="text" inputMode="numeric" placeholder={vrsta === "najam" ? "npr. 900" : "npr. 250.000"} className={FIELD} />
             </div>
             <div className="flex min-w-0 flex-[1_1_160px] flex-col gap-1.5">

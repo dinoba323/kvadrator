@@ -2,6 +2,8 @@
 """Generiše lib/oglasiPoTipu.ts: primjer oglasa za svaki tip i vrstu, sa svim atributima iz tabela."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from jezik import bs_deep, export_ts  # noqa: E402
 from resolve import ATTRS, LISTINGS, ORDER, P, applies, value_for, vrsta_label
 
 OUT = sys.argv[1]
@@ -57,6 +59,7 @@ for cat in ORDER:
     for i, v in enumerate(LISTINGS[cat]["vrste"]):
         items.append(build(cat, i, v))
 
+items = bs_deep(items)  # osnovni jezik sajta je bosanski
 body = json.dumps(items, ensure_ascii=False, indent=2)
 src = f"""// Generisano skriptom docs/generator/oglasi/build_ts.py iz docs/atributi/*.xlsx — ne uređivati ručno.
 // Primjer oglasa za svaki tip nekretnine i vrstu oglasa, sa svim atributima iz kataloga.

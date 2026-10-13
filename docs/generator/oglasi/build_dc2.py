@@ -14,8 +14,10 @@ sys.path.insert(0, os.path.join(HERE, "..", "home2"))
 from resolve import ATTRS, LISTINGS, ORDER, P, applies, value_for, vrsta_label  # noqa: E402
 from content import CAT_COLORS, LOGO, PHOTOS, featured  # noqa: E402
 from ikone import svg as icon  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, ".."))
+from jezik import bs  # noqa: E402
 
-E = html.escape
+E = lambda s: html.escape(bs(s))  # osnovni jezik je bosanski
 NAVY, MUTED, INK, SKY, ICE, LINE, SUN = "#003366", "#4a5f75", "#1d3a57", "#d3e8f5", "#eaf4fb", "#efe7d9", "#FFC93C"
 H = "font-family:'Montserrat','Century Gothic','CenturyGothic',sans-serif;font-weight:700"
 BODY = "'Questrial','Century Gothic','CenturyGothic','Montserrat',sans-serif"

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Montserrat, Questrial } from "next/font/google";
-import "./globals.css";
+import { notFound } from "next/navigation";
+import { isMarket, MARKET_INFO, MARKETS } from "@/lib/i18n";
+import "../globals.css";
 
 const questrial = Questrial({
   variable: "--font-questrial",
@@ -23,9 +25,15 @@ export const metadata: Metadata = {
     "Stanovi, kuće, zemljišta i poslovni prostori za prodaju i najam u BiH, Hrvatskoj, Crnoj Gori i Srbiji.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export function generateStaticParams() {
+  return MARKETS.map((m) => ({ m }));
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[m]">) {
+  const { m } = await params;
+  if (!isMarket(m)) notFound();
   return (
-    <html lang="bs" className={`${questrial.variable} ${montserrat.variable} antialiased`}>
+    <html lang={MARKET_INFO[m].htmlLang} className={`${questrial.variable} ${montserrat.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );

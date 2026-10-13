@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { tr, type Market } from "@/lib/i18n";
 
 const QUESTIONS = ["Je li još dostupno?", "Mogu li pogledati ovu sedmicu?", "Može li cijena malo niže?", "Pošaljite mi više fotografija."];
 
@@ -8,8 +9,9 @@ const QUESTIONS = ["Je li još dostupno?", "Mogu li pogledati ovu sedmicu?", "Mo
  * Kontakt bez puno kucanja: poziv i WhatsApp jednim klikom, a upit se sastavi odabirom gotovog pitanja
  * i upisom samo broja telefona ili e-maila. Slanje je demo (još nije povezano).
  */
-export function QuickContact({ phone, whatsapp, subject }: { phone: string; whatsapp: string; subject: string }) {
-  const [q, setQ] = useState(QUESTIONS[0]);
+export function QuickContact({ m, phone, whatsapp, subject }: { m: Market; phone: string; whatsapp: string; subject: string }) {
+  const QS = QUESTIONS.map((x) => tr(m, x));
+  const [q, setQ] = useState(QS[0]);
   const [contact, setContact] = useState("");
   const [sent, setSent] = useState(false);
   const wa = `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Pozdrav, javljam se za oglas „${subject}“. ${q}`)}`;
@@ -41,7 +43,7 @@ export function QuickContact({ phone, whatsapp, subject }: { phone: string; what
             }}
           >
             <div role="group" aria-label="Odaberite pitanje" className="flex flex-wrap gap-1.5">
-              {QUESTIONS.map((x) => (
+              {QS.map((x) => (
                 <button
                   key={x}
                   type="button"
