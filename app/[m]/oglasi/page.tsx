@@ -40,11 +40,11 @@ export default async function OglasiPage({ params }: PageProps<"/[m]/oglasi">) {
                 <Link
                   key={o.slug}
                   href={`/oglas/${o.slug}`}
-                  className="flex flex-col overflow-hidden rounded-[20px] bg-white no-underline shadow-[0_8px_24px_rgba(0,51,102,0.08)] hover:no-underline"
+                  className="flex flex-col overflow-hidden bg-white no-underline shadow-[0_8px_24px_rgba(0,51,102,0.08)] hover:no-underline"
                 >
                   <div className="relative h-44 bg-sky">
                     <Photo k={o.photos[0].k} alt={o.photos[0].alt} />
-                    <span className="absolute left-3 top-3 rounded-full bg-navy px-3 py-1 text-[13px] font-bold text-white">{o.vrstaLabel}</span>
+                    <span className="absolute left-3 top-3 bg-navy px-3 py-1 text-[13px] font-bold text-white">{o.vrstaLabel}</span>
                   </div>
                   <div className="flex flex-col gap-1 p-5">
                     <span className="h-display text-xl">{o.price.main}</span>

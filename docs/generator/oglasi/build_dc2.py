@@ -225,5 +225,6 @@ if __name__ == "__main__":
     out = sys.argv[1]
     for cat in ORDER:
         p = page(cat)
+        p = re.sub(r"border-radius:[^;\"']+", "border-radius:0", p)  # Kvadrator: samo pravi uglovi
         open(os.path.join(out, f"Oglas-{cat}.dc.html"), "w", encoding="utf-8").write(p)
         print(cat, len(p))

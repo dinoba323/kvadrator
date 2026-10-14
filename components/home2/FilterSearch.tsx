@@ -13,7 +13,7 @@ const VRSTE = [
   { id: "trazim", label: "Tražim" },
 ] as const;
 const SOBE = ["1", "2", "3", "4", "5+"];
-const FIELD = "h-[50px] w-full rounded-xl border border-[#9fb6cc] bg-white px-3 text-base text-navy";
+const FIELD = "h-[50px] w-full   border border-[#9fb6cc] bg-white px-3 text-base text-navy";
 
 /** Klasična pretraga s filterima; polja i brzi filteri se prilagode kategoriji. */
 export function FilterSearch({ m }: { m: Market }) {
@@ -36,7 +36,7 @@ export function FilterSearch({ m }: { m: Market }) {
         <RowHeading title="Pretraga" sub="Vrsta, mjesto, cijena i površina." />
       </div>
       <div className="max-w-[1920px] px-4 md:px-8">
-        <form onSubmit={submit} className="m-0 flex flex-col gap-[18px] rounded-3xl bg-white p-[18px] shadow-[0_10px_30px_rgba(0,51,102,0.08)] md:p-7">
+        <form onSubmit={submit} className="m-0 flex flex-col gap-[18px] bg-white p-[18px] shadow-[0_10px_30px_rgba(0,51,102,0.08)] md:p-7">
           <div role="group" aria-label="Vrsta oglasa" className="flex flex-wrap gap-1.5">
             {VRSTE.map((v) => (
               <button
@@ -44,7 +44,7 @@ export function FilterSearch({ m }: { m: Market }) {
                 type="button"
                 aria-pressed={vrsta === v.id}
                 onClick={() => setVrsta(v.id)}
-                className={`min-h-11 rounded-full border-0 px-[18px] text-[15px] font-bold ${vrsta === v.id ? "bg-navy text-white" : "bg-ice text-navy"}`}
+                className={`min-h-11   border-0 px-[18px] text-[15px] font-bold ${vrsta === v.id ? "bg-navy text-white" : "bg-ice text-navy"}`}
               >
                 {v.label}
               </button>
@@ -91,7 +91,7 @@ export function FilterSearch({ m }: { m: Market }) {
                       type="button"
                       aria-pressed={soba === s}
                       onClick={() => setSoba(soba === s ? "" : s)}
-                      className={`h-11 min-w-[46px] rounded-xl border text-[15px] font-bold ${
+                      className={`h-11 min-w-[46px]   border text-[15px] font-bold ${
                         soba === s ? "border-navy bg-navy text-white" : "border-[#9fb6cc] bg-white text-navy"
                       }`}
                     >
@@ -105,14 +105,14 @@ export function FilterSearch({ m }: { m: Market }) {
               <span className="text-sm font-bold">Brzi filteri za {cur.label.toLowerCase()}</span>
               <div className="flex flex-wrap gap-1.5">
                 {cur.chips.map((ch) => (
-                  <label key={ch} className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-bold" style={{ background: tint }}>
+                  <label key={ch} className="inline-flex min-h-9 cursor-pointer items-center gap-2 px-3 text-sm font-bold" style={{ background: tint }}>
                     <input type="checkbox" className="h-4 w-4 accent-[#003366]" />
                     {ch}
                   </label>
                 ))}
               </div>
             </div>
-            <button type="submit" className="btn-primary h-[52px] w-full rounded-xl px-[26px] text-base md:w-auto">
+            <button type="submit" className="btn-primary h-[52px] w-full px-[26px] text-base md:w-auto">
               Prikaži oglase
             </button>
           </div>

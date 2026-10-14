@@ -10,7 +10,7 @@ const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
 
 function Pill({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dark ? "bg-navy text-white" : "bg-white text-navy"}`}>{children}</span>
+    <span className={`block px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide ${dark ? "bg-navy text-white" : "bg-white text-navy"}`}>{children}</span>
   );
 }
 
@@ -27,7 +27,7 @@ export function KvadratorTV({ m }: { m: Market }) {
       className="!pb-3.5 !pt-8 md:!pb-9 md:!pt-16"
       heading={
         <>
-          <span className="mb-2.5 inline-flex items-center gap-2 rounded-full bg-navy px-3 py-1.5 text-[13px] font-bold text-sun">
+          <span className="mb-2.5 inline-flex items-center gap-2 bg-navy px-3 py-1.5 text-[13px] font-bold text-sun">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth="2.2" />
               <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
@@ -40,16 +40,16 @@ export function KvadratorTV({ m }: { m: Market }) {
       }
     >
       {H.tv.map((t) => (
-        <a key={t.title} href="#tv" className="lift flex w-[270px] flex-col gap-2.5 text-navy no-underline md:w-[340px]">
-          <div className="relative h-[170px] overflow-hidden rounded-[20px] bg-navy md:h-[200px]">
+        <a key={t.title} href="#tv" className="lift flex w-[220px] flex-col gap-2.5 text-navy no-underline md:w-[260px]">
+          <div className="relative aspect-square overflow-hidden bg-navy">
             <Photo k={t.photo} alt={t.title} />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-[rgba(0,51,102,0.55)]" />
             <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <circle cx="24" cy="24" r="24" fill="#ffc93c" />
+              <rect width="48" height="48" fill="#ffc93c" />
               <path d="M19 15l15 9-15 9z" fill="#003366" />
             </svg>
-            <span className="absolute bottom-2.5 right-2.5 rounded-lg bg-black/60 px-2 py-0.5 text-[13px] font-bold text-white">{t.dur}</span>
-            <span className="absolute left-2.5 top-2.5">
+            <span className="absolute bottom-2.5 right-2.5 bg-black/60 px-2 py-0.5 text-[13px] font-bold text-white">{t.dur}</span>
+            <span className="absolute left-0 top-0">
               <Pill>{t.tag}</Pill>
             </span>
           </div>
@@ -70,10 +70,10 @@ export function Novogradnja({ m }: { m: Market }) {
       more={{ href: "#novogradnja", text: "Svi projekti" }}
     >
       {H.novogradnja.map((n) => (
-        <a key={n.title} href="#novogradnja" className="lift flex w-[270px] flex-col gap-2 text-navy no-underline md:w-[330px]">
-          <div className="relative h-[180px] overflow-hidden rounded-[20px] md:h-[210px]">
+        <a key={n.title} href="#novogradnja" className="lift flex w-[220px] flex-col gap-2 text-navy no-underline md:w-[260px]">
+          <div className="relative aspect-square overflow-hidden">
             <Photo k={n.photo} alt={n.title} />
-            <span className="absolute left-2.5 top-2.5">
+            <span className="absolute left-0 top-0">
               <Pill>{n.status}</Pill>
             </span>
           </div>
@@ -99,7 +99,7 @@ export function Montazne({ m }: { m: Market }) {
       {H.montazne.map((mo) => {
         const c = COLORS[mo.icon];
         return (
-          <a key={mo.name} href="#montazne" className="lift flex w-[240px] flex-col gap-2 rounded-[22px] p-[18px] text-navy no-underline md:w-[280px]" style={{ background: c.t }}>
+          <a key={mo.name} href="#montazne" className="lift flex w-[240px] flex-col gap-2 p-[18px] text-navy no-underline md:w-[280px]" style={{ background: c.t }}>
             <span className="lift-icon flex h-[110px] items-center justify-center md:h-[130px]">
               <CatIcon id={mo.icon} height={110} />
             </span>
@@ -125,17 +125,17 @@ export function Aukcije({ m }: { m: Market }) {
       more={{ href: "#aukcije", text: "Sve prodaje" }}
     >
       {H.aukcije.map((a) => (
-        <a key={a.title} href="#aukcije" className="lift flex w-[270px] flex-col gap-2 rounded-[22px] bg-white px-2.5 pb-4 pt-2.5 text-navy no-underline md:w-[330px]">
-          <div className="relative h-40 overflow-hidden rounded-2xl md:h-[180px]">
+        <a key={a.title} href="#aukcije" className="lift flex w-[220px] flex-col gap-2 bg-white pb-4 text-navy no-underline md:w-[260px]">
+          <div className="relative aspect-square overflow-hidden">
             <Photo k={a.photo} alt={a.title} />
-            <span className="absolute left-2.5 top-2.5">
+            <span className="absolute left-0 top-0">
               <Pill dark>{a.kind}</Pill>
             </span>
           </div>
-          <div className="flex flex-col gap-1.5 px-1.5">
+          <div className="flex flex-col gap-1.5 px-3">
             <span className="h-display text-base leading-[1.3]">{a.title}</span>
             <span className="text-sm text-ink">{a.start}</span>
-            <span className="self-start rounded-[10px] bg-sun px-2.5 py-1 text-[13px] font-bold">{a.date}</span>
+            <span className="self-start bg-sun px-2.5 py-1 text-[13px] font-bold">{a.date}</span>
           </div>
         </a>
       ))}
@@ -155,7 +155,7 @@ export function Znanje({ m }: { m: Market }) {
       {H.znanje.map((z) => {
         const c = COLORS[z.cat];
         return (
-          <article key={z.title} className="flex w-[260px] flex-col gap-2.5 rounded-[22px] p-[22px] md:w-[300px]" style={{ background: c.t }}>
+          <article key={z.title} className="flex w-[260px] flex-col gap-2.5 p-[22px] md:w-[300px]" style={{ background: c.t }}>
             <div className="flex items-center gap-2.5">
               <CatIcon id={z.cat} height={34} shadow={false} />
               <span className="text-[13px] font-bold" style={{ color: c.d }}>{z.kicker}</span>
@@ -182,7 +182,7 @@ export function Regije({ m }: { m: Market }) {
             <h3 className="h-display m-0 mb-2.5 text-base">{r.country}</h3>
             <div className="flex flex-wrap gap-1.5">
               {r.cities.map((c) => (
-                <a key={c} href="#" className="rounded-full bg-ice px-3 py-1.5 text-sm no-underline hover:underline">
+                <a key={c} href="#" className="bg-ice px-3 py-1.5 text-sm no-underline hover:underline">
                   {c}
                 </a>
               ))}
@@ -198,7 +198,7 @@ export function Kontakt({ m }: { m: Market }) {
   return (
     <section aria-label="Objava oglasa i pomoć" className="bg-navy py-8 text-white md:py-16">
       <div className="flex max-w-[1920px] flex-wrap items-center gap-6 px-4 md:gap-12 md:px-8">
-        <div className="relative h-[220px] min-w-0 flex-[1_1_360px] overflow-hidden rounded-3xl md:h-80">
+        <div className="relative h-[220px] min-w-0 flex-[1_1_360px] overflow-hidden md:h-80">
           <Photo k="komsije" alt="Komšije ispred dućana u starom dijelu grada" />
         </div>
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
@@ -207,10 +207,10 @@ export function Kontakt({ m }: { m: Market }) {
             {tr(m, "Objava je besplatna. Pitamo samo ono što kupce zanima, a ako zapne, javite nam se.")}
           </p>
           <div className="mt-1 flex flex-wrap gap-2.5">
-            <a href="#" className="h-display inline-flex min-h-[52px] items-center rounded-xl bg-sun px-6 text-base text-navy no-underline">
+            <a href="#" className="h-display inline-flex min-h-[52px] items-center bg-sun px-6 text-base text-navy no-underline">
               Objavi oglas
             </a>
-            <a href="tel:+38733000000" className="h-display inline-flex min-h-[52px] items-center rounded-xl border-2 border-white px-[22px] text-base text-white no-underline">
+            <a href="tel:+38733000000" className="h-display inline-flex min-h-[52px] items-center border-2 border-white px-[22px] text-base text-white no-underline">
               Pozovi +387 33 000 000
             </a>
           </div>
@@ -268,7 +268,7 @@ export function Footer2({ m }: { m: Market }) {
         <nav aria-label="Zemlja i jezik" className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{tr(m, "Zemlja i jezik:")}</span>
           {MARKETS.map((x) => (
-            <a key={x} href={`/${x}`} aria-current={x === m ? "true" : undefined} className={`rounded-full px-2.5 py-1 no-underline ${x === m ? "bg-navy text-white" : "bg-ice text-navy"}`}>
+            <a key={x} href={`/${x}`} aria-current={x === m ? "true" : undefined} className={`  px-2.5 py-1 no-underline ${x === m ? "bg-navy text-white" : "bg-ice text-navy"}`}>
               {MARKET_INFO[x].label}
             </a>
           ))}

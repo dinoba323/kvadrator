@@ -43,7 +43,7 @@ export function ScrollRow({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     t.scrollBy({ left: dir * Math.max(280, t.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
   };
-  const btn = `hidden h-11 w-11 items-center justify-center rounded-full border-0 shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex ${
+  const btn = `hidden h-11 w-11 items-center justify-center   border-0 shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex ${
     darkArrows ? "bg-navy text-white" : "bg-white text-navy"
   }`;
   return (
@@ -80,7 +80,7 @@ export function TrackRow({ label, count, icon, children }: { label: string; coun
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     t.scrollBy({ left: dir * Math.max(280, t.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
   };
-  const btn = "hidden h-10 w-10 items-center justify-center rounded-full border-0 bg-white text-navy shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex";
+  const btn = "hidden h-10 w-10 items-center justify-center   border-0 bg-white text-navy shadow-[0_4px_14px_rgba(0,51,102,0.14)] md:flex";
   return (
     <div role="group" aria-label={label} className="w-full">
       <div className="flex max-w-[1920px] items-center justify-between gap-4 px-4 md:px-8">
@@ -109,7 +109,9 @@ export function TrackRow({ label, count, icon, children }: { label: string; coun
 export function RowHeading({ title, sub, color }: { title: string; sub?: string; color?: string }) {
   return (
     <>
-      <h2 className="h-display m-0 text-2xl leading-[1.15] md:text-[34px]" style={color ? { color } : undefined}>
+      <h2 className="h-display m-0 flex items-center gap-3 text-2xl leading-[1.15] md:text-[34px]" style={color ? { color } : undefined}>
+        {/* kvadrat kao znak Kvadratora */}
+        <span aria-hidden="true" className="h-3 w-3 flex-none bg-current md:h-4 md:w-4" />
         {title}
       </h2>
       {sub && <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]">{sub}</p>}

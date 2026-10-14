@@ -52,23 +52,17 @@ type RowCard = (typeof HOME2.rows)[number]["cards"][number];
 function card(f: RowCard, cat: CategoryId, catLabel: string) {
   const c = COLORS[cat];
   return (
-    <Link
-      key={f.title}
-      href={`/oglas/${f.slug}`}
-      className="lift flex w-[168px] flex-col gap-1.5 rounded-[20px] p-1.5 text-navy no-underline md:w-[208px]"
-      style={{ background: c.t }}
-    >
-      <div className="relative h-[118px] overflow-hidden rounded-2xl md:h-[148px]" style={{ background: c.l }}>
+    <Link key={f.title} href={`/oglas/${f.slug}`} className="lift flex w-[160px] flex-col bg-white text-navy no-underline md:w-[200px]">
+      {/* kvadratna fotografija s oznakama u uglovima */}
+      <div className="relative aspect-square overflow-hidden" style={{ background: c.l }}>
         <Photo k={f.photo} alt={f.title} />
-        <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: c.d }}>
+        <span className="absolute left-0 top-0 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white" style={{ background: c.d }}>
           {f.vrsta}
         </span>
         <span className="sr-only">{catLabel}</span>
-        <span className="h-display absolute bottom-2 left-2 rounded-lg bg-white px-2 py-1 text-[13px] shadow-[0_4px_12px_rgba(0,0,0,0.14)] md:text-[15px]">
-          {f.price}
-        </span>
+        <span className="h-display absolute bottom-0 left-0 bg-white px-2.5 py-1.5 text-[14px] leading-none md:text-[16px]">{f.price}</span>
       </div>
-      <div className="flex flex-col gap-0.5 px-1 pb-1">
+      <div className="flex flex-col gap-0.5 border-l-4 px-2.5 pb-2 pt-2" style={{ borderColor: c.r }}>
         <span className="h-display line-clamp-2 min-h-[2.5em] text-[13px] leading-[1.25] md:text-sm">{f.title}</span>
         <span className="truncate text-[12px] text-muted md:text-[13px]">{f.loc}</span>
       </div>
@@ -100,7 +94,7 @@ export function SearchFeatured({ m }: { m: Market }) {
           <form
             onSubmit={submit}
             role="search"
-            className="m-0 flex items-center gap-2 rounded-2xl bg-white py-1.5 pl-3 pr-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] md:pl-4"
+            className="m-0 flex items-center gap-2 bg-white py-1.5 pl-3 pr-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] md:pl-4"
           >
             <Spark />
             <label htmlFor="ai-q" className="sr-only">
@@ -114,7 +108,7 @@ export function SearchFeatured({ m }: { m: Market }) {
               placeholder={S.placeholder}
               className="h-11 min-w-0 flex-auto border-0 bg-transparent text-base text-navy outline-none placeholder:text-muted md:h-[46px]"
             />
-            <button type="submit" className="btn-primary h-11 flex-none rounded-xl px-4 text-[15px] md:h-[46px] md:px-6">
+            <button type="submit" className="btn-primary h-11 flex-none px-4 text-[15px] md:h-[46px] md:px-6">
               Traži
             </button>
           </form>
@@ -128,7 +122,7 @@ export function SearchFeatured({ m }: { m: Market }) {
                   setQ(x);
                   setDone(x);
                 }}
-                className="rounded-full border border-sky bg-white px-3 py-1 text-sm text-navy"
+                className="border border-sky bg-white px-3 py-1 text-sm text-navy"
               >
                 {x}
               </button>

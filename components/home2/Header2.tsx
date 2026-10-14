@@ -13,9 +13,9 @@ const NAV = [
 
 function IconBadge({ href, label, count, children }: { href: string; label: string; count: number; children: React.ReactNode }) {
   return (
-    <a href={href} aria-label={label} className="relative flex h-[42px] w-[42px] items-center justify-center rounded-full bg-ice">
+    <a href={href} aria-label={label} className="relative flex h-[42px] w-[42px] items-center justify-center bg-ice">
       {children}
-      <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
+      <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center bg-navy text-[11px] font-bold text-white">
         {count}
       </span>
     </a>
@@ -53,18 +53,18 @@ export function Header2() {
             Prijava
           </a>
         </span>
-        <a href="#" className="btn-primary min-h-11 rounded-xl px-3.5 text-sm md:px-[22px] md:text-[15px]">
+        <a href="#" className="btn-primary min-h-11 px-3.5 text-sm md:px-[22px] md:text-[15px]">
           Objavi oglas
         </a>
         <details className="relative md:hidden">
-          <summary aria-label="Izbornik" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl bg-ice [&::-webkit-details-marker]:hidden">
+          <summary aria-label="Izbornik" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center bg-ice [&::-webkit-details-marker]:hidden">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" stroke="#003366" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
           </summary>
-          <nav aria-label="Glavna navigacija" className="absolute right-0 top-[52px] flex w-56 flex-col rounded-2xl bg-white p-2 shadow-[0_18px_44px_rgba(0,51,102,0.2)]">
+          <nav aria-label="Glavna navigacija" className="absolute right-0 top-[52px] flex w-56 flex-col bg-white p-2 shadow-[0_18px_44px_rgba(0,51,102,0.2)]">
             {[...NAV, { href: "#", label: "Prijava" }].map((n) => (
-              <a key={n.label} href={n.href} className="rounded-xl px-3 py-2.5 no-underline hover:bg-ice">
+              <a key={n.label} href={n.href} className="px-3 py-2.5 no-underline hover:bg-ice">
                 {n.label}
               </a>
             ))}

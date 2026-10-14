@@ -7,7 +7,7 @@ zanimljivosti i znanje, regije, kontakt, podnožje.
 
 Pokretanje: python3 build_dc.py <izlazni folder project/>
 """
-import html, json, os, sys
+import html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -93,8 +93,8 @@ def page(mobile):
 </div></section>'''
 
     # ---------------- izdvojeni oglasi ----------------
-    cw = 168 if M else 208
-    ph = 118 if M else 148
+    cw = 160 if M else 200
+    ph = cw - 12  # kvadratne fotografije
     feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
                   f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                   f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{{{{f.side}}}}">'
@@ -433,5 +433,6 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for name, m in (("Home2.dc.html", False), ("Home2-mobil.dc.html", True)):
         p = page(m)
+        p = re.sub(r"border-radius:[^;\"']+", "border-radius:0", p)  # Kvadrator: samo pravi uglovi
         open(os.path.join(out, name), "w", encoding="utf-8").write(p)
         print(name, len(p))

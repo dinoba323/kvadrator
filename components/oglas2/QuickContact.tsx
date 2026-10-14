@@ -19,10 +19,10 @@ export function QuickContact({ m, phone, whatsapp, subject }: { m: Market; phone
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
-        <a href={`tel:${phone.replace(/\s/g, "")}`} className="btn-primary min-h-[52px] rounded-xl text-base">
+        <a href={`tel:${phone.replace(/\s/g, "")}`} className="btn-primary min-h-[52px] text-base">
           Pozovi
         </a>
-        <a href={wa} target="_blank" rel="noopener" className="h-display flex min-h-[52px] items-center justify-center rounded-xl bg-[#1f8f4e] text-base text-white no-underline">
+        <a href={wa} target="_blank" rel="noopener" className="h-display flex min-h-[52px] items-center justify-center bg-[#1f8f4e] text-base text-white no-underline">
           WhatsApp
         </a>
       </div>
@@ -31,7 +31,7 @@ export function QuickContact({ m, phone, whatsapp, subject }: { m: Market; phone
       <div className="mt-1 flex flex-col gap-2 border-t border-line-soft pt-4">
         <span className="h-display text-base">Ili pošaljite poruku</span>
         {sent ? (
-          <p className="m-0 rounded-xl bg-ice p-3 text-[15px]" role="status">
+          <p className="m-0 bg-ice p-3 text-[15px]" role="status">
             Poruka je poslana. Oglašivač će vam se javiti na {contact}.
           </p>
         ) : (
@@ -49,7 +49,7 @@ export function QuickContact({ m, phone, whatsapp, subject }: { m: Market; phone
                   type="button"
                   aria-pressed={q === x}
                   onClick={() => setQ(x)}
-                  className={`rounded-full border px-3 py-2 text-left text-sm ${q === x ? "border-navy bg-navy text-white" : "border-sky bg-white text-navy"}`}
+                  className={`  border px-3 py-2 text-left text-sm ${q === x ? "border-navy bg-navy text-white" : "border-sky bg-white text-navy"}`}
                 >
                   {x}
                 </button>
@@ -67,9 +67,9 @@ export function QuickContact({ m, phone, whatsapp, subject }: { m: Market; phone
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="npr. 061 123 456"
-              className="h-[50px] rounded-xl border border-[#9fb6cc] bg-white px-3 text-base text-navy"
+              className="h-[50px] border border-[#9fb6cc] bg-white px-3 text-base text-navy"
             />
-            <button type="submit" className="btn-primary h-[50px] rounded-xl text-base">
+            <button type="submit" className="btn-primary h-[50px] text-base">
               Pošalji poruku
             </button>
           </form>

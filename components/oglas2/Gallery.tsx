@@ -59,19 +59,19 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
             </div>
           ))}
         </div>
-        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[13px] font-bold text-white">
+        <span className="pointer-events-none absolute bottom-3 right-3 bg-black/60 px-2.5 py-1 text-[13px] font-bold text-white">
           {cur + 1} / {total}
         </span>
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden="true">
           {photos.map((p, i) => (
-            <span key={p.k} className={`h-1.5 rounded-full transition-all ${i === cur ? "w-4 bg-white" : "w-1.5 bg-white/60"}`} />
+            <span key={p.k} className={`h-1.5   transition-all ${i === cur ? "w-4 bg-white" : "w-1.5 bg-white/60"}`} />
           ))}
         </div>
       </div>
 
       {/* računar */}
       <div
-        className={`hidden h-[460px] gap-2 overflow-hidden rounded-3xl md:grid ${
+        className={`hidden h-[460px] gap-2 overflow-hidden   md:grid ${
           thumbs.length >= 4 ? "grid-cols-4 grid-rows-2" : thumbs.length >= 2 ? "grid-cols-3 grid-rows-2" : thumbs.length === 1 ? "grid-cols-3" : "grid-cols-1"
         }`}
       >
@@ -85,7 +85,7 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
             <div key={p.k} className={`relative ${thumbs.length === 1 ? "row-span-2" : ""}`} style={{ background: tint }}>
               <Photo k={p.k} alt={p.alt} />
               {last && (
-                <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
+                <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 bg-white px-3 py-2 text-sm font-bold text-navy shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
                   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                     <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="2" />
                   </svg>
@@ -105,7 +105,7 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
             <span className="text-sm font-bold">
               {open + 1} / {n}
             </span>
-            <button type="button" onClick={() => setOpen(null)} className="flex h-11 items-center gap-2 rounded-xl px-3 text-[15px] font-bold text-white hover:bg-white/10">
+            <button type="button" onClick={() => setOpen(null)} className="flex h-11 items-center gap-2 px-3 text-[15px] font-bold text-white hover:bg-white/10">
               Zatvori
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -118,10 +118,10 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
             </div>
             {n > 1 && (
               <>
-                <button type="button" aria-label="Prethodna" onClick={() => go(-1)} className="absolute left-2 flex h-12 w-12 items-center justify-center rounded-full bg-white text-navy md:left-6">
+                <button type="button" aria-label="Prethodna" onClick={() => go(-1)} className="absolute left-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:left-6">
                   <Arrow dir="l" />
                 </button>
-                <button type="button" aria-label="Sljedeća" onClick={() => go(1)} className="absolute right-2 flex h-12 w-12 items-center justify-center rounded-full bg-white text-navy md:right-6">
+                <button type="button" aria-label="Sljedeća" onClick={() => go(1)} className="absolute right-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:right-6">
                   <Arrow dir="r" />
                 </button>
               </>

@@ -56,7 +56,7 @@ function MapArt({ labels }: { labels: [string, string, string] }) {
   );
 }
 
-const CONTROL = "flex h-9 w-9 items-center justify-center rounded-[10px] bg-white text-xl font-bold shadow-[0_4px_12px_rgba(0,51,102,0.15)]";
+const CONTROL = "flex h-9 w-9 items-center justify-center   bg-white text-xl font-bold shadow-[0_4px_12px_rgba(0,51,102,0.15)]";
 
 export function MapCard({
   area,
@@ -72,19 +72,19 @@ export function MapCard({
   directions: string;
 }) {
   return (
-    <section aria-label="Lokacija na mapi" className="overflow-hidden rounded-3xl bg-white shadow-[0_18px_44px_rgba(0,51,102,0.12)]">
+    <section aria-label="Lokacija na mapi" className="overflow-hidden bg-white shadow-[0_18px_44px_rgba(0,51,102,0.12)]">
       <div className="relative h-80 bg-sand">
         <MapArt labels={labels} />
         <div className="absolute left-[47.3%] top-[43%] flex -translate-x-1/2 -translate-y-full flex-col items-center gap-0.5 drop-shadow-[0_8px_10px_rgba(0,51,102,0.3)]">
-          <span className="whitespace-nowrap rounded-full bg-navy px-3 py-1.5 text-[13px] font-bold text-white">{pin}</span>
+          <span className="whitespace-nowrap bg-navy px-3 py-1.5 text-[13px] font-bold text-white">{pin}</span>
           <Mark width={44} height={48} label="Položaj nekretnine" />
         </div>
-        <div className="absolute left-3.5 top-3.5 rounded-full bg-white px-3.5 py-[7px] text-sm font-bold shadow-[0_4px_12px_rgba(0,51,102,0.15)]">{area}</div>
+        <div className="absolute left-3.5 top-3.5 bg-white px-3.5 py-[7px] text-sm font-bold shadow-[0_4px_12px_rgba(0,51,102,0.15)]">{area}</div>
         <div className="absolute right-3.5 top-3.5 flex flex-col gap-2">
           <button type="button" className={`${CONTROL} border-0 text-navy`} aria-label="Povećaj">+</button>
           <button type="button" className={`${CONTROL} border-0 text-navy`} aria-label="Smanji">−</button>
         </div>
-        <div className="absolute bottom-3.5 left-3.5 rounded-full bg-white px-3 py-[5px] text-xs text-muted">Približna lokacija</div>
+        <div className="absolute bottom-3.5 left-3.5 bg-white px-3 py-[5px] text-xs text-muted">Približna lokacija</div>
       </div>
       <div className="px-6 pb-[22px] pt-[18px]">
         <h2 className="h-display m-0 mb-1.5 flex items-center gap-2.5 text-xl">

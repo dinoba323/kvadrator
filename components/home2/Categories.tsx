@@ -17,10 +17,10 @@ export function Categories({ m }: { m: Market }) {
             href={`/oglas/${c.slug}`}
             target="_blank"
             rel="noopener"
-            className="lift relative flex h-11 items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1.5 pr-4 text-navy no-underline md:h-12"
+            className="lift relative flex h-11 items-center gap-2 whitespace-nowrap py-1 pl-1.5 pr-4 text-navy no-underline md:h-12"
             style={{ background: c.colors.t }}
           >
-            <span className="lift-icon flex h-8 w-8 items-center justify-center rounded-full bg-white md:h-9 md:w-9">
+            <span className="lift-icon flex h-8 w-8 items-center justify-center bg-white md:h-9 md:w-9">
               <CatIcon id={c.id} height={24} shadow={false} />
             </span>
             <span className="h-display text-[14px] leading-none md:text-[15px]">{c.label}</span>

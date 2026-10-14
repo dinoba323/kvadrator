@@ -61,15 +61,15 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
             {/* naslov i cijena */}
             <section aria-label="Naslov oglasa" className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-[13px] font-bold" style={{ background: col.t }}>
+                <span className="inline-flex items-center gap-1.5 py-1 pl-1.5 pr-3 text-[13px] font-bold" style={{ background: col.t }}>
                   <CatIcon id={oglas.cat} height={22} shadow={false} />
                   {oglas.catLabel}
                 </span>
-                <span className="rounded-full bg-navy px-3 py-1 text-[13px] font-bold text-white">{oglas.vrstaLabel}</span>
+                <span className="bg-navy px-3 py-1 text-[13px] font-bold text-white">{oglas.vrstaLabel}</span>
                 {oglas.badges
                   .filter((b) => b.startsWith("Sniženo"))
                   .map((b) => (
-                    <span key={b} className="rounded-full bg-sun px-3 py-1 text-[13px] font-bold">{b}</span>
+                    <span key={b} className="bg-sun px-3 py-1 text-[13px] font-bold">{b}</span>
                   ))}
               </div>
               <h1 className="h-display m-0 text-[24px] leading-[1.2] md:text-[32px]">{oglas.title}</h1>
@@ -86,7 +86,7 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
               <section aria-label="Zašto baš ova nekretnina" className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
                 {highlights.map((h) => (
                   <div key={h.title} className="flex items-start gap-3.5">
-                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl" style={{ background: col.t }}>
+                    <span className="flex h-11 w-11 flex-none items-center justify-center " style={{ background: col.t }}>
                       <HlIcon name={h.icon} color={col.d} />
                     </span>
                     <div className="min-w-0 pt-0.5">
@@ -99,7 +99,7 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
             )}
 
             {/* osnovni podaci u jednom mirnom redu */}
-            <section aria-label="Osnovni podaci" className="grid grid-cols-2 rounded-2xl border border-line-soft md:grid-cols-4">
+            <section aria-label="Osnovni podaci" className="grid grid-cols-2 border border-line-soft md:grid-cols-4">
               {oglas.keyFacts.map((f, i) => (
                 <div
                   key={f.value + f.sub}
@@ -125,9 +125,9 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
               </div>
               <div className="flex flex-col gap-2">
                 {groups.map((g) => (
-                  <details key={g.title} className="acc rounded-2xl border border-line-soft bg-white px-4 md:px-5">
+                  <details key={g.title} className="acc border border-line-soft bg-white px-4 md:px-5">
                     <summary className="flex min-h-14 cursor-pointer items-center gap-3 text-[17px] font-bold">
-                      <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: col.r }} aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 flex-none " style={{ background: col.r }} aria-hidden="true" />
                       {g.title}
                       <span className="text-sm font-normal text-muted">{g.rows.length}</span>
                       <ChevronDown />
@@ -148,9 +148,9 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
 
           {/* kontakt i mapa */}
           <aside id="kontakt" aria-label="Kontakt" className="flex w-full min-w-0 flex-[1_1_340px] flex-col gap-5 self-start md:sticky md:top-6">
-            <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-[0_18px_44px_rgba(0,51,102,0.14)] md:p-6">
+            <div className="flex flex-col gap-4 bg-white p-5 shadow-[0_18px_44px_rgba(0,51,102,0.14)] md:p-6">
               <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full text-lg font-bold text-white" style={{ background: col.d }}>
+                <span className="flex h-12 w-12 flex-none items-center justify-center text-lg font-bold text-white" style={{ background: col.d }}>
                   {oglas.advertiser.private ? "V" : "A"}
                 </span>
                 <div className="min-w-0">
@@ -171,10 +171,10 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
       {/* mobitel: cijena i poziv uvijek pri ruci */}
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-sky bg-white px-4 py-2.5 md:hidden">
         <span className="h-display mr-auto min-w-0 truncate text-lg">{oglas.price.main}</span>
-        <a href={`tel:${oglas.advertiser.phone.replace(/\s/g, "")}`} className="btn-primary min-h-11 rounded-xl px-4 text-[15px]">
+        <a href={`tel:${oglas.advertiser.phone.replace(/\s/g, "")}`} className="btn-primary min-h-11 px-4 text-[15px]">
           Pozovi
         </a>
-        <a href="#kontakt" className="h-display flex min-h-11 items-center rounded-xl bg-ice px-4 text-[15px] no-underline">
+        <a href="#kontakt" className="h-display flex min-h-11 items-center bg-ice px-4 text-[15px] no-underline">
           Poruka
         </a>
       </div>
