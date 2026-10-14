@@ -36,7 +36,7 @@ def page(mobile):
 
     def h2(text, sub=None, color=NAVY, subcolor=MUTED, extra=""):
         s = f'<p style="margin:6px 0 0;font-size:{15 if M else 17}px;color:{subcolor};max-width:640px">{E(sub)}</p>' if sub else ""
-        return (f'<div style="flex:1 1 320px;min-width:0"><h2 style="margin:0;{H};font-size:{24 if M else 34}px;line-height:1.15;color:{color}">{E(text)}</h2>{s}</div>{extra}')
+        return (f'<div style="flex:1 1 320px;min-width:0"><h2 style="margin:0;{H};font-size:{24 if M else 34}px;line-height:1.15;color:{color};display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="width:{12 if M else 16}px;height:{12 if M else 16}px;background:currentColor;flex:none"></span>{E(text)}</h2>{s}</div>{extra}')
 
     def arrows(dark=False):
         if M:
@@ -94,7 +94,7 @@ def page(mobile):
 
     # ---------------- izdvojeni oglasi ----------------
     cw = 160 if M else 200
-    ph = cw - 12  # kvadratne fotografije
+    ph = cw  # kvadratne fotografije
     feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
                   f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
                   f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{{{{f.side}}}}">'
@@ -113,13 +113,19 @@ def page(mobile):
     from content import featured_rows
     def static_card(cat, f):
         col = CAT_COLORS[cat]
-        return (f'<a class="card" href="Oglas-{cat}.dc.html" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:20px;background:{col["t"]};color:{NAVY};text-decoration:none;box-sizing:border-box">'
-                f'<div style="position:relative;height:{ph}px;border-radius:18px;overflow:hidden;background:{col["l"]}">{img(f["photo"], f["title"])}'
-                f'<span style="position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:{col["d"]};color:#ffffff;font-size:13px;font-weight:700">{E(f["vrsta"])}</span>'
-                f'<span style="position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:10px;background:#ffffff;color:{NAVY};{H};font-size:{13 if M else 14}px;box-shadow:0 6px 16px rgba(0,0,0,0.14)">{E(f["price"])}</span></div>'
-                f'<div style="padding:0 4px 4px;display:flex;flex-direction:column;gap:3px">'
-                f'<span style="{H};font-size:{13 if M else 14}px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em">{E(f["title"])}</span>'
+        return (f'<a class="card" href="Oglas-{cat}.dc.html" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;background:#ffffff;color:{NAVY};text-decoration:none;box-sizing:border-box">'
+                f'<div style="position:relative;width:{cw}px;height:{cw}px;overflow:hidden;background:{col["l"]}">{img(f["photo"], f["title"])}'
+                f'<span style="position:absolute;left:0;top:0;padding:4px 8px;background:{col["d"]};color:#ffffff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">{E(f["vrsta"])}</span>'
+                f'<span style="position:absolute;left:0;bottom:0;padding:6px 10px;background:#ffffff;color:{NAVY};{H};font-size:{14 if M else 16}px;line-height:1">{E(f["price"])}</span></div>'
+                f'<div style="padding:8px 10px;border-left:4px solid {col["r"]};display:flex;flex-direction:column;gap:2px">'
+                f'<span style="{H};font-size:{13 if M else 14}px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em">{E(f["title"])}</span>'
                 f'<span style="font-size:12px;color:{MUTED};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{E(f["loc"])}</span></div></a>')
+
+    def mixed_rows():
+        rows = featured_rows()
+        mixed = [(r["cat"], r["cards"][i]) for i in range(max(len(r["cards"]) for r in rows)) for r in rows if i < len(r["cards"])]
+        per = -(-len(mixed) // 4)
+        return [mixed[i * per:(i + 1) * per] for i in range(4)]
 
     def cat_row(r):
         cat, label = r["cat"], r["label"]
@@ -139,9 +145,9 @@ def page(mobile):
                 f'<div data-track class="track" style="{TRACK.replace("padding:6px", "padding:12px")}">{cards}</div></div></sc-if>')
     more_f = f'<a href="#" style="{H};font-size:15px;color:{NAVY};align-self:flex-end;padding:10px 0">Svi oglasi ›</a>'
     featured_sec = f'''<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{26 if M else 40}px 0 {6 if M else 12}px">
-{head_row(h2("{{featTitle}}", "Stanovi, kuće, poslovni prostori i zemljišta.") + more_f)}
+{head_row(h2("{{featTitle}}", "") + more_f)}
 {feat_empty}
-{"".join(cat_row(r) for r in featured_rows())}
+{"".join(f'<div role="group" aria-label="Izdvojene nekretnine, red {i + 1}" class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 0;")};margin-top:{8 if M else 12}px">' + "".join(static_card(c, f) for c, f in row) + '</div>' for i, row in enumerate(mixed_rows()))}
 </section>'''
 
     # ---------------- sve kategorije u jednom redu ----------------

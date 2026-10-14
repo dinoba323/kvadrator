@@ -6,8 +6,7 @@ import { Photo } from "@/components/Photo";
 import type { CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
 import { localize, MARKET_SEARCH, tr, type Market } from "@/lib/i18n";
-import { CatIcon } from "./CatIcon";
-import { RowHeading, TrackRow } from "./ScrollRow";
+import { RowHeading, BareRow } from "./ScrollRow";
 
 /** Ključne riječi upita -> kategorija (jednostavno pravilo u pregledniku, demo pametne pretrage). */
 const KW: [string, CategoryId][] = [
@@ -79,8 +78,14 @@ export function SearchFeatured({ m }: { m: Market }) {
   const [done, setDone] = useState("");
 
   const wanted = done ? findCats(done) : [];
-  const rows = done ? H.rows.filter((r) => wanted.includes(r.cat)) : H.rows;
-  const n = rows.reduce((k, r) => k + r.cards.length, 0);
+  // sve izdvojene nekretnine izmiješane (stan, kuća, poslovni, zemljište, pa ispočetka) i podijeljene u četiri reda
+  const pool = H.rows.filter((r) => !done || wanted.includes(r.cat));
+  const mixed: { f: RowCard; cat: CategoryId; label: string }[] = [];
+  for (let i = 0; i < Math.max(0, ...pool.map((r) => r.cards.length)); i++)
+    for (const r of pool) if (r.cards[i]) mixed.push({ f: r.cards[i], cat: r.cat, label: r.label });
+  const n = mixed.length;
+  const per = Math.ceil(n / 4);
+  const rows = per ? [0, 1, 2, 3].map((i) => mixed.slice(i * per, (i + 1) * per)).filter((r) => r.length) : [];
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -148,19 +153,17 @@ export function SearchFeatured({ m }: { m: Market }) {
         </div>
       </section>
 
-      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 bg-white pb-2 pt-6 md:gap-3 md:pb-4 md:pt-10">
-        <div className="mb-1 flex w-full max-w-[1920px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-4 md:mb-4 md:px-8">
-          <div className="min-w-0 flex-[1_1_320px]">
-            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} sub="Stanovi, kuće, poslovni prostori i zemljišta." />
-          </div>
-          <Link href="/oglasi" className="h-display py-2.5 text-[15px] no-underline hover:underline">
+      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 bg-white pb-2 pt-6 md:gap-3 md:pb-4 md:pt-8">
+        <div className="flex w-full max-w-[1920px] items-end justify-between gap-6 px-4 md:mb-1 md:px-8">
+          <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
+          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">
             Svi oglasi ›
           </Link>
         </div>
-        {rows.map((r) => (
-          <TrackRow key={r.cat} label={r.label} count={`${r.cards.length} ${nekretnina(r.cards.length)}`} icon={<CatIcon id={r.cat} height={30} shadow={false} />}>
-            {r.cards.map((f) => card(f, r.cat, r.label))}
-          </TrackRow>
+        {rows.map((r, i) => (
+          <BareRow key={i} label={`Izdvojene nekretnine, red ${i + 1}`}>
+            {r.map((x) => card(x.f, x.cat, x.label))}
+          </BareRow>
         ))}
       </section>
     </>

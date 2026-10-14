@@ -118,3 +118,29 @@ export function RowHeading({ title, sub, color }: { title: string; sub?: string;
     </>
   );
 }
+
+/** Traka bez naslova: kartice se prevlače, a na računaru se strelice pojave preko krajeva trake. */
+export function BareRow({ label, children }: { label: string; children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (dir: number) => {
+    const t = track.current;
+    if (!t) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollBy({ left: dir * Math.max(280, t.clientWidth * 0.8), behavior: reduce ? "auto" : "smooth" });
+  };
+  const btn =
+    "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border-0 bg-white text-navy opacity-0 shadow-[0_4px_14px_rgba(0,51,102,0.18)] transition-opacity focus:opacity-100 group-hover:opacity-100 md:flex";
+  return (
+    <div role="group" aria-label={label} className="group relative w-full">
+      <div ref={track} className="track !py-0">
+        {children}
+      </div>
+      <button type="button" aria-label={`${label}: prethodni`} className={`${btn} left-3`} onClick={() => scroll(-1)}>
+        <Chevron d="M15 6l-6 6 6 6" />
+      </button>
+      <button type="button" aria-label={`${label}: sljedeći`} className={`${btn} right-3`} onClick={() => scroll(1)}>
+        <Chevron d="M9 6l6 6-6 6" />
+      </button>
+    </div>
+  );
+}
