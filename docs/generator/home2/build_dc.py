@@ -144,10 +144,10 @@ def page(mobile):
                 f'<span style="font-family:{BODY};font-weight:400;font-size:14px;color:{MUTED}">{len(r["cards"])} nekretnina</span></h3>{ar}</div>'
                 f'<div data-track class="track" style="{TRACK.replace("padding:6px", "padding:12px")}">{cards}</div></div></sc-if>')
     more_f = f'<a href="#" style="{H};font-size:15px;color:{NAVY};align-self:flex-end;padding:10px 0">Svi oglasi ›</a>'
-    BAND = "#f0f3f7"
+    BAND, BAND_LINE = "#e4f0fa", "#8fb8dc"
     frow = (f'display:flex;gap:{12 if M else 18}px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 {pad}px;scroll-padding-left:{pad}px;'
             f'-webkit-overflow-scrolling:touch;margin-top:{8 if M else 12}px')
-    featured_sec = (f'<section aria-label="Izdvojene nekretnine" style="background:{BAND};border-top:4px solid {NAVY};padding:{20 if M else 32}px 0 {12 if M else 16}px">'
+    featured_sec = (f'<section aria-label="Izdvojene nekretnine" style="background:{BAND};border-bottom:1px solid {BAND_LINE};padding:{12 if M else 20}px 0 {24 if M else 40}px">'
                     f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 {pad}px">{h2("{{featTitle}}", "")}{more_f}</div>'
                     f'{feat_empty}'
                     + "".join(f'<div role="group" aria-label="Izdvojene nekretnine, red {i + 1}" class="track" style="{frow}">' + "".join(static_card(c, f) for c, f in row) + '</div>'
@@ -160,7 +160,7 @@ def page(mobile):
         f'<span style="width:36px;height:36px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:none">{icon(c, CAT_COLORS[c], 24, shadow=False)}</span>'
         f'<span style="{H};font-size:{14 if M else 13}px;line-height:1.15">{E(label)}</span></a>'
         for c, label, _ in CATS)
-    cats_sec = (f'<section id="kategorije" aria-label="Kategorije" style="background:{BAND};padding:{8 if M else 12}px 0 {24 if M else 40}px">'
+    cats_sec = (f'<section id="kategorije" aria-label="Kategorije" style="background:{BAND};border-top:1px solid {BAND_LINE};padding:{16 if M else 24}px 0 4px">'
                 f'<nav aria-label="Kategorije nekretnina" class="track" style="display:flex;gap:8px;{"overflow-x:auto;" if M else ""}padding:0 {pad}px;box-sizing:border-box">{chips_c}</nav></section>')
 
     # ---------------- pretraga s filterima ----------------
@@ -420,8 +420,8 @@ a.cat svg{{transition:transform .25s}}
 {header}
 <main>
 {searchbar}
-{featured_sec}
 {cats_sec}
+{featured_sec}
 {filt_sec}
 {tv_sec}
 {lower}

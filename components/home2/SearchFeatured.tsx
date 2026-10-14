@@ -71,7 +71,7 @@ function card(f: RowCard, cat: CategoryId, catLabel: string) {
 
 
 /** Mala traka pametne pretrage i ispod nje izdvojeni oglasi koji se prevlače vodoravno. */
-export function SearchFeatured({ m }: { m: Market }) {
+export function SearchFeatured({ m, children }: { m: Market; children?: React.ReactNode }) {
   const H = localize(m, HOME2);
   const S = MARKET_SEARCH[m];
   const [q, setQ] = useState("");
@@ -153,8 +153,9 @@ export function SearchFeatured({ m }: { m: Market }) {
         </div>
       </section>
 
-      {/* traka preko cijele širine: izdvojene nekretnine i ispod njih kategorije (Categories) na istoj podlozi */}
-      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 border-t-4 border-navy bg-band pb-3 pt-5 md:gap-3 md:pb-4 md:pt-8">
+      {/* traka preko cijele širine: kategorije (children) pa izdvojene nekretnine na istoj svijetloplavoj podlozi */}
+      {children}
+      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 border-b border-band-line bg-band pb-6 pt-3 md:gap-3 md:pb-10 md:pt-5">
         <div className="flex w-full max-w-[1920px] items-end justify-between gap-6 px-4 md:px-8">
           <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
           <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">

@@ -19,8 +19,9 @@ export default async function Home({ params }: PageProps<"/[m]">) {
     <div className="bg-white text-navy">
       <Header2 />
       <main>
-        <SearchFeatured m={m} />
-        <Categories m={m} />
+        <SearchFeatured m={m}>
+          <Categories m={m} />
+        </SearchFeatured>
         <FilterSearch m={m} />
         <KvadratorTV m={m} />
         <Novogradnja m={m} />

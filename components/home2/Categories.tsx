@@ -3,13 +3,13 @@ import { localize, type Market } from "@/lib/i18n";
 import { CatIcon } from "./CatIcon";
 
 /**
- * Sve kategorije u jednom kompaktnom redu ispod izdvojenih nekretnina.
+ * Sve kategorije u jednom kompaktnom redu iznad izdvojenih nekretnina.
  * Na mobitelu se red prevlači; klik otvara primjer oglasa u novoj kartici.
  */
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <section id="kategorije" aria-label="Kategorije" className="bg-band pb-6 pt-2 md:pb-10 md:pt-3">
+    <section id="kategorije" aria-label="Kategorije" className="border-t border-band-line bg-band pb-1 pt-4 md:pt-6">
       {/* na mobitelu traka koja se prevlači, na računaru sve kategorije popune širinu ispod okvira */}
       <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 md:!overflow-visible">
         {H.cats.map((c) => (
