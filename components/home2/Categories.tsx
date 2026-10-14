@@ -9,21 +9,22 @@ import { CatIcon } from "./CatIcon";
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <section id="kategorije" aria-label="Kategorije" className="bg-white pb-5 pt-1 md:pb-8 md:pt-2">
-      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !pb-1 !pt-1">
+    <section id="kategorije" aria-label="Kategorije" className="bg-white pb-6 pt-2 md:pb-10 md:pt-3">
+      {/* na mobitelu traka koja se prevlači, na računaru sve kategorije popune širinu ispod okvira */}
+      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 md:!overflow-visible md:!pr-8">
         {H.cats.map((c) => (
           <a
             key={c.id}
             href={`/oglas/${c.slug}`}
             target="_blank"
             rel="noopener"
-            className="lift relative flex h-11 items-center gap-2 whitespace-nowrap py-1 pl-1.5 pr-4 text-navy no-underline md:h-12"
+            className="lift relative flex h-12 items-center gap-2 whitespace-nowrap py-1 pl-1.5 pr-3.5 text-navy no-underline md:h-14 md:min-w-0 md:flex-1 md:justify-center md:whitespace-normal md:px-2"
             style={{ background: c.colors.t }}
           >
-            <span className="lift-icon flex h-8 w-8 items-center justify-center bg-white md:h-9 md:w-9">
+            <span className="lift-icon flex h-9 w-9 flex-none items-center justify-center bg-white">
               <CatIcon id={c.id} height={24} shadow={false} />
             </span>
-            <span className="h-display text-[14px] leading-none md:text-[15px]">{c.label}</span>
+            <span className="h-display text-[14px] leading-[1.15] md:text-[13px] xl:text-[14px]">{c.label}</span>
             <span className="sr-only">(otvara se u novoj kartici)</span>
           </a>
         ))}

@@ -51,7 +51,7 @@ type RowCard = (typeof HOME2.rows)[number]["cards"][number];
 function card(f: RowCard, cat: CategoryId, catLabel: string) {
   const c = COLORS[cat];
   return (
-    <Link key={f.title} href={`/oglas/${f.slug}`} className="lift flex w-[160px] flex-col bg-white text-navy no-underline md:w-[200px]">
+    <Link key={f.title} href={`/oglas/${f.slug}`} className="lift flex w-[146px] flex-col bg-white text-navy no-underline md:w-[200px]">
       {/* kvadratna fotografija s oznakama u uglovima */}
       <div className="relative aspect-square overflow-hidden" style={{ background: c.l }}>
         <Photo k={f.photo} alt={f.title} />
@@ -153,18 +153,21 @@ export function SearchFeatured({ m }: { m: Market }) {
         </div>
       </section>
 
-      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 bg-white pb-2 pt-6 md:gap-3 md:pb-4 md:pt-8">
-        <div className="flex w-full max-w-[1920px] items-end justify-between gap-6 px-4 md:mb-1 md:px-8">
-          <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
-          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">
-            Svi oglasi ›
-          </Link>
+      <section aria-label="Izdvojene nekretnine" className="bg-white px-4 pt-5 md:px-8 md:pt-8">
+        {/* uokviren prostor: redovi se prevlače unutar okvira, ne do ruba ekrana */}
+        <div className="flex max-w-[1856px] flex-col gap-2 overflow-hidden border-2 border-navy pb-3 md:gap-3 md:pb-4">
+          <div className="flex items-end justify-between gap-6 px-3 pt-3 md:px-4 md:pt-4">
+            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
+            <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">
+              Svi oglasi ›
+            </Link>
+          </div>
+          {rows.map((r, i) => (
+            <BareRow key={i} label={`Izdvojene nekretnine, red ${i + 1}`} edge="12px">
+              {r.map((x) => card(x.f, x.cat, x.label))}
+            </BareRow>
+          ))}
         </div>
-        {rows.map((r, i) => (
-          <BareRow key={i} label={`Izdvojene nekretnine, red ${i + 1}`}>
-            {r.map((x) => card(x.f, x.cat, x.label))}
-          </BareRow>
-        ))}
       </section>
     </>
   );

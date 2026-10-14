@@ -93,7 +93,7 @@ def page(mobile):
 </div></section>'''
 
     # ---------------- izdvojeni oglasi ----------------
-    cw = 160 if M else 200
+    cw = 146 if M else 200
     ph = cw  # kvadratne fotografije
     feat_cards = (f'<sc-for list="{{{{feat}}}}" as="f" hint-placeholder-count="10">'
                   f'<a class="card" href="{{{{f.href}}}}" style="flex:0 0 {cw}px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:24px;background:{{{{f.tint}}}};color:{NAVY};text-decoration:none;box-sizing:border-box">'
@@ -144,21 +144,25 @@ def page(mobile):
                 f'<span style="font-family:{BODY};font-weight:400;font-size:14px;color:{MUTED}">{len(r["cards"])} nekretnina</span></h3>{ar}</div>'
                 f'<div data-track class="track" style="{TRACK.replace("padding:6px", "padding:12px")}">{cards}</div></div></sc-if>')
     more_f = f'<a href="#" style="{H};font-size:15px;color:{NAVY};align-self:flex-end;padding:10px 0">Svi oglasi ›</a>'
-    featured_sec = f'''<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{26 if M else 40}px 0 {6 if M else 12}px">
-{head_row(h2("{{featTitle}}", "") + more_f)}
-{feat_empty}
-{"".join(f'<div role="group" aria-label="Izdvojene nekretnine, red {i + 1}" class="track" style="{TRACK.replace("padding:6px", "padding:0").replace(" 22px;", " 0;")};margin-top:{8 if M else 12}px">' + "".join(static_card(c, f) for c, f in row) + '</div>' for i, row in enumerate(mixed_rows()))}
-</section>'''
+    fpad = 12 if M else 16
+    frow = (f'display:flex;gap:{12 if M else 18}px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 12px;scroll-padding-left:12px;'
+            f'-webkit-overflow-scrolling:touch;margin-top:{8 if M else 12}px')
+    featured_sec = (f'<section aria-label="Izdvojene nekretnine" style="background:#ffffff;padding:{20 if M else 32}px {pad}px 0">'
+                    f'<div style="border:2px solid {NAVY};overflow:hidden;padding-bottom:{12 if M else 16}px;box-sizing:border-box">'
+                    f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:{fpad}px {fpad}px 0">{h2("{{featTitle}}", "")}{more_f}</div>'
+                    f'{feat_empty}'
+                    + "".join(f'<div role="group" aria-label="Izdvojene nekretnine, red {i + 1}" class="track" style="{frow}">' + "".join(static_card(c, f) for c, f in row) + '</div>'
+                              for i, row in enumerate(mixed_rows()))
+                    + '</div></section>')
 
     # ---------------- sve kategorije u jednom redu ----------------
     chips_c = "".join(
-        f'<a class="cat" href="Oglas-{c}.dc.html" style="flex:none;scroll-snap-align:start;height:{44 if M else 48}px;display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;border-radius:999px;background:{CAT_COLORS[c]["t"]};color:{NAVY};text-decoration:none;white-space:nowrap;box-sizing:border-box">'
-        f'<span style="width:{32 if M else 36}px;height:{32 if M else 36}px;border-radius:999px;background:#ffffff;display:flex;align-items:center;justify-content:center">{icon(c, CAT_COLORS[c], 24, shadow=False)}</span>'
-        f'<span style="{H};font-size:{14 if M else 15}px;line-height:1">{E(label)}</span></a>'
+        f'<a class="cat" href="Oglas-{c}.dc.html" style="{"flex:none" if M else "flex:1 1 0;min-width:0;justify-content:center"};scroll-snap-align:start;height:{48 if M else 56}px;display:flex;align-items:center;gap:8px;padding:4px {14 if M else 8}px 4px 6px;background:{CAT_COLORS[c]["t"]};color:{NAVY};text-decoration:none;{"white-space:nowrap;" if M else ""}box-sizing:border-box">'
+        f'<span style="width:36px;height:36px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:none">{icon(c, CAT_COLORS[c], 24, shadow=False)}</span>'
+        f'<span style="{H};font-size:{14 if M else 13}px;line-height:1.15">{E(label)}</span></a>'
         for c, label, _ in CATS)
-    cats_sec = f'''<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{4 if M else 8}px 0 {20 if M else 32}px">
-<nav aria-label="Kategorije nekretnina" class="track" style="{TRACK.replace("padding:6px", "padding:4px").replace(" 22px;", " 4px;").replace("gap:12px", "gap:8px").replace("gap:18px", "gap:8px")}">{chips_c}</nav>
-</section>'''
+    cats_sec = (f'<section id="kategorije" aria-label="Kategorije" style="background:#ffffff;padding:{8 if M else 12}px 0 {24 if M else 40}px">'
+                f'<nav aria-label="Kategorije nekretnina" class="track" style="display:flex;gap:8px;{"overflow-x:auto;" if M else ""}padding:0 {pad}px;box-sizing:border-box">{chips_c}</nav></section>')
 
     # ---------------- pretraga s filterima ----------------
     lab = f"font-size:14px;font-weight:700;color:{NAVY}"
