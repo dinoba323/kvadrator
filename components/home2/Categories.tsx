@@ -9,9 +9,9 @@ import { CatIcon } from "./CatIcon";
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <section id="kategorije" aria-label="Kategorije" className="bg-white pb-6 pt-2 md:pb-10 md:pt-3">
+    <section id="kategorije" aria-label="Kategorije" className="bg-band pb-6 pt-2 md:pb-10 md:pt-3">
       {/* na mobitelu traka koja se prevlači, na računaru sve kategorije popune širinu ispod okvira */}
-      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 md:!overflow-visible md:!pr-8">
+      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 md:!overflow-visible">
         {H.cats.map((c) => (
           <a
             key={c.id}

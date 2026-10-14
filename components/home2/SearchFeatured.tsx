@@ -153,21 +153,19 @@ export function SearchFeatured({ m }: { m: Market }) {
         </div>
       </section>
 
-      <section aria-label="Izdvojene nekretnine" className="bg-white px-4 pt-5 md:px-8 md:pt-8">
-        {/* uokviren prostor: redovi se prevlače unutar okvira, ne do ruba ekrana */}
-        <div className="flex max-w-[1856px] flex-col gap-2 overflow-hidden border-2 border-navy pb-3 md:gap-3 md:pb-4">
-          <div className="flex items-end justify-between gap-6 px-3 pt-3 md:px-4 md:pt-4">
-            <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
-            <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">
-              Svi oglasi ›
-            </Link>
-          </div>
-          {rows.map((r, i) => (
-            <BareRow key={i} label={`Izdvojene nekretnine, red ${i + 1}`} edge="12px">
-              {r.map((x) => card(x.f, x.cat, x.label))}
-            </BareRow>
-          ))}
+      {/* traka preko cijele širine: izdvojene nekretnine i ispod njih kategorije (Categories) na istoj podlozi */}
+      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 border-t-4 border-navy bg-band pb-3 pt-5 md:gap-3 md:pb-4 md:pt-8">
+        <div className="flex w-full max-w-[1920px] items-end justify-between gap-6 px-4 md:px-8">
+          <RowHeading title={done ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"} />
+          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] no-underline hover:underline">
+            Svi oglasi ›
+          </Link>
         </div>
+        {rows.map((r, i) => (
+          <BareRow key={i} label={`Izdvojene nekretnine, red ${i + 1}`}>
+            {r.map((x) => card(x.f, x.cat, x.label))}
+          </BareRow>
+        ))}
       </section>
     </>
   );
