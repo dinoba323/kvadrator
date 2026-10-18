@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
+import { EPIZODE } from "@/lib/tv";
 import { localize, MARKET_INFO, MARKETS, tr, type Market } from "@/lib/i18n";
 import { CatIcon } from "./CatIcon";
 import { RowHeading, ScrollRow } from "./ScrollRow";
@@ -16,14 +17,13 @@ function Pill({ children, dark = false }: { children: React.ReactNode; dark?: bo
 
 /** Kvadrator TV na žutoj traci, da se izdvoji od ostatka stranice. */
 export function KvadratorTV({ m }: { m: Market }) {
-  const H = localize(m, HOME2);
   return (
     <ScrollRow
       id="tv"
       label="Kvadrator TV"
       bg="#ffc93c"
       darkArrows
-      more={{ href: "#tv", text: "Sve epizode" }}
+      more={{ href: "/tv", text: "Sve epizode" }}
       className="!pb-3.5 !pt-8 md:!pb-9 md:!pt-16"
       heading={
         <>
@@ -39,8 +39,8 @@ export function KvadratorTV({ m }: { m: Market }) {
         </>
       }
     >
-      {H.tv.map((t) => (
-        <a key={t.title} href="#tv" className="lift flex w-[220px] flex-col gap-2.5 text-navy no-underline md:w-[260px]">
+      {localize(m, EPIZODE.filter((e) => !e.short).slice(0, 8)).map((t) => (
+        <Link key={t.slug} href={`/tv/${t.slug}`} className="lift flex w-[220px] flex-col gap-2.5 text-navy no-underline md:w-[260px]">
           <div className="relative aspect-square overflow-hidden bg-navy">
             <Photo k={t.photo} alt={t.title} />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-[rgba(0,51,102,0.55)]" />
@@ -54,7 +54,7 @@ export function KvadratorTV({ m }: { m: Market }) {
             </span>
           </div>
           <span className="h-display text-[15px] leading-[1.3] md:text-[17px]">{t.title}</span>
-        </a>
+        </Link>
       ))}
     </ScrollRow>
   );

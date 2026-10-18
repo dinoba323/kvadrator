@@ -3,12 +3,12 @@ import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
 
 const NAV = [
-  { href: "#pretraga", label: "Prodaja" },
-  { href: "#pretraga", label: "Najam" },
-  { href: "#novogradnja", label: "Novogradnja" },
-  { href: "#montazne", label: "Montažne kuće" },
-  { href: "#aukcije", label: "Aukcije" },
-  { href: "#tv", label: "Kvadrator TV" },
+  { href: "/#pretraga", label: "Prodaja" },
+  { href: "/#pretraga", label: "Najam" },
+  { href: "/#novogradnja", label: "Novogradnja" },
+  { href: "/#montazne", label: "Montažne kuće" },
+  { href: "/#aukcije", label: "Aukcije" },
+  { href: "/tv", label: "Kvadrator TV" },
 ];
 
 function IconBadge({ href, label, count, children }: { href: string; label: string; count: number; children: React.ReactNode }) {
@@ -37,9 +37,9 @@ export function Header2() {
         </Link>
         <nav aria-label="Glavna navigacija" className="hidden grow flex-wrap gap-x-6 text-[15px] md:flex">
           {NAV.map((n) => (
-            <a key={n.label} href={n.href} className="py-3 no-underline hover:underline">
+            <Link key={n.label} href={n.href} className="py-3 no-underline hover:underline">
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <span className="hidden items-center gap-2.5 md:flex">
@@ -64,9 +64,9 @@ export function Header2() {
           </summary>
           <nav aria-label="Glavna navigacija" className="absolute right-0 top-[52px] flex w-56 flex-col bg-white p-2 shadow-[0_18px_44px_rgba(0,51,102,0.2)]">
             {[...NAV, { href: "#", label: "Prijava" }].map((n) => (
-              <a key={n.label} href={n.href} className="px-3 py-2.5 no-underline hover:bg-ice">
+              <Link key={n.label} href={n.href} className="px-3 py-2.5 no-underline hover:bg-ice">
                 {n.label}
-              </a>
+              </Link>
             ))}
           </nav>
         </details>

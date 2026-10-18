@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
 function Chevron({ d }: { d: string }) {
@@ -58,9 +59,9 @@ export function ScrollRow({
             <Chevron d="M9 6l6 6-6 6" />
           </button>
           {more && (
-            <a href={more.href} className="h-display ml-1 py-2.5 text-[15px] no-underline hover:underline">
+            <Link href={more.href} className="h-display ml-1 py-2.5 text-[15px] no-underline hover:underline">
               {more.text} ›
-            </a>
+            </Link>
           )}
         </div>
       </div>
