@@ -76,22 +76,27 @@ def body(cat, v):
             f'<span style="padding:4px 12px;border-radius:999px;background:{NAVY};color:#ffffff;font-size:13px;font-weight:700">{E(vrsta_label(L, v))}</span>{sale}</div>'
             f'<h1 style="margin:0;{H};font-size:32px;line-height:1.2">{E(L["title"])}</h1>'
             f'<p style="margin:0;font-size:18px;color:{MUTED}">{E(", ".join([L["hood"]] + L["city"].split(" – ")[::-1]))}</p>'
-            f'<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><span style="{H};font-size:34px;line-height:1">{E(price[0])}</span>'
+            f'<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><span style="{H};font-size:32px;line-height:1;background:{SUN};padding:8px 16px">{E(price[0])}</span>'
             f'<span style="font-size:15px;color:{MUTED}">{E(price[1])}</span>'
             + (f'<span style="font-size:15px;color:{MUTED};text-decoration:line-through">{old[0]}</span>' if old else "") + '</p></section>')
 
+    BAND, BAND_LINE, SKYC = "#e4f0fa", "#8fb8dc", "#3399cc"
     hl = "".join(
-        f'<div style="display:flex;align-items:flex-start;gap:14px"><span style="width:44px;height:44px;border-radius:16px;background:{col["t"]};display:flex;align-items:center;justify-content:center;flex:none">{hl_icon(h["icon"], col["d"])}</span>'
-        f'<div style="padding-top:2px"><div style="{H};font-size:17px;line-height:1.35">{E(h["title"])}</div><div style="font-size:15px;line-height:1.35;color:{MUTED}">{E(h["text"])}</div></div></div>'
+        f'<div style="display:flex;align-items:flex-start;gap:14px;background:#ffffff;padding:14px"><span style="width:44px;height:44px;background:{col["d"]};display:flex;align-items:center;justify-content:center;flex:none">{hl_icon(h["icon"], "#ffffff")}</span>'
+        f'<div style="padding-top:2px"><div style="{H};font-size:16px;line-height:1.35">{E(h["title"])}</div><div style="font-size:14px;line-height:1.35;color:{MUTED}">{E(h["text"])}</div></div></div>'
         for h in HL.get(cat, []))
-    hl = f'<section aria-label="Zašto baš ova nekretnina" style="display:grid;grid-template-columns:1fr 1fr;gap:20px 32px">{hl}</section>' if hl else ""
-    facts = "".join(f'<div style="display:flex;flex-direction:column;gap:2px;padding:14px 16px{";border-left:1px solid " + LINE if i else ""}">'
-                    f'<span style="{H};font-size:18px;line-height:1.2">{E(val)}</span><span style="font-size:13px;color:{MUTED}">{E(sub)}</span></div>'
+    hl = (f'<section aria-label="Zašto baš ova nekretnina" style="background:{col["t"]};padding:24px">'
+          f'<h2 style="margin:0 0 16px;{H};font-size:20px;display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:12px;height:12px;background:{col["d"]};flex:none"></span>Zašto baš ova nekretnina</h2>'
+          f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">{hl}</div></section>') if hl else ""
+    stripes = [NAVY, SKYC, SUN, col["r"]]
+    facts = "".join(f'<div style="display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:{ICE};border-top:4px solid {stripes[i % 4]}">'
+                    f'<span style="{H};font-size:18px;line-height:1.2">{E(val)}</span><span style="font-size:13px;color:{INK}">{E(sub)}</span></div>'
                     for i, (_, val, sub) in enumerate(L["facts"]))
-    facts = hl + f'<section aria-label="Osnovni podaci" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));border:1px solid {LINE};border-radius:16px">{facts}</section>'
+    facts = hl + f'<section aria-label="Osnovni podaci" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:12px">{facts}</section>'
     text = "".join(f'<p style="margin:0;font-size:17px;line-height:1.65;color:{INK}">{E(p)}</p>' for p in desc)
 
     groups, shown = [], 0
+    gcols = [CAT_COLORS[c]["r"] for c in CAT_COLORS]
     for g in ATTRS[cat]["groups"]:
         if g in HIDDEN:
             continue
@@ -103,14 +108,14 @@ def body(cat, v):
             f'<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0{";border-bottom:1px solid " + LINE if i < len(rows) - 1 else ""}">'
             f'<dt style="color:{MUTED}">{E(a["label"])}</dt><dd style="margin:0;font-weight:700;text-align:right">{E(value_for(cat, a["key"], v))}</dd></div>'
             for i, a in enumerate(rows))
-        groups.append(f'<details class="acc" style="border:1px solid {LINE};border-radius:16px;background:#ffffff;padding:0 20px">'
+        groups.append(f'<details class="acc" style="border-left:4px solid {gcols[len(groups) % len(gcols)]};background:#ffffff;padding:0 20px">'
                       f'<summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;font-size:17px;font-weight:700">'
-                      f'<span aria-hidden="true" style="width:10px;height:10px;border-radius:999px;background:{col["r"]};flex:none"></span>{E(g)}'
+                      f'{E(g)}'
                       f'<span style="font-size:14px;font-weight:400;color:{MUTED}">{len(rows)}</span>'
                       f'<svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="margin-left:auto;flex:none"><path d="M6 9l6 6 6-6" fill="none" stroke="{NAVY}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>'
                       f'<dl style="margin:0;padding-bottom:12px">{dl}</dl></details>')
-    more = (f'<section aria-label="Ako vas zanima još" style="display:flex;flex-direction:column;gap:12px">'
-            f'<div><h2 style="margin:0;{H};font-size:26px">Ako vas zanima još</h2>'
+    more = (f'<section aria-label="Ako vas zanima još" style="display:flex;flex-direction:column;gap:12px;background:{BAND};border-top:1px solid {BAND_LINE};padding:24px">'
+            f'<div><h2 style="margin:0;{H};font-size:26px;display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:14px;height:14px;background:{NAVY};flex:none"></span>Ako vas zanima još</h2>'
             f'<p style="margin:4px 0 0;font-size:15px;color:{MUTED}">Svi podaci o nekretnini ({shown}), složeni po temama. Otvorite samo ono što vas zanima.</p></div>'
             f'<div style="display:flex;flex-direction:column;gap:8px">{"".join(groups)}</div></section>')
 
@@ -120,7 +125,7 @@ def body(cat, v):
         '<button type="button" aria-pressed="{{q%d.pressed}}" onClick="{{q%d.pick}}" style="padding:8px 12px;border-radius:999px;font-size:14px;text-align:left;cursor:pointer;font-family:inherit;{{q%d.style}}">%s</button>' % (i, i, i, E(q))
         for i, q in enumerate(QUESTIONS))
     contact = (f'<aside aria-label="Kontakt" style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px;align-self:flex-start">'
-               f'<div style="display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:24px;background:#ffffff;box-shadow:0 18px 44px rgba(0,51,102,0.14)">'
+               f'<div style="display:flex;flex-direction:column;gap:16px;padding:24px;border-top:6px solid {NAVY};background:#ffffff;box-shadow:0 18px 44px rgba(0,51,102,0.14)">'
                f'<div style="display:flex;align-items:center;gap:12px"><span style="width:48px;height:48px;border-radius:999px;background:{col["d"]};color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none">{"V" if adv_private else "A"}</span>'
                f'<div><div style="font-weight:700">{E(value_for(cat, "oglasivac_naziv", v))}</div><div style="font-size:14px;color:{MUTED}">{"Privatna osoba" if adv_private else "Agencija, provjeren oglašivač"}</div></div></div>'
                f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
