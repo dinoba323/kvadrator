@@ -51,19 +51,19 @@ type RowCard = (typeof HOME2.rows)[number]["cards"][number];
 function card(f: RowCard, cat: CategoryId, catLabel: string) {
   const c = COLORS[cat];
   return (
-    <Link key={f.title} href={`/oglas/${f.slug}`} className="lift flex w-[146px] flex-col bg-white text-navy no-underline md:w-[200px]">
+    <Link key={f.title} href={`/oglas/${f.slug}`} className="lift flex w-[124px] flex-col bg-white text-navy no-underline md:w-[160px]">
       {/* kvadratna fotografija s oznakama u uglovima */}
       <div className="relative aspect-square overflow-hidden" style={{ background: c.l }}>
         <Photo k={f.photo} alt={f.title} />
-        <span className="absolute left-0 top-0 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white" style={{ background: c.d }}>
+        <span className="absolute left-0 top-0 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" style={{ background: c.d }}>
           {f.vrsta}
         </span>
         <span className="sr-only">{catLabel}</span>
-        <span className="h-display absolute bottom-0 left-0 bg-white px-2.5 py-1.5 text-[14px] leading-none md:text-[16px]">{f.price}</span>
+        <span className="h-display absolute bottom-0 left-0 bg-white px-2 py-1 text-[13px] leading-none md:text-[14px]">{f.price}</span>
       </div>
-      <div className="flex flex-col gap-0.5 border-l-4 px-2.5 pb-2 pt-2" style={{ borderColor: c.r }}>
-        <span className="h-display line-clamp-2 min-h-[2.5em] text-[13px] leading-[1.25] md:text-sm">{f.title}</span>
-        <span className="truncate text-[12px] text-muted md:text-[13px]">{f.loc}</span>
+      <div className="flex flex-col gap-0.5 border-l-[3px] px-2 pb-1.5 pt-1.5" style={{ borderColor: c.r }}>
+        <span className="h-display line-clamp-2 min-h-[2.5em] text-[12px] leading-[1.25] md:text-[13px]">{f.title}</span>
+        <span className="truncate text-[11px] text-muted md:text-[12px]">{f.loc}</span>
       </div>
     </Link>
   );
