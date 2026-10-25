@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
+import { RegionSelect } from "./RegionSelect";
 
 const NAV = [
-  { href: "/#pretraga", label: "Prodaja" },
-  { href: "/#pretraga", label: "Najam" },
-  { href: "/#novogradnja", label: "Novogradnja" },
-  { href: "/#montazne", label: "Montažne kuće" },
-  { href: "/#aukcije", label: "Aukcije" },
+  { href: "/novogradnja", label: "Novogradnja" },
+  { href: "/montazne-kuce", label: "Montažne kuće" },
+  { href: "/javne-prodaje", label: "Aukcije" },
   { href: "/tv", label: "Kvadrator TV" },
 ];
 
 function IconBadge({ href, label, count, children }: { href: string; label: string; count: number; children: React.ReactNode }) {
   return (
-    <a href={href} aria-label={label} className="relative flex h-[42px] w-[42px] items-center justify-center bg-ice">
+    <a href={href} aria-label={label} className="relative flex h-[42px] w-[42px] items-center justify-center">
       {children}
       <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center bg-navy text-[11px] font-bold text-white">
         {count}
@@ -22,11 +21,11 @@ function IconBadge({ href, label, count, children }: { href: string; label: stri
   );
 }
 
-/** Zaglavlje nove početne: puni meni na računaru, a na mobitelu logo, objava i izbornik. */
+/** Zaglavlje nove početne: na računaru logo, regija i radnje; na mobitelu logo, objava i izbornik s menijem. */
 export function Header2() {
   return (
-    <header className="sticky top-0 z-20 border-b border-sky bg-white md:static">
-      <div className="flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
+    <header className="sticky top-0 z-20 border-b border-sky bg-white md:static md:border-b-0">
+      <div className="relative flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
         <Link href="/" aria-label="Kvadrator – početna" className="mr-auto flex no-underline md:mr-0">
           <span className="md:hidden">
             <Logo height={30} />
@@ -35,13 +34,10 @@ export function Header2() {
             <Logo height={42} />
           </span>
         </Link>
-        <nav aria-label="Glavna navigacija" className="hidden grow flex-wrap gap-x-6 text-[15px] md:flex">
-          {NAV.map((n) => (
-            <Link key={n.label} href={n.href} className="py-3 no-underline hover:underline">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        {/* na računaru je izbor regije odmah desno od loga */}
+        <span className="hidden md:relative md:top-1.5 md:-ml-[26px] md:mr-auto md:block">
+          <RegionSelect />
+        </span>
         <span className="hidden items-center gap-2.5 md:flex">
           <IconBadge href="#" label="Poruke, 1 nova" count={1}>
             <ChatIcon />
@@ -49,11 +45,11 @@ export function Header2() {
           <IconBadge href="#" label="Spremljene nekretnine, 3" count={3}>
             <HeartIcon />
           </IconBadge>
-          <a href="#" className="inline-flex min-h-11 items-center px-1.5 font-bold no-underline hover:underline">
+          <a href="#" className="inline-flex min-h-11 items-center px-1.5 no-underline hover:underline">
             Prijava
           </a>
         </span>
-        <a href="#" className="btn-primary min-h-11 px-3.5 text-sm md:px-[22px] md:text-[15px]">
+        <a href="#" className="btn-primary min-h-11 rounded-lg bg-[#3399cc] px-3.5 font-normal text-sm md:px-[22px] md:text-[15px]">
           Objavi oglas
         </a>
         <details className="relative md:hidden">

@@ -60,86 +60,124 @@ export function KvadratorTV({ m }: { m: Market }) {
   );
 }
 
+/** Mala traka Kvadrator TV-a pored brzih linkova na vrhu početne; kartice se prevlače vodoravno. */
+export function TvStrip({ m }: { m: Market }) {
+  return (
+    <section aria-label="Kvadrator TV" className="flex h-full min-w-0 flex-col gap-2 rounded-lg border border-sky bg-white px-3 py-2.5 text-navy">
+      <div className="flex items-center justify-between gap-3">
+        <span className="h-display text-[15px]">Kvadrator TV</span>
+        <Link href="/tv" className="text-[13px] text-navy no-underline hover:underline">
+          Sve epizode ›
+        </Link>
+      </div>
+      <div className="flex min-h-0 flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {localize(m, EPIZODE.filter((e) => !e.short).slice(0, 8)).map((t) => (
+          <Link
+            key={t.slug}
+            href={`/tv/${t.slug}`}
+            className="relative flex aspect-square h-[130px] flex-none snap-start overflow-hidden rounded-md bg-navy text-white no-underline md:h-full"
+          >
+            <Photo k={t.photo} alt="" />
+            <span className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-[rgba(0,0,0,0.75)]" />
+            <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true" className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+              <path d="M17 12l19 12-19 12z" fill="#ffffff" />
+            </svg>
+            <span className="absolute inset-x-2 bottom-1.5 line-clamp-2 text-[12px] leading-tight">{t.title}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Naslov zasebne stranice rubrike (h1), u istom stilu kao naslovi traka na početnoj. */
+function PageHeading({ title, sub }: { title: string; sub: string }) {
+  return (
+    <>
+      <h1 className="h-display m-0 flex items-center gap-3 text-[28px] leading-[1.15] md:text-[40px]">
+        <span aria-hidden="true" className="h-3 w-3 flex-none bg-current md:h-4 md:w-4" />
+        {title}
+      </h1>
+      <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]">{sub}</p>
+    </>
+  );
+}
+
+/** Stranica /novogradnja: projekti u izgradnji u mreži kartica. */
 export function Novogradnja({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <ScrollRow
-      id="novogradnja"
-      label="Novogradnja"
-      heading={<RowHeading title="Novogradnja" sub="Stanovi u izgradnji, s rokom useljenja." />}
-      more={{ href: "#novogradnja", text: "Svi projekti" }}
-    >
-      {H.novogradnja.map((n) => (
-        <a key={n.title} href="#novogradnja" className="lift flex w-[220px] flex-col gap-2 text-navy no-underline md:w-[260px]">
-          <div className="relative aspect-square overflow-hidden">
-            <Photo k={n.photo} alt={n.title} />
-            <span className="absolute left-0 top-0">
-              <Pill>{n.status}</Pill>
-            </span>
-          </div>
-          <span className="h-display text-base leading-[1.3]">{n.title}</span>
-          <span className="text-sm text-ink">{n.facts}</span>
-          <span className="text-sm text-muted">{n.date}</span>
-        </a>
-      ))}
-    </ScrollRow>
+    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
+      <PageHeading title="Novogradnja" sub="Stanovi u izgradnji, s rokom useljenja." />
+      <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-4 p-0 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] md:gap-6">
+        {H.novogradnja.map((n) => (
+          <li key={n.title} className="flex flex-col gap-2 text-navy">
+            <div className="relative aspect-square overflow-hidden rounded-lg">
+              <Photo k={n.photo} alt={n.title} />
+              <span className="absolute left-0 top-0">
+                <Pill>{n.status}</Pill>
+              </span>
+            </div>
+            <h2 className="h-display m-0 text-base leading-[1.3]">{n.title}</h2>
+            <span className="text-sm text-ink">{n.facts}</span>
+            <span className="text-sm text-muted">{n.date}</span>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }
 
+/** Stranica /montazne-kuce: modeli kuća s cijenom po kvadratu u mreži kartica. */
 export function Montazne({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <ScrollRow
-      id="montazne"
-      label="Montažne kuće"
-      bg="#f6f1e9"
-      heading={<RowHeading title="Montažne kuće" sub="Modeli kuća s cijenom po kvadratu." />}
-      more={{ href: "#montazne", text: "Svi modeli" }}
-    >
-      {H.montazne.map((mo) => {
-        const c = COLORS[mo.icon];
-        return (
-          <a key={mo.name} href="#montazne" className="lift flex w-[240px] flex-col gap-2 p-[18px] text-navy no-underline md:w-[280px]" style={{ background: c.t }}>
-            <span className="lift-icon flex h-[110px] items-center justify-center md:h-[130px]">
-              <CatIcon id={mo.icon} height={110} />
-            </span>
-            <span className="h-display text-base">{mo.name}</span>
-            <span className="text-sm text-ink">{mo.facts}</span>
-            <span className="h-display text-base" style={{ color: c.d }}>{mo.price}</span>
-            <span className="text-[13px] text-muted">{mo.note}</span>
-          </a>
-        );
-      })}
-    </ScrollRow>
+    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
+      <PageHeading title="Montažne kuće" sub="Modeli kuća s cijenom po kvadratu." />
+      <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] md:gap-6">
+        {H.montazne.map((mo) => {
+          const c = COLORS[mo.icon];
+          return (
+            <li key={mo.name} className="flex flex-col gap-2 rounded-lg p-[18px] text-navy" style={{ background: c.t }}>
+              <span className="flex h-[110px] items-center justify-center md:h-[130px]">
+                <CatIcon id={mo.icon} height={110} />
+              </span>
+              <h2 className="h-display m-0 text-base">{mo.name}</h2>
+              <span className="text-sm text-ink">{mo.facts}</span>
+              <span className="h-display text-base" style={{ color: c.d }}>{mo.price}</span>
+              <span className="text-[13px] text-muted">{mo.note}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </main>
   );
 }
 
+/** Stranica /javne-prodaje: sudske i javne prodaje u mreži kartica. */
 export function Aukcije({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <ScrollRow
-      id="aukcije"
-      label="Javne prodaje i aukcije"
-      bg="#eaf4fb"
-      heading={<RowHeading title="Javne prodaje i aukcije" sub="Sudske i javne prodaje, s datumom licitacije." />}
-      more={{ href: "#aukcije", text: "Sve prodaje" }}
-    >
-      {H.aukcije.map((a) => (
-        <a key={a.title} href="#aukcije" className="lift flex w-[220px] flex-col gap-2 bg-white pb-4 text-navy no-underline md:w-[260px]">
-          <div className="relative aspect-square overflow-hidden">
-            <Photo k={a.photo} alt={a.title} />
-            <span className="absolute left-0 top-0">
-              <Pill dark>{a.kind}</Pill>
-            </span>
-          </div>
-          <div className="flex flex-col gap-1.5 px-3">
-            <span className="h-display text-base leading-[1.3]">{a.title}</span>
-            <span className="text-sm text-ink">{a.start}</span>
-            <span className="self-start bg-sun px-2.5 py-1 text-[13px] font-bold">{a.date}</span>
-          </div>
-        </a>
-      ))}
-    </ScrollRow>
+    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
+      <PageHeading title="Javne prodaje i aukcije" sub="Sudske i javne prodaje, s datumom licitacije." />
+      <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-4 p-0 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] md:gap-6">
+        {H.aukcije.map((a) => (
+          <li key={a.title} className="flex flex-col gap-2 overflow-hidden rounded-lg border border-sky bg-white pb-4 text-navy">
+            <div className="relative aspect-square overflow-hidden">
+              <Photo k={a.photo} alt={a.title} />
+              <span className="absolute left-0 top-0">
+                <Pill dark>{a.kind}</Pill>
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5 px-3">
+              <h2 className="h-display m-0 text-base leading-[1.3]">{a.title}</h2>
+              <span className="text-sm text-ink">{a.start}</span>
+              <span className="self-start bg-sun px-2.5 py-1 text-[13px] font-bold">{a.date}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }
 
@@ -228,10 +266,10 @@ export function Footer2({ m }: { m: Market }) {
     [
       "Rubrike",
       [
-        { href: "#novogradnja", text: "Novogradnja" },
-        { href: "#montazne", text: "Montažne kuće" },
-        { href: "#aukcije", text: "Javne prodaje" },
-        { href: "#tv", text: "Kvadrator TV" },
+        { href: "/novogradnja", text: "Novogradnja" },
+        { href: "/montazne-kuce", text: "Montažne kuće" },
+        { href: "/javne-prodaje", text: "Javne prodaje" },
+        { href: "/tv", text: "Kvadrator TV" },
         { href: "#znanje", text: "Zanimljivosti i znanje" },
       ],
     ],
