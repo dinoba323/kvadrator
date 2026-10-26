@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Categories } from "@/components/home2/Categories";
 import { Header2 } from "@/components/home2/Header2";
 import { SearchFeatured, type Gallery, type NewListing } from "@/components/home2/SearchFeatured";
-import { Footer2, TvStrip, Regije, Znanje } from "@/components/home2/Sections";
+import { Footer2, MontazneKuce, TopProjekti, TvStrip, Regije, Znanje } from "@/components/home2/Sections";
 import { HOME2 } from "@/lib/home2";
 import { isMarket, localize } from "@/lib/i18n";
 import { getOglas, OGLASI } from "@/lib/oglasi";
@@ -46,9 +46,17 @@ export default async function Home({ params }: PageProps<"/[m]">) {
     <div className="bg-white text-navy">
       <Header2 />
       <main>
-        <SearchFeatured m={m} gallery={GALLERY} novi={localize(m, NOVI)} tv={<TvStrip m={m} />}>
+        <SearchFeatured m={m} gallery={GALLERY} novi={localize(m, NOVI)}>
           <Categories m={m} />
         </SearchFeatured>
+        <TopProjekti m={m} />
+        <MontazneKuce m={m} />
+        {/* traka Kvadrator TV-a ispod montažnih kuća */}
+        <div className="bg-white px-4 pb-2 pt-1 md:px-8 md:pb-0 md:pt-1">
+          <div className="max-w-[1920px] md:h-[166px]">
+            <TvStrip m={m} />
+          </div>
+        </div>
         <Znanje m={m} />
         <Regije m={m} />
       </main>

@@ -134,10 +134,10 @@ function card(f: RowCard, catLabel: string, gallery: Gallery) {
         <span className="sr-only">{catLabel}</span>
         <span className="h-display line-clamp-2 min-h-[2.5em] text-[12px] leading-[1.25] md:text-[13px]">{f.title}</span>
         <span className="truncate text-[11px] md:text-[12px]">{f.loc}</span>
-        {/* površina dolje lijevo, cijena dolje desno */}
+        {/* cijena dolje lijevo, površina dolje desno */}
         <span className="flex items-baseline justify-between gap-2">
-          <span className="whitespace-nowrap text-[12px] md:text-[13px]">{area(f.facts)}</span>
           <span className="h-display whitespace-nowrap text-[13px] leading-tight md:text-[14px]">{f.price}</span>
+          <span className="whitespace-nowrap text-[12px] md:text-[13px]">{area(f.facts)}</span>
         </span>
       </Link>
     </div>
@@ -150,15 +150,12 @@ export function SearchFeatured({
   m,
   gallery = {},
   novi = [],
-  tv,
   children,
 }: {
   m: Market;
   gallery?: Gallery;
   /** zadnje objavljeni oglasi, najnoviji prvi (puni ih stranica na serveru) */
   novi?: NewListing[];
-  /** traka Kvadrator TV-a pored brzih linkova (serverska komponenta, pa epizode ne idu u preglednik kao podaci) */
-  tv?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const H = localize(m, HOME2);
@@ -186,29 +183,36 @@ export function SearchFeatured({
     <>
       <section aria-label="Pametna pretraga" className="bg-white py-3.5 md:py-4">
         <div className="max-w-[1920px] px-4 md:px-8">
-          {/* iznad pretrage: tri brza linka lijevo, traka Kvadrator TV-a desno (na mobitelu ispod linkova) */}
-          <div className="mb-3.5 flex flex-col gap-3 md:mb-4 md:flex-row">
+          {/* plava podloga počinje od polovine dugmadi i reklame i ide iza pretrage */}
+          <div className="relative">
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-12 bg-[#3399cc] md:top-[83px]" />
+          {/* iznad pretrage: tri brza linka i reklamni baner širine 728 px (standardni leaderboard), zajedno centrirani; na mobitelu baner ispod linkova */}
+          <div className="relative mb-3.5 flex flex-col gap-3 md:mb-4 md:flex-row md:justify-center">
             <nav aria-label="Brzi linkovi" className="grid grid-cols-3 gap-3 md:flex md:flex-none">
               {QUICK.map((x) => (
                 <Link
                   key={x.label}
                   href={x.href}
-                  className="lift flex h-24 flex-col items-center justify-end rounded-lg border border-sky bg-white p-2 pb-3 text-center text-[13px] leading-tight text-[#333333] no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
+                  className="lift flex h-24 flex-col items-center justify-end border border-sky bg-white p-2 pb-3 text-center text-[13px] leading-tight text-[#333333] no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
                 >
                   {x.label}
                 </Link>
               ))}
             </nav>
-            {tv && <div className="min-w-0 md:h-[166px] md:flex-1">{tv}</div>}
+            <aside
+              aria-label="Reklama"
+              className="flex h-[100px] min-w-0 items-center justify-center border border-dashed border-sky bg-[#f6fbfd] text-[12px] uppercase tracking-wider text-muted md:h-[166px] md:w-[728px] md:min-w-0 md:flex-shrink"
+            >
+              Reklama
+            </aside>
           </div>
-          {/* svijetlosiva podloga iza trake pretrage (ista nijansa kao izdvojene nekretnine) */}
-          <div className="rounded-lg bg-neutral-200 px-4 py-3 md:py-3.5">
-          {/* na širokim ekranima traka i "Detaljna pretraga" su u jednom redu, centrirani zajedno; na užim je dugme ispod trake */}
+          <div className="relative px-4 pb-3 md:pb-3.5">
+          {/* na širokim ekranima "Mapa", traka i "Detaljna pretraga" su u jednom redu, centrirani zajedno; na užim su dugmad ispod trake */}
           <div className="md:mx-auto md:w-3/5 lg:flex lg:w-full lg:items-center lg:justify-center lg:gap-4">
           <form
             onSubmit={submit}
             role="search"
-            className="m-0 flex items-center gap-2 rounded-xl bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] lg:w-3/5"
+            className="m-0 flex items-center gap-2 bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] lg:w-3/5"
           >
             <label htmlFor="ai-vrsta" className="sr-only">
               Vrsta oglasa
@@ -217,7 +221,7 @@ export function SearchFeatured({
               id="ai-vrsta"
               value={vrsta}
               onChange={(e) => setVrsta(e.target.value)}
-              className="ml-[10px] h-9 w-36 flex-none cursor-pointer rounded-lg border border-sky bg-white px-3 text-[15px] text-navy outline-none md:w-44 md:px-4"
+              className="ml-[10px] h-9 w-36 flex-none cursor-pointer border border-sky bg-white px-3 text-[15px] text-navy outline-none md:w-44 md:px-4"
             >
               <option value="">Sve vrste</option>
               {VRSTE.map((v) => (
@@ -236,9 +240,9 @@ export function SearchFeatured({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={S.placeholder}
-              className="h-11 min-w-0 flex-auto border-0 bg-transparent text-base text-navy outline-none placeholder:text-muted md:h-[46px]"
+              className="h-11 min-w-0 flex-auto border-0 bg-transparent text-base text-navy outline-none placeholder:font-normal placeholder:text-muted placeholder:[font-family:'Century_Gothic',CenturyGothic,AppleGothic,sans-serif] md:h-[46px]"
             />
-            <button type="submit" aria-label="Traži" className="btn-primary h-11 flex-none rounded-lg bg-[#3399cc] px-4 text-white md:h-[46px] md:px-6">
+            <button type="submit" aria-label="Traži" className="btn-primary h-11 flex-none bg-[#003366] px-4 text-white md:h-[46px] md:px-6">
               {/* lupa */}
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
@@ -246,15 +250,26 @@ export function SearchFeatured({
               </svg>
             </button>
           </form>
+          {/* pretraga na mapi: isti izgled kao "Detaljna pretraga", na širokim ekranima lijevo od trake */}
+          <Link
+            href="/mapa"
+            className="mt-2.5 flex h-11 items-center justify-center gap-2 whitespace-nowrap border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:w-fit lg:-order-1 lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="flex-none">
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <circle cx="12" cy="10" r="2.4" fill="currentColor" />
+            </svg>
+            Mapa
+          </Link>
           <Link
             href="/oglasi"
-            className="mt-2.5 flex h-11 items-center justify-center whitespace-nowrap rounded-lg border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:w-fit lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
+            className="mt-2.5 flex h-11 items-center justify-center whitespace-nowrap border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:w-fit lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
           >
             Detaljna pretraga
           </Link>
           </div>
           {done && (
-            <p className="m-0 mt-2.5 text-center text-[15px] text-[#333333]" aria-live="polite">
+            <p className="m-0 mt-2.5 text-center text-[15px] text-white" aria-live="polite">
               {n
                 ? `Za „${done}“: ${n} ${nekretnina(n)}.`
                 : `Za „${done}“ nema nekretnina. Probajte drugu riječ.`}{" "}
@@ -264,25 +279,26 @@ export function SearchFeatured({
                   setQ("");
                   setDone("");
                 }}
-                className="border-0 bg-transparent p-1 text-[15px] text-navy underline"
+                className="border-0 bg-transparent p-1 text-[15px] text-white underline"
               >
                 Poništi
               </button>
             </p>
           )}
           </div>
+          </div>
         </div>
       </section>
 
       {/* traka preko cijele širine: kategorije (children) pa izdvojene nekretnine na istoj svijetloplavoj podlozi */}
       {children}
-      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-2 border-b border-neutral-300 bg-neutral-200 pb-1 pt-0 md:gap-3 md:pb-5 md:pt-0">
-        <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-3 md:px-8 md:pt-5">
+      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-1 bg-[linear-gradient(to_bottom,transparent_15px,#003366_15px)] pb-[23px] pt-0 md:gap-1.5 md:pb-[23px]">
+        <div className="relative top-[10px] flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1.5 md:px-8 md:pt-2">
           {/* manji naslov bez kvadrata: 60% veličine naslova traka (24/34 px), normalne debljine */}
-          <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">
+          <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-white md:text-[20px]">
             {done || vrsta ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"}
           </h2>
-          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
+          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-white no-underline hover:underline">
             Svi oglasi ›
           </Link>
         </div>
@@ -291,8 +307,8 @@ export function SearchFeatured({
 
       {/* zadnje objavljeni oglasi: isti izgled kao izdvojene nekretnine, na bijeloj podlozi */}
       {novi.length > 0 && (
-        <section aria-label="Novi oglasi" className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-5">
-          <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-3 md:px-8 md:pt-5">
+        <section aria-label="Novi oglasi" className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-3">
+          <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1 md:px-8 md:pt-0">
             <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">Novi oglasi</h2>
             <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
               Svi oglasi ›

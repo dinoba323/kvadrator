@@ -4,8 +4,13 @@ import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
 import { EPIZODE } from "@/lib/tv";
 import { localize, MARKET_INFO, MARKETS, tr, type Market } from "@/lib/i18n";
+import { MONTAZNE_KUCE, NOVE_KUCE, type MontaznaKuca } from "@/lib/montazneKuce";
+import type { PhotoKey } from "@/lib/photos";
+import { NOVI_PROJEKTI, PROJEKT_STANOVI, type ProjektStan } from "@/lib/topProjekti";
 import { CatIcon } from "./CatIcon";
-import { RowHeading, ScrollRow } from "./ScrollRow";
+import { ProjektCard, type ProjektKartica } from "./ProjektCard";
+import { ProjektiFilter } from "./ProjektiFilter";
+import { BareRow, RowHeading, ScrollRow } from "./ScrollRow";
 
 const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
 
@@ -63,7 +68,7 @@ export function KvadratorTV({ m }: { m: Market }) {
 /** Mala traka Kvadrator TV-a pored brzih linkova na vrhu početne; kartice se prevlače vodoravno. */
 export function TvStrip({ m }: { m: Market }) {
   return (
-    <section aria-label="Kvadrator TV" className="flex h-full min-w-0 flex-col gap-2 rounded-lg border border-sky bg-white px-3 py-2.5 text-navy">
+    <section aria-label="Kvadrator TV" className="flex h-full min-w-0 flex-col gap-2 border border-sky bg-white px-3 py-2.5 text-navy">
       <div className="flex items-center justify-between gap-3">
         <span className="h-display text-[15px]">Kvadrator TV</span>
         <Link href="/tv" className="text-[13px] text-navy no-underline hover:underline">
@@ -75,7 +80,7 @@ export function TvStrip({ m }: { m: Market }) {
           <Link
             key={t.slug}
             href={`/tv/${t.slug}`}
-            className="relative flex aspect-square h-[130px] flex-none snap-start overflow-hidden rounded-md bg-navy text-white no-underline md:h-full"
+            className="relative flex aspect-square h-[130px] flex-none snap-start overflow-hidden bg-navy text-white no-underline md:h-full"
           >
             <Photo k={t.photo} alt="" />
             <span className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-[rgba(0,0,0,0.75)]" />
@@ -87,6 +92,116 @@ export function TvStrip({ m }: { m: Market }) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** 1 stan, 2–4 stana, 5 i više stanova (11–14 stanova). */
+function stanova(n: number) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "stan";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "stana";
+  return "stanova";
+}
+
+/** 1 model, 2–4 modela, 5 i više modela. */
+const modela = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "model" : "modela");
+
+/** "Zgrada uz Miljacku, Grbavica" -> naziv "Zgrada uz Miljacku" i lokacija "Grbavica". */
+function nazivILokacija(full: string) {
+  const i = full.indexOf(", ");
+  return i < 0 ? { title: full, loc: "" } : { title: full.slice(0, i), loc: full.slice(i + 2) };
+}
+
+/** Naslov trake ili bloka: mali naslov lijevo, opcionalni link desno. */
+function RowHead({ title, href, more, as: Tag = "h2" }: { title: string; href?: string; more?: string; as?: "h1" | "h2" }) {
+  return (
+    <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1 md:px-8 md:pt-0">
+      <Tag className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">{title}</Tag>
+      {href && more && (
+        <Link href={href} className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
+          {more} ›
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Traka s karticama projekata, iste visine i izgleda kao "Novi oglasi": fotografija preko cijele kartice,
+ * naziv i raspon cijena gore lijevo, a na dnu jedinice (stanovi ili modeli) koje se prevlače.
+ */
+function ProjektiRow({ title, href, more, items }: { title: string; href: string; more?: string; items: ProjektKartica[] }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-3">
+      <RowHead title={title} href={href} more={more} />
+      <BareRow label={title}>
+        {items.map((p) => (
+          <ProjektCard key={p.title} p={p} href={href} />
+        ))}
+      </BareRow>
+    </section>
+  );
+}
+
+const projektStanovi = (title: string, photo: PhotoKey, units: ProjektStan[]): ProjektKartica => ({
+  ...nazivILokacija(title),
+  photo,
+  units,
+  count: `${units.length} ${stanova(units.length)} u ovom projektu`,
+});
+
+/** Traka "Novogradnja – Top projekti": projekti sa stanovima u ponudi. */
+export function TopProjekti({ m }: { m: Market }) {
+  const H = localize(m, HOME2);
+  const stanovi = localize(m, PROJEKT_STANOVI);
+  // ključ tabele stanova je izvorni (nelokalizovani) naziv projekta
+  const items = H.novogradnja.map((p, i) => projektStanovi(p.title, p.photo, stanovi[HOME2.novogradnja[i].title] ?? []));
+  return <ProjektiRow title="Novogradnja – Top projekti" href="/novogradnja" more="Svi projekti" items={items} />;
+}
+
+const kucaKartica = (k: MontaznaKuca): ProjektKartica => ({
+  title: k.name,
+  loc: k.loc,
+  photo: k.photo,
+  units: k.modeli,
+  count: `${k.modeli.length} ${modela(k.modeli.length)} ove kuće`,
+});
+
+/** Traka "Montažne kuće": ogledna fotografija kuće, a na dnu različiti modeli (veličine) iste kuće. */
+export function MontazneKuce({ m }: { m: Market }) {
+  return <ProjektiRow title="Montažne kuće" href="/montazne-kuce" more="Svi modeli" items={localize(m, MONTAZNE_KUCE).map(kucaKartica)} />;
+}
+
+/**
+ * Raspored zasebne stranice rubrike (Novogradnja, Montažne kuće): red izdvojenih koji se prevlači,
+ * plava traka s naslovom, pa nove kartice u mreži s filterima lijevo.
+ */
+function RubrikaLanding(props: {
+  title: string;
+  href: string;
+  izdvojeniTitle: string;
+  noviTitle: string;
+  izdvojeni: ProjektKartica[];
+  novi: ProjektKartica[];
+  kind: "stanovi" | "modeli";
+}) {
+  return (
+    <main className="pb-12 md:pb-16">
+      <div className="pt-4 md:pt-6">
+        <ProjektiRow title={props.izdvojeniTitle} href={props.href} items={props.izdvojeni} />
+      </div>
+      {/* naslov na plavoj podlozi (iste boje kao okvir pretrage na početnoj), između izdvojenih i novih */}
+      <div className="max-w-[1920px] px-4 pb-2 pt-3 md:px-8 md:pb-3 md:pt-4">
+        <div className="bg-[#3399cc] px-5 py-2.5 text-white md:px-8 md:py-3">
+          <h1 className="h-display m-0 text-[28px] leading-[1.15] md:text-[40px]">{props.title}</h1>
+        </div>
+      </div>
+      <section aria-label={props.noviTitle} className="flex flex-col gap-2 pt-2 md:gap-3 md:pt-3">
+        <RowHead title={props.noviTitle} />
+        {/* filteri lijevo, mreža kartica desno */}
+        <ProjektiFilter items={props.novi} href={props.href} kind={props.kind} />
+      </section>
+    </main>
   );
 }
 
@@ -103,54 +218,32 @@ function PageHeading({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-/** Stranica /novogradnja: projekti u izgradnji u mreži kartica. */
+/**
+ * Stranica /novogradnja: naslov, prvi red "Izdvojeni projekti" (traka koja se prevlači, kao na početnoj),
+ * pa "Novi projekti" u mreži istih kartica.
+ */
 export function Novogradnja({ m }: { m: Market }) {
   const H = localize(m, HOME2);
+  const stanovi = localize(m, PROJEKT_STANOVI);
+  const izdvojeni = H.novogradnja.map((p, i) => projektStanovi(p.title, p.photo, stanovi[HOME2.novogradnja[i].title] ?? []));
+  const novi = localize(m, NOVI_PROJEKTI).map((p) => projektStanovi(p.title, p.photo, p.stanovi));
   return (
-    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
-      <PageHeading title="Novogradnja" sub="Stanovi u izgradnji, s rokom useljenja." />
-      <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-4 p-0 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] md:gap-6">
-        {H.novogradnja.map((n) => (
-          <li key={n.title} className="flex flex-col gap-2 text-navy">
-            <div className="relative aspect-square overflow-hidden rounded-lg">
-              <Photo k={n.photo} alt={n.title} />
-              <span className="absolute left-0 top-0">
-                <Pill>{n.status}</Pill>
-              </span>
-            </div>
-            <h2 className="h-display m-0 text-base leading-[1.3]">{n.title}</h2>
-            <span className="text-sm text-ink">{n.facts}</span>
-            <span className="text-sm text-muted">{n.date}</span>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <RubrikaLanding title="Novogradnja" href="/novogradnja" izdvojeniTitle="Izdvojeni projekti" noviTitle="Novi projekti" izdvojeni={izdvojeni} novi={novi} kind="stanovi" />
   );
 }
 
-/** Stranica /montazne-kuce: modeli kuća s cijenom po kvadratu u mreži kartica. */
+/** Stranica /montazne-kuce: isti raspored kao Novogradnja, s montažnim kućama i njihovim modelima. */
 export function Montazne({ m }: { m: Market }) {
-  const H = localize(m, HOME2);
   return (
-    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
-      <PageHeading title="Montažne kuće" sub="Modeli kuća s cijenom po kvadratu." />
-      <ul className="m-0 mt-6 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] md:gap-6">
-        {H.montazne.map((mo) => {
-          const c = COLORS[mo.icon];
-          return (
-            <li key={mo.name} className="flex flex-col gap-2 rounded-lg p-[18px] text-navy" style={{ background: c.t }}>
-              <span className="flex h-[110px] items-center justify-center md:h-[130px]">
-                <CatIcon id={mo.icon} height={110} />
-              </span>
-              <h2 className="h-display m-0 text-base">{mo.name}</h2>
-              <span className="text-sm text-ink">{mo.facts}</span>
-              <span className="h-display text-base" style={{ color: c.d }}>{mo.price}</span>
-              <span className="text-[13px] text-muted">{mo.note}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </main>
+    <RubrikaLanding
+      title="Montažne kuće"
+      href="/montazne-kuce"
+      izdvojeniTitle="Izdvojene kuće"
+      noviTitle="Nove kuće"
+      izdvojeni={localize(m, MONTAZNE_KUCE).map(kucaKartica)}
+      novi={localize(m, NOVE_KUCE).map(kucaKartica)}
+      kind="modeli"
+    />
   );
 }
 
@@ -187,6 +280,7 @@ export function Znanje({ m }: { m: Market }) {
     <ScrollRow
       id="znanje"
       label="Zanimljivosti i znanje"
+      className="!pt-3 md:!pt-[22px]"
       heading={<RowHeading title="Zanimljivosti i znanje" sub="Kratko o dokumentima, kvadraturi i troškovima." />}
       more={{ href: "#znanje", text: "Svi tekstovi" }}
     >

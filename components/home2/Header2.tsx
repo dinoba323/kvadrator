@@ -26,7 +26,7 @@ export function Header2() {
   return (
     <header className="sticky top-0 z-20 border-b border-sky bg-white md:static md:border-b-0">
       <div className="relative flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
-        <Link href="/" aria-label="Kvadrator – početna" className="mr-auto flex no-underline md:mr-0">
+        <Link href="/" aria-label="Kvadrator – početna" className="mr-auto flex no-underline md:ml-[50px] md:mr-0">
           <span className="md:hidden">
             <Logo height={30} />
           </span>
@@ -49,7 +49,7 @@ export function Header2() {
             Prijava
           </a>
         </span>
-        <a href="#" className="btn-primary min-h-11 rounded-lg bg-[#3399cc] px-3.5 font-normal text-sm md:px-[22px] md:text-[15px]">
+        <a href="#" className="btn-primary min-h-11 bg-[#003366] px-3.5 font-normal text-sm md:px-[22px] md:text-[15px]">
           Objavi oglas
         </a>
         <details className="relative md:hidden">

@@ -6,7 +6,7 @@ import { isMarket } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Montažne kuće",
-  description: "Modeli montažnih kuća s cijenom po kvadratu.",
+  description: "Montažne kuće i njihovi modeli na jednom mjestu.",
 };
 
 export default async function MontazneKucePage({ params }: PageProps<"/[m]/montazne-kuce">) {
