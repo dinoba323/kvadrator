@@ -7,9 +7,9 @@ import { UnitStrip } from "./UnitStrip";
 export type ProjektKartica = { title: string; loc: string; photo: PhotoKey; units: ProjektStan[]; count: string };
 
 /** Kartica projekta (fotografija preko cijele kartice, naziv i lokacija gore lijevo, jedinice na dnu). */
-export function ProjektCard({ p, href, className = "w-[280px] md:w-[360px]" }: { p: ProjektKartica; href: string; className?: string }) {
+export function ProjektCard({ p, href, className = "w-[196px] md:w-[252px]" }: { p: ProjektKartica; href: string; className?: string }) {
   return (
-    <article className={`relative h-[253px] overflow-hidden bg-navy text-white md:h-[300px] ${className}`}>
+    <article className={`relative h-[177px] overflow-hidden bg-navy text-white md:h-[190px] ${className}`}>
       {/* tamni prelaz gore za naziv, dolje za jedinice */}
       <Photo k={p.photo} alt={p.title} />
       <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.6)_0%,transparent_32%,transparent_50%,rgba(0,0,0,0.8)_100%)]" />
