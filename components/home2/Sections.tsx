@@ -190,10 +190,10 @@ function RubrikaLanding(props: {
       <div className="pt-4 md:pt-6">
         <ProjektiRow title={props.izdvojeniTitle} href={props.href} items={props.izdvojeni} />
       </div>
-      {/* naslov na plavoj podlozi (iste boje kao okvir pretrage na početnoj), između izdvojenih i novih */}
+      {/* naslov u tankom zlatnom okviru na krem podlozi, isti stil kao okvir izdvojenih nekretnina na početnoj */}
       <div className="max-w-[1920px] px-4 pb-2 pt-3 md:px-8 md:pb-3 md:pt-4">
-        <div className="bg-[#3399cc] px-5 py-2.5 text-white md:px-8 md:py-3">
-          <h1 className="h-display m-0 text-[28px] leading-[1.15] md:text-[40px]">{props.title}</h1>
+        <div className="border border-[#c9a659] bg-[#fdf9ef] px-4 py-2 shadow-[0_2px_12px_rgba(201,166,89,0.18)] md:px-6 md:py-2.5">
+          <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">{props.title}</h1>
         </div>
       </div>
       <section aria-label={props.noviTitle} className="flex flex-col gap-2 pt-2 md:gap-3 md:pt-3">

@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
 import { RegionSelect } from "./RegionSelect";
 
-const NAV = [
+export const NAV = [
   { href: "/novogradnja", label: "Novogradnja" },
   { href: "/montazne-kuce", label: "Montažne kuće" },
   { href: "/javne-prodaje", label: "Aukcije" },
@@ -21,12 +21,15 @@ function IconBadge({ href, label, count, children }: { href: string; label: stri
   );
 }
 
-/** Zaglavlje nove početne: na računaru logo, regija i radnje; na mobitelu logo, objava i izbornik s menijem. */
-export function Header2() {
+/**
+ * Zaglavlje nove početne: na računaru logo, regija i radnje; na mobitelu logo, objava i izbornik s menijem.
+ * `centered`: na mobitelu samo centriran logo (početna, gdje su radnje u donjoj traci).
+ */
+export function Header2({ centered = false }: { centered?: boolean }) {
   return (
     <header className="sticky top-0 z-20 border-b border-sky bg-white md:static md:border-b-0">
       <div className="relative flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
-        <Link href="/" aria-label="Kvadrator – početna" className="mr-auto flex no-underline md:ml-[50px] md:mr-0">
+        <Link href="/" aria-label="Kvadrator – početna" className={`${centered ? "mx-auto" : "mr-auto"} flex no-underline md:ml-[50px] md:mr-0`}>
           <span className="md:hidden">
             <Logo height={30} />
           </span>
@@ -49,9 +52,10 @@ export function Header2() {
             Prijava
           </a>
         </span>
-        <a href="#" className="btn-primary min-h-11 bg-[#003366] px-3.5 font-normal text-sm md:px-[22px] md:text-[15px]">
+        <a href="#" className={`btn-primary min-h-11 bg-[#003366] px-3.5${centered ? " max-md:!hidden" : ""} font-normal text-sm md:px-[22px] md:text-[15px]`}>
           Objavi oglas
         </a>
+        {!centered && (
         <details className="relative md:hidden">
           <summary aria-label="Izbornik" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center bg-ice [&::-webkit-details-marker]:hidden">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -66,6 +70,7 @@ export function Header2() {
             ))}
           </nav>
         </details>
+        )}
       </div>
     </header>
   );

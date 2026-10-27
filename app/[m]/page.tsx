@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Categories } from "@/components/home2/Categories";
 import { Header2 } from "@/components/home2/Header2";
+import { MobileNav } from "@/components/home2/MobileNav";
 import { SearchFeatured, type Gallery, type NewListing } from "@/components/home2/SearchFeatured";
 import { Footer2, MontazneKuce, TopProjekti, TvStrip, Regije, Znanje } from "@/components/home2/Sections";
 import { HOME2 } from "@/lib/home2";
@@ -44,7 +45,7 @@ export default async function Home({ params }: PageProps<"/[m]">) {
   if (!isMarket(m)) notFound();
   return (
     <div className="bg-white text-navy">
-      <Header2 />
+      <Header2 centered />
       <main>
         <SearchFeatured m={m} gallery={GALLERY} novi={localize(m, NOVI)}>
           <Categories m={m} />
@@ -61,6 +62,7 @@ export default async function Home({ params }: PageProps<"/[m]">) {
         <Regije m={m} />
       </main>
       <Footer2 m={m} />
+      <MobileNav />
     </div>
   );
 }
