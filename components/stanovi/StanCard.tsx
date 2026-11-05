@@ -3,19 +3,37 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
-import { prije, type Stan } from "@/lib/stanovi";
+import type { PhotoKey } from "@/lib/photos";
+import { prije } from "@/lib/stanovi";
+import { useTr } from "@/lib/useTrziste";
 
 const arrowBtn =
   "absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-white/90 text-navy opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity focus:opacity-100 group-hover/photo:opacity-100 disabled:hidden";
 
+/** Podaci kartice: stan s /stanovi ili oglas s landing stranice druge kategorije. */
+export type KarticaOglasa = {
+  slug: string;
+  title: string;
+  loc: string;
+  vrsta: string;
+  m2: number;
+  /** prikaz površine kad m² nije prirodna mjera, npr. "2,4 ha" */
+  povrsina?: string;
+  price: string;
+  oldPrice?: string;
+  dana: number;
+  photos: PhotoKey[];
+};
+
 /**
- * Kartica stana: fotografija koja se prevlače (brojač "1 / 3", srce za spremanje), naslov,
+ * Kartica stana (i oglasa ostalih kategorija): fotografija koja se prevlače (brojač "1 / 3", srce za spremanje), naslov,
  * cijena (stara precrtana ako je snižena) s površinom desno, pa lokacija i vrijeme objave.
  */
-export function StanCard({ x }: { x: Stan }) {
+export function StanCard({ x }: { x: KarticaOglasa }) {
   const strip = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
   const [saved, setSaved] = useState(false);
+  const t = useTr();
   const href = `/oglas/${x.slug}`;
   const n = x.photos.length;
 
@@ -68,7 +86,7 @@ export function StanCard({ x }: { x: Stan }) {
         <span className="flex items-baseline gap-2.5">
           {x.oldPrice && <s className="text-[13px] text-muted">{x.oldPrice}</s>}
           <span className="h-display text-[19px] text-navy md:text-[20px]">{x.price}</span>
-          <span className="h-display ml-auto flex-none text-[14px]">{x.m2} m²</span>
+          <span className="h-display ml-auto flex-none text-[14px]">{x.povrsina ?? `${x.m2.toLocaleString("de-DE")} m²`}</span>
         </span>
         <span className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-[13px] text-muted">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -83,7 +101,7 @@ export function StanCard({ x }: { x: Stan }) {
               <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
               <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            {prije(x.dana)}
+            {t(prije(x.dana))}
           </span>
         </span>
       </Link>

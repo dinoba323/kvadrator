@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Header2 } from "@/components/home2/Header2";
 import { Footer2 } from "@/components/home2/Sections";
 import { StanoviLanding } from "@/components/stanovi/StanoviLanding";
+import { demoStanovi } from "@/lib/demoOglasi";
 import { isMarket, tr } from "@/lib/i18n";
+import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 import { STANOVI } from "@/lib/stanovi";
 
 export const metadata: Metadata = {
@@ -27,13 +29,20 @@ export default async function StanoviPage({ params }: PageProps<"/[m]/stanovi">)
         </div>
         {/* prevode se samo tekstovi i cijene; tip stana, pogodnosti i fotografije ostaju isti zbog filtera */}
         <StanoviLanding
-          items={STANOVI.map((x) => ({
-            ...x,
-            title: tr(m, x.title),
-            loc: tr(m, x.loc),
-            price: tr(m, x.price),
-            oldPrice: x.oldPrice && tr(m, x.oldPrice),
-          }))}
+          regije={regijeTrzista(m)}
+          items={[
+            ...STANOVI.map((x) => ({
+              ...x,
+              title: tr(m, x.title),
+              loc: tr(m, x.loc),
+              // regija i mjesto iz tabele lokacija države (za filter)
+              ...lokacijaOglasa(m, tr(m, x.loc)),
+              price: tr(m, x.price),
+              oldPrice: x.oldPrice && tr(m, x.oldPrice),
+            })),
+            // demo stan u svakom mjestu države (već imaju regiju i mjesto; bez premještanja, samo jezik i valuta)
+            ...demoStanovi(m).map((x) => ({ ...x, title: tr(m, x.title, { premjesti: false }), price: tr(m, x.price, { premjesti: false }) })),
+          ]}
         />
       </main>
       <Footer2 m={m} />

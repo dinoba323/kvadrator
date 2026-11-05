@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/LokacijaFilter";
+import type { RegijaMjesta } from "@/lib/lokacija";
 import { ProjektCard, type ProjektKartica } from "./ProjektCard";
 
 const SOBE = [
@@ -53,28 +55,27 @@ const chip = (on: boolean) =>
   `cursor-pointer border px-3 py-1.5 text-[14px] ${on ? "border-navy bg-navy text-white" : "border-sky bg-white text-[#333333] hover:border-navy"}`;
 
 /**
- * Mreža projekata s trakom filtera lijevo (na mobitelu iznad, sklopljena): lokacija, broj soba i površina.
+ * Mreža projekata s trakom filtera lijevo (na mobitelu iznad, sklopljena): regija i mjesto, broj soba i površina.
  * Projekat ostaje ako ima bar jedan stan koji odgovara filterima; na kartici se tada vide samo ti stanovi.
  */
-export function ProjektiFilter({ items, href, kind = "stanovi" }: { items: ProjektKartica[]; href: string; kind?: keyof typeof VRSTA }) {
+export function ProjektiFilter({ items, href, kind = "stanovi", regije }: { items: ProjektKartica[]; href: string; kind?: keyof typeof VRSTA; regije: RegijaMjesta[] }) {
   const V = VRSTA[kind];
-  const lokacije = [...new Set(items.map((p) => p.loc))].sort((a, b) => a.localeCompare(b, "bs"));
-  const [loc, setLoc] = useState<string[]>([]);
+  const lok = useLokacijaFilter();
   const [sobe, setSobe] = useState<string[]>([]);
   const [od, setOd] = useState("");
   const [doM2, setDoM2] = useState("");
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  const aktivno = loc.length + sobe.length + (od ? 1 : 0) + (doM2 ? 1 : 0);
+  const aktivno = lok.aktivno + sobe.length + (od ? 1 : 0) + (doM2 ? 1 : 0);
   const ponisti = () => {
-    setLoc([]);
+    lok.ponisti();
     setSobe([]);
     setOd("");
     setDoM2("");
   };
 
   const shown = items
-    .filter((p) => !loc.length || loc.includes(p.loc))
+    .filter((p) => lok.odgovara(p))
     .map((p) => {
       const units = p.units.filter((u) => {
         const n = broj(u.sobe);
@@ -91,15 +92,7 @@ export function ProjektiFilter({ items, href, kind = "stanovi" }: { items: Proje
   // filteri se crtaju dvaput (traka na računaru, sklopivi blok na mobitelu), pa id polja dobija prefiks
   const filteri = (pre: string) => (
     <div className="flex flex-col gap-5">
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="h-display mb-2 p-0 text-[15px] text-navy">Lokacija</legend>
-        {lokacije.map((l) => (
-          <label key={l} className="flex cursor-pointer items-center gap-2 text-[14px] text-[#333333]">
-            <input type="checkbox" checked={loc.includes(l)} onChange={() => toggle(loc, setLoc, l)} className="h-4 w-4 accent-[#003366]" />
-            {l}
-          </label>
-        ))}
-      </fieldset>
+      <LokacijaFilter pre={pre} regije={regije} items={items} f={lok} />
       {V.sobe && (
       <fieldset className="m-0 border-0 p-0">
         <legend className="h-display mb-2 p-0 text-[15px] text-navy">Broj soba</legend>

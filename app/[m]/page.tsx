@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { Categories } from "@/components/home2/Categories";
 import { Header2 } from "@/components/home2/Header2";
-import { MobileNav } from "@/components/home2/MobileNav";
 import { SearchFeatured, type Gallery, type NewListing } from "@/components/home2/SearchFeatured";
 import { Footer2, MontazneKuce, TopProjekti, TvStrip, Regije, Znanje } from "@/components/home2/Sections";
 import { HOME2 } from "@/lib/home2";
@@ -62,7 +61,6 @@ export default async function Home({ params }: PageProps<"/[m]">) {
         <Regije m={m} />
       </main>
       <Footer2 m={m} />
-      <MobileNav />
     </div>
   );
 }

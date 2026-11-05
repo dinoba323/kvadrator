@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat, Questrial } from "next/font/google";
 import { notFound } from "next/navigation";
+import { MobileNav } from "@/components/home2/MobileNav";
 import { isMarket, MARKET_INFO, MARKETS } from "@/lib/i18n";
 import "../globals.css";
 
@@ -34,7 +35,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[m]
   if (!isMarket(m)) notFound();
   return (
     <html lang={MARKET_INFO[m].htmlLang} className={`${questrial.variable} ${montserrat.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* donja traka na mobitelu, na svim stranicama */}
+        <MobileNav m={m} />
+      </body>
     </html>
   );
 }

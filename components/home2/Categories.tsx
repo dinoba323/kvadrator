@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { HOME2 } from "@/lib/home2";
 import { localize, type Market } from "@/lib/i18n";
+import { KATEGORIJA_PATH } from "@/lib/kategorije";
 import { CatIcon } from "./CatIcon";
 
-/** Kategorije koje imaju vlastitu stranicu. */
-const STRANICE: Partial<Record<string, string>> = { stanovi: "/stanovi", luksuzne: "/luksuzne-nekretnine" };
+/** Svaka kategorija ima vlastitu landing stranicu (stanovi i luksuzne svoje, ostale iz lib/kategorije.ts). */
+const STRANICE: Partial<Record<string, string>> = { stanovi: "/stanovi", luksuzne: "/luksuzne-nekretnine", ...KATEGORIJA_PATH };
 
 const dugme =
   "lift relative flex aspect-square w-full flex-none flex-col items-center justify-center gap-0.5 bg-white p-0.5 md:p-1 text-center shadow-[0_3px_10px_rgba(0,51,102,0.16)] text-[#333333] no-underline md:aspect-[10/7] md:w-[calc((100%-80px)/11*0.7)]";
@@ -63,7 +64,7 @@ const RUBRIKE = [
 /**
  * Sve kategorije u jednom kompaktnom redu iznad izdvojenih nekretnina.
  * Na mobitelu su u dva reda po sedam, s rubrikama (novogradnja, montažne kuće, javne prodaje) na početku;
- * klik otvara primjer oglasa u novoj kartici.
+ * klik otvara landing stranicu kategorije.
  */
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);

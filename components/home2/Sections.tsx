@@ -4,6 +4,7 @@ import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
 import { EPIZODE } from "@/lib/tv";
 import { localize, MARKET_INFO, MARKETS, tr, type Market } from "@/lib/i18n";
+import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 import { MONTAZNE_KUCE, NOVE_KUCE, type MontaznaKuca } from "@/lib/montazneKuce";
 import type { PhotoKey } from "@/lib/photos";
 import { NOVI_PROJEKTI, PROJEKT_STANOVI, type ProjektStan } from "@/lib/topProjekti";
@@ -184,6 +185,7 @@ function RubrikaLanding(props: {
   izdvojeni: ProjektKartica[];
   novi: ProjektKartica[];
   kind: "stanovi" | "modeli";
+  m: Market;
 }) {
   return (
     <main className="pb-12 md:pb-16">
@@ -199,7 +201,8 @@ function RubrikaLanding(props: {
       <section aria-label={props.noviTitle} className="flex flex-col gap-2 pt-2 md:gap-3 md:pt-3">
         <RowHead title={props.noviTitle} />
         {/* filteri lijevo, mreža kartica desno */}
-        <ProjektiFilter items={props.novi} href={props.href} kind={props.kind} />
+        {/* regija i mjesto iz tabele lokacija države odabrane na vrhu stranice */}
+        <ProjektiFilter items={props.novi.map((p) => ({ ...p, ...lokacijaOglasa(props.m, p.loc) }))} regije={regijeTrzista(props.m)} href={props.href} kind={props.kind} />
       </section>
     </main>
   );
@@ -228,7 +231,7 @@ export function Novogradnja({ m }: { m: Market }) {
   const izdvojeni = H.novogradnja.map((p, i) => projektStanovi(p.title, p.photo, stanovi[HOME2.novogradnja[i].title] ?? []));
   const novi = localize(m, NOVI_PROJEKTI).map((p) => projektStanovi(p.title, p.photo, p.stanovi));
   return (
-    <RubrikaLanding title="Novogradnja" href="/novogradnja" izdvojeniTitle="Izdvojeni projekti" noviTitle="Novi projekti" izdvojeni={izdvojeni} novi={novi} kind="stanovi" />
+    <RubrikaLanding title="Novogradnja" href="/novogradnja" izdvojeniTitle="Izdvojeni projekti" noviTitle="Novi projekti" izdvojeni={izdvojeni} novi={novi} kind="stanovi" m={m} />
   );
 }
 
@@ -243,6 +246,7 @@ export function Montazne({ m }: { m: Market }) {
       izdvojeni={localize(m, MONTAZNE_KUCE).map(kucaKartica)}
       novi={localize(m, NOVE_KUCE).map(kucaKartica)}
       kind="modeli"
+      m={m}
     />
   );
 }

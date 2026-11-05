@@ -176,8 +176,8 @@ export function OglasView2({ oglas, m }: { oglas: Oglas; m: Market }) {
         </div>
       </main>
 
-      {/* mobitel: cijena i poziv uvijek pri ruci */}
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-sky bg-white px-4 py-2.5 md:hidden">
+      {/* mobitel: cijena i poziv uvijek pri ruci, odmah iznad donje plave trake (MobileNav, 51 px) */}
+      <div className="fixed inset-x-0 bottom-[calc(51px+env(safe-area-inset-bottom))] z-20 flex items-center gap-2 border-t border-sky bg-white px-4 py-2.5 md:hidden">
         <span className="h-display mr-auto min-w-0 truncate bg-sun px-2.5 py-1.5 text-lg leading-none">{oglas.price.main}</span>
         <a href={`tel:${oglas.advertiser.phone.replace(/\s/g, "")}`} className="btn-primary min-h-11 px-4 text-[15px]">
           Pozovi

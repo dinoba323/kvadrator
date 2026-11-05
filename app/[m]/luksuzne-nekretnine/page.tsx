@@ -4,6 +4,7 @@ import { Header2 } from "@/components/home2/Header2";
 import { Footer2 } from "@/components/home2/Sections";
 import { LuksuzneLanding } from "@/components/luksuzne/LuksuzneLanding";
 import { isMarket, tr } from "@/lib/i18n";
+import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 import { LUKSUZNE } from "@/lib/luksuzne";
 
 export const metadata: Metadata = {
@@ -27,10 +28,13 @@ export default async function LuksuznePage({ params }: PageProps<"/[m]/luksuzne-
         </div>
         {/* prevode se samo tekstovi i cijene; ključevi fotografija i nazivi pogodnosti ostaju isti zbog filtera */}
         <LuksuzneLanding
+          regije={regijeTrzista(m)}
           items={LUKSUZNE.map((x) => ({
             ...x,
             title: tr(m, x.title),
             loc: tr(m, x.loc),
+            // regija i mjesto iz tabele lokacija države (za filter)
+            ...lokacijaOglasa(m, tr(m, x.loc)),
             desc: tr(m, x.desc),
             price: tr(m, x.price),
             oldPrice: x.oldPrice && tr(m, x.oldPrice),

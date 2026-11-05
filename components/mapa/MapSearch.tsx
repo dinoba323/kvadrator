@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useTr } from "@/lib/useTrziste";
 import type { Map as LMap, Marker } from "leaflet";
 import { Photo } from "@/components/Photo";
 import type { MapListing } from "@/lib/mapa";
@@ -22,6 +23,7 @@ function pinHtml(price: string, active: boolean) {
  * Pomjeranje ili zumiranje mape osvježava listu; prelazak mišem preko kartice označi oglas na mapi.
  */
 export function MapSearch({ items }: { items: MapListing[] }) {
+  const t = useTr();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
@@ -152,7 +154,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
               </Link>
             </li>
           ))}
-          {list.length === 0 && <li className="col-span-2 py-8 text-center text-[15px] text-muted">Nema oglasa u ovom dijelu mape. Pomjerite ili umanjite mapu.</li>}
+          {list.length === 0 && <li className="col-span-2 py-8 text-center text-[15px] text-muted">{t("Nema oglasa u ovom dijelu mape. Pomjerite ili umanjite mapu.")}</li>}
         </ul>
       </section>
       <div className="relative order-1 h-[55vh] md:order-2 md:h-auto md:flex-1">

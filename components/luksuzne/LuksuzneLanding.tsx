@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { CheckGroup, legend } from "@/components/filteri/CheckGroup";
+import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/LokacijaFilter";
+import type { Lokacija, RegijaMjesta } from "@/lib/lokacija";
 import { POGODNOSTI, type Luksuzna } from "@/lib/luksuzne";
+import { useTr } from "@/lib/useTrziste";
 import { LuksuznaCard } from "./LuksuznaCard";
 
 const VRSTE = ["Sve", "Prodaja", "Najam"] as const;
@@ -22,28 +25,28 @@ function nekretnina(n: number) {
 }
 
 /**
- * Stranica luksuznih nekretnina: traka s filterima lijevo (vrsta oglasa, lokacija, etaže, kvadratura,
+ * Stranica luksuznih nekretnina: traka s filterima lijevo (vrsta oglasa, regija i mjesto, etaže, kvadratura,
  * spavaće sobe, kupatila, pogodnosti), a desno velike kartice s fotografijama koje se prevlače.
  */
-export function LuksuzneLanding({ items }: { items: Luksuzna[] }) {
-  const lokacije = [...new Set(items.map((x) => x.loc))].sort((a, b) => a.localeCompare(b, "bs"));
+export function LuksuzneLanding({ items, regije }: { items: (Luksuzna & Lokacija)[]; regije: RegijaMjesta[] }) {
   const [vrsta, setVrsta] = useState<(typeof VRSTE)[number]>("Sve");
-  const [lok, setLok] = useState("");
+  const lok = useLokacijaFilter();
   const [etaze, setEtaze] = useState("");
   const [minM2, setMinM2] = useState("");
   const [maxM2, setMaxM2] = useState("");
   const [sobe, setSobe] = useState<string[]>([]);
   const [kupatila, setKupatila] = useState<string[]>([]);
   const [pog, setPog] = useState<string[]>([]);
+  const t = useTr();
 
   const toggle = (list: string[], set: (v: string[]) => void) => (v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const nivoi = (x: Luksuzna) => (x.etaze >= 3 ? "3" : String(x.etaze));
   const bucket = (n: number) => (n >= 6 ? "6+" : String(n));
 
-  const aktivno = (vrsta !== "Sve" ? 1 : 0) + (lok ? 1 : 0) + (etaze ? 1 : 0) + (minM2 ? 1 : 0) + (maxM2 ? 1 : 0) + sobe.length + kupatila.length + pog.length;
+  const aktivno = (vrsta !== "Sve" ? 1 : 0) + lok.aktivno + (etaze ? 1 : 0) + (minM2 ? 1 : 0) + (maxM2 ? 1 : 0) + sobe.length + kupatila.length + pog.length;
   const ponisti = () => {
     setVrsta("Sve");
-    setLok("");
+    lok.ponisti();
     setEtaze("");
     setMinM2("");
     setMaxM2("");
@@ -55,7 +58,7 @@ export function LuksuzneLanding({ items }: { items: Luksuzna[] }) {
   const shown = items.filter(
     (x) =>
       (vrsta === "Sve" || x.vrsta === vrsta) &&
-      (!lok || x.loc === lok) &&
+      lok.odgovara(x) &&
       (!etaze || nivoi(x) === etaze) &&
       (!minM2 || x.m2 >= Number(minM2)) &&
       (!maxM2 || x.m2 <= Number(maxM2)) &&
@@ -86,18 +89,8 @@ export function LuksuzneLanding({ items }: { items: Luksuzna[] }) {
           ))}
         </div>
       </fieldset>
-      <div className="border-t border-neutral-200 pt-5">
-        <label htmlFor={`${pre}-lok`} className={`${legend} block`}>
-          Lokacija
-        </label>
-        <select id={`${pre}-lok`} value={lok} onChange={(e) => setLok(e.target.value)} className={`${field} cursor-pointer`}>
-          <option value="">Sve lokacije</option>
-          {lokacije.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
+      <div className="flex flex-col gap-4 border-t border-neutral-200 pt-5">
+        <LokacijaFilter pre={pre} regije={regije} items={items} f={lok} />
       </div>
       <div className="border-t border-neutral-200 pt-5">
         <label htmlFor={`${pre}-etaze`} className={`${legend} block`}>
@@ -124,9 +117,9 @@ export function LuksuzneLanding({ items }: { items: Luksuzna[] }) {
           </label>
         </div>
       </fieldset>
-      <CheckGroup title="Spavaće sobe" options={sobeOpts} sel={sobe} toggle={toggle(sobe, setSobe)} count={(o) => items.filter((x) => bucket(x.sobe) === o).length} />
-      <CheckGroup title="Kupatila" options={kupatilaOpts} sel={kupatila} toggle={toggle(kupatila, setKupatila)} count={(o) => items.filter((x) => bucket(x.kupatila) === o).length} />
-      <CheckGroup title="Pogodnosti" options={POGODNOSTI} sel={pog} toggle={toggle(pog, setPog)} count={(o) => items.filter((x) => x.pogodnosti.includes(o)).length} />
+      <CheckGroup label={t} title="Spavaće sobe" options={sobeOpts} sel={sobe} toggle={toggle(sobe, setSobe)} count={(o) => items.filter((x) => bucket(x.sobe) === o).length} />
+      <CheckGroup label={t} title={t("Kupatila")} options={kupatilaOpts} sel={kupatila} toggle={toggle(kupatila, setKupatila)} count={(o) => items.filter((x) => bucket(x.kupatila) === o).length} />
+      <CheckGroup label={t} title="Pogodnosti" options={POGODNOSTI} sel={pog} toggle={toggle(pog, setPog)} count={(o) => items.filter((x) => x.pogodnosti.includes(o)).length} />
       {aktivno > 0 && (
         <button type="button" onClick={ponisti} className="self-start border-0 bg-transparent p-0 text-[14px] text-navy underline">
           Poništi filtere

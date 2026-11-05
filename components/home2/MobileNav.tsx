@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mark, NAVY, WHITE } from "@/components/brand/icons";
+import { isMarket, tr, type Market } from "@/lib/i18n";
 import { NAV } from "./Header2";
 
 const ikona = { viewBox: "0 0 24 24", width: 19, height: 19, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -13,9 +17,14 @@ function Broj({ n }: { n: number }) {
 /**
  * Fiksna svijetloplava traka na dnu ekrana na mobitelu (kao u aplikaciji), s bijelim ikonama:
  * Početna (znak Kvadratora), Poruke, Objavi, Spašeno i Opcije.
+ * Prisutna je na svim stranicama (app/[m]/layout.tsx); "Početna" je istaknuta samo na početnoj.
  * Na računaru je nema, jer su te radnje u zaglavlju.
  */
-export function MobileNav() {
+export function MobileNav({ m }: { m: Market }) {
+  const pathname = usePathname();
+  // početna: "/" ili "/ba", "/hr"… (adresa s oznakom tržišta)
+  const dijelovi = pathname.split("/").filter(Boolean);
+  const pocetna = dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0]));
   return (
     <>
       {/* razmak da traka ne prekrije kraj stranice */}
@@ -24,10 +33,10 @@ export function MobileNav() {
         aria-label="Brza navigacija"
         className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(51px+env(safe-area-inset-bottom))] items-stretch bg-[#3399cc] pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_16px_rgba(0,51,102,0.12)] md:hidden"
       >
-        <Link href="/" aria-current="page" className={stavka}>
+        <Link href="/" aria-current={pocetna ? "page" : undefined} className={stavka}>
           {/* znak Kvadratora: bijeli zidovi, tamnoplavi pod */}
           <Mark height={19} width={18} colors={[WHITE, WHITE, NAVY]} />
-          <span className="font-bold">Početna</span>
+          <span className={pocetna ? "font-bold" : undefined}>Početna</span>
         </Link>
         <a href="#" aria-label="Poruke, 1 nova" className={stavka}>
           <svg {...ikona}>
@@ -45,12 +54,12 @@ export function MobileNav() {
           </span>
           Objavi
         </a>
-        <a href="#" aria-label="Spašeno, 3 nekretnine" className={stavka}>
+        <a href="#" aria-label={tr(m, "Spašeno, 3 nekretnine")} className={stavka}>
           <svg {...ikona}>
             <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
           </svg>
           <Broj n={3} />
-          Spašeno
+          {tr(m, "Spašeno")}
         </a>
         {/* opcije otvaraju meni prema gore: rubrike i prijava */}
         <details className="group relative flex flex-1">

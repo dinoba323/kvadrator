@@ -4,7 +4,7 @@ import type { PhotoKey } from "@/lib/photos";
 import type { ProjektStan } from "@/lib/topProjekti";
 import { UnitStrip } from "./UnitStrip";
 
-export type ProjektKartica = { title: string; loc: string; photo: PhotoKey; units: ProjektStan[]; count: string };
+export type ProjektKartica = { title: string; loc: string; photo: PhotoKey; units: ProjektStan[]; count: string; regija?: string; mjesto?: string };
 
 /** Kartica projekta (fotografija preko cijele kartice, naziv i lokacija gore lijevo, jedinice na dnu). */
 export function ProjektCard({ p, href, className = "w-[196px] md:w-[252px]" }: { p: ProjektKartica; href: string; className?: string }) {

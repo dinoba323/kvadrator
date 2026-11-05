@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
 import type { Luksuzna } from "@/lib/luksuzne";
+import { useTr } from "@/lib/useTrziste";
 
 const arrowBtn =
   "absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-white/90 text-navy opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity focus:opacity-100 group-hover/photo:opacity-100 disabled:hidden";
@@ -24,6 +25,7 @@ export function LuksuznaCard({ x }: { x: Luksuzna }) {
   const strip = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
   const [saved, setSaved] = useState(false);
+  const t = useTr();
   const href = `/oglas/${x.slug}`;
   const n = x.photos.length;
 
@@ -95,7 +97,7 @@ export function LuksuznaCard({ x }: { x: Luksuzna }) {
           <span className="h-display flex-none">{x.m2.toLocaleString("de-DE")} m²</span>
         </span>
         <span className="text-[13px] text-muted">
-          {x.sobe} {spavacih(x.sobe)} · {x.kupatila} kupatila · {x.etaze === 1 ? "jedan nivo" : `${x.etaze} etaže`}
+          {t(`${x.sobe} ${spavacih(x.sobe)} · ${x.kupatila} kupatila · ${x.etaze === 1 ? "jedan nivo" : `${x.etaze} etaže`}`)}
         </span>
         <p className="m-0 line-clamp-4 text-[14px] leading-[1.6]">{x.desc}</p>
         <span className="mt-auto flex items-baseline gap-3 border-t border-neutral-200 pt-3">

@@ -37,10 +37,16 @@ export function Header2({ centered = false }: { centered?: boolean }) {
             <Logo height={42} />
           </span>
         </Link>
-        {/* na računaru je izbor regije odmah desno od loga */}
+        {/* na računaru je izbor države odmah desno od loga */}
         <span className="hidden md:relative md:top-1.5 md:-ml-[26px] md:mr-auto md:block">
           <RegionSelect />
         </span>
+        {/* na mobitelu s centriranim logom: kratki izbor države desno */}
+        {centered && (
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 md:hidden">
+            <RegionSelect compact id="regija-mob" />
+          </span>
+        )}
         <span className="hidden items-center gap-2.5 md:flex">
           <IconBadge href="#" label="Poruke, 1 nova" count={1}>
             <ChatIcon />
@@ -63,6 +69,10 @@ export function Header2({ centered = false }: { centered?: boolean }) {
             </svg>
           </summary>
           <nav aria-label="Glavna navigacija" className="absolute right-0 top-[52px] flex w-56 flex-col bg-white p-2 shadow-[0_18px_44px_rgba(0,51,102,0.2)]">
+            {/* izbor države na vrhu menija */}
+            <span className="px-3 py-2">
+              <RegionSelect compact id="regija-meni" />
+            </span>
             {[...NAV, { href: "#", label: "Prijava" }].map((n) => (
               <Link key={n.label} href={n.href} className="px-3 py-2.5 no-underline hover:bg-ice">
                 {n.label}

@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { CheckGroup, legend } from "@/components/filteri/CheckGroup";
+import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/LokacijaFilter";
+import type { Lokacija, RegijaMjesta } from "@/lib/lokacija";
 import { POGODNOSTI_STANA, TIPOVI_STANA, type Stan } from "@/lib/stanovi";
+import { PrikaziJos, usePrikaziJos } from "@/components/filteri/PrikaziJos";
+import { useTr } from "@/lib/useTrziste";
 import { StanCard } from "./StanCard";
 
 const VRSTE = ["Sve", "Prodaja", "Najam"] as const;
@@ -26,12 +30,13 @@ const oglasa = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "oglas" : "oglas
 const iznos = (s: string) => Number(s.replace(/[^\d]/g, ""));
 
 /**
- * Stranica stanova: traka s filterima lijevo (vrsta oglasa, tip stana, sprat, kvadratura, spavaće sobe,
+ * Stranica stanova: traka s filterima lijevo (vrsta oglasa, tip stana, regija i mjesto, sprat, kvadratura, spavaće sobe,
  * kupatila, pogodnosti), a desno kartice oglasa u mreži, sa sortiranjem.
  */
-export function StanoviLanding({ items }: { items: Stan[] }) {
+export function StanoviLanding({ items, regije }: { items: (Stan & Lokacija)[]; regije: RegijaMjesta[] }) {
   const [vrsta, setVrsta] = useState<(typeof VRSTE)[number]>("Sve");
   const [tip, setTip] = useState("");
+  const lok = useLokacijaFilter();
   const [sprat, setSprat] = useState("");
   const [minM2, setMinM2] = useState("");
   const [maxM2, setMaxM2] = useState("");
@@ -39,15 +44,19 @@ export function StanoviLanding({ items }: { items: Stan[] }) {
   const [kupatila, setKupatila] = useState<string[]>([]);
   const [pog, setPog] = useState<string[]>([]);
   const [sort, setSort] = useState("novi");
+  const t = useTr();
+  // lista u dijelovima od 24; promjena filtera ili sortiranja vraća na prvi dio
+  const lista = usePrikaziJos(JSON.stringify([vrsta, tip, lok.regija, lok.mjesto, sprat, minM2, maxM2, sobe, kupatila, pog, sort]));
 
   const toggle = (list: string[], set: (v: string[]) => void) => (v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const sobeKey = (n: number) => (n === 0 ? "Garsonjera" : n >= 4 ? "4+" : String(n));
   const kupKey = (n: number) => (n >= 3 ? "3+" : String(n));
 
-  const aktivno = (vrsta !== "Sve" ? 1 : 0) + (tip ? 1 : 0) + (sprat ? 1 : 0) + (minM2 ? 1 : 0) + (maxM2 ? 1 : 0) + sobe.length + kupatila.length + pog.length;
+  const aktivno = (vrsta !== "Sve" ? 1 : 0) + (tip ? 1 : 0) + lok.aktivno + (sprat ? 1 : 0) + (minM2 ? 1 : 0) + (maxM2 ? 1 : 0) + sobe.length + kupatila.length + pog.length;
   const ponisti = () => {
     setVrsta("Sve");
     setTip("");
+    lok.ponisti();
     setSprat("");
     setMinM2("");
     setMaxM2("");
@@ -62,6 +71,7 @@ export function StanoviLanding({ items }: { items: Stan[] }) {
       (x) =>
         (vrsta === "Sve" || x.vrsta === vrsta) &&
         (!tip || x.tip === tip) &&
+        lok.odgovara(x) &&
         spratTest(x.sprat) &&
         (!minM2 || x.m2 >= Number(minM2)) &&
         (!maxM2 || x.m2 <= Number(maxM2)) &&
@@ -101,21 +111,24 @@ export function StanoviLanding({ items }: { items: Stan[] }) {
         </label>
         <select id={`${pre}-tip`} value={tip} onChange={(e) => setTip(e.target.value)} className={`${field} cursor-pointer`}>
           <option value="">Svi stanovi</option>
-          {TIPOVI_STANA.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          {TIPOVI_STANA.map((tip) => (
+            <option key={tip} value={tip}>
+              {t(tip)}
             </option>
           ))}
         </select>
       </div>
+      <div className="flex flex-col gap-4 border-t border-neutral-200 pt-5">
+        <LokacijaFilter pre={pre} regije={regije} items={items} f={lok} />
+      </div>
       <div className="border-t border-neutral-200 pt-5">
         <label htmlFor={`${pre}-sprat`} className={`${legend} block`}>
-          Sprat
+          {t("Sprat")}
         </label>
         <select id={`${pre}-sprat`} value={sprat} onChange={(e) => setSprat(e.target.value)} className={`${field} cursor-pointer`}>
           {SPRATOVI.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.label}
+              {t(o.label)}
             </option>
           ))}
         </select>
@@ -133,9 +146,9 @@ export function StanoviLanding({ items }: { items: Stan[] }) {
           </label>
         </div>
       </fieldset>
-      <CheckGroup title="Spavaće sobe" options={sobeOpts} sel={sobe} toggle={toggle(sobe, setSobe)} count={(o) => items.filter((x) => sobeKey(x.sobe) === o).length} />
-      <CheckGroup title="Kupatila" options={kupOpts} sel={kupatila} toggle={toggle(kupatila, setKupatila)} count={(o) => items.filter((x) => kupKey(x.kupatila) === o).length} />
-      <CheckGroup title="Pogodnosti" options={POGODNOSTI_STANA} sel={pog} toggle={toggle(pog, setPog)} count={(o) => items.filter((x) => x.pogodnosti.includes(o)).length} />
+      <CheckGroup label={t} title="Spavaće sobe" options={sobeOpts} sel={sobe} toggle={toggle(sobe, setSobe)} count={(o) => items.filter((x) => sobeKey(x.sobe) === o).length} />
+      <CheckGroup label={t} title={t("Kupatila")} options={kupOpts} sel={kupatila} toggle={toggle(kupatila, setKupatila)} count={(o) => items.filter((x) => kupKey(x.kupatila) === o).length} />
+      <CheckGroup label={t} title="Pogodnosti" options={POGODNOSTI_STANA} sel={pog} toggle={toggle(pog, setPog)} count={(o) => items.filter((x) => x.pogodnosti.includes(o)).length} />
       {aktivno > 0 && (
         <button type="button" onClick={ponisti} className="self-start border-0 bg-transparent p-0 text-[14px] text-navy underline">
           Poništi filtere
@@ -165,20 +178,23 @@ export function StanoviLanding({ items }: { items: Stan[] }) {
             <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-9 cursor-pointer border border-sky bg-white px-2.5 text-[14px] text-[#333333] outline-none focus:border-navy">
               {SORT.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.label}
+                  {t(o.label)}
                 </option>
               ))}
             </select>
           </label>
         </div>
         {shown.length ? (
-          <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
-            {shown.map((x) => (
-              <li key={x.slug + x.title}>
-                <StanCard x={x} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
+              {shown.slice(0, lista.n).map((x) => (
+                <li key={`${x.slug}|${x.title}|${x.loc}|${x.regija ?? ""}`}>
+                  <StanCard x={x} />
+                </li>
+              ))}
+            </ul>
+            <PrikaziJos prikazano={Math.min(lista.n, shown.length)} ukupno={shown.length} jos={lista.jos} />
+          </>
         ) : (
           <p className="m-0 border border-sky p-6 text-[15px] text-[#333333]">
             Nema oglasa za odabrane filtere.{" "}
