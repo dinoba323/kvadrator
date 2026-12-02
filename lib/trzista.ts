@@ -1,4 +1,4 @@
-import type { Market } from "./i18n";
+import type { Zemlja } from "./i18n";
 
 /**
  * Demo oglasi po državama. Svi primjeri oglasa su iz BiH; dok ne stignu pravi oglasi iz Hrvatske, Srbije i
@@ -125,7 +125,7 @@ const MJESTA: [string, string, string, string][] = [
   ["Kiseljak", "Jastrebarsko", "Valjevo", "Berane"],
 ];
 
-const KOLONA: Record<Exclude<Market, "ba">, 1 | 2 | 3> = { hr: 1, rs: 2, me: 3 };
+const KOLONA: Record<Exclude<Zemlja, "ba">, 1 | 2 | 3> = { hr: 1, rs: 2, me: 3 };
 const L_ = "a-zA-ZčćžšđČĆŽŠĐ0-9";
 const ESC = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const KLJUCEVI = [...MJESTA].sort((a, b) => b[0].length - a[0].length);
@@ -134,14 +134,14 @@ const RX = new RegExp(`(?<![${L_}])(${KLJUCEVI.map(([bs]) => ESC(bs)).join("|")}
 const TABELA = new Map(MJESTA.map((r) => [r[0], r]));
 
 /** Mjesta iz BiH u tekstu zamijeni mjestima iz države tržišta (za BiH vraća tekst nepromijenjen). */
-export function premjesti(m: Market, s: string): string {
+export function premjesti(m: Zemlja, s: string): string {
   if (m === "ba") return s;
   const k = KOLONA[m];
   return s.replace(RX, (w) => TABELA.get(w)?.[k] ?? w);
 }
 
 /** Koordinate premještenih kvartova za pretragu na mapi: [BiH lokacija] -> [lat, lng] po tržištu. */
-export const KOORDINATE: Record<Exclude<Market, "ba">, Record<string, [number, number]>> = {
+export const KOORDINATE: Record<Exclude<Zemlja, "ba">, Record<string, [number, number]>> = {
   hr: {
     "Butmir, Ilidža": [45.8547, 16.1366],
     "Grbavica, Novo Sarajevo, Sarajevo": [45.7951, 15.9416],

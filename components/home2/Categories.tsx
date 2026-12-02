@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HOME2 } from "@/lib/home2";
-import { localize, type Market } from "@/lib/i18n";
+import { localize, tr, type Market } from "@/lib/i18n";
 import { KATEGORIJA_PATH } from "@/lib/kategorije";
 import { CatIcon } from "./CatIcon";
 
@@ -75,7 +75,7 @@ export function Categories({ m }: { m: Market }) {
         {RUBRIKE.map((r) => (
           <Link key={r.href} href={r.href} className={`${dugme} md:!hidden`}>
             <span className={ikonaBox}>{r.icon}</span>
-            <span className={naziv}>{r.label}</span>
+            <span className={naziv}>{tr(m, r.label, { premjesti: false })}</span>
           </Link>
         ))}
         {H.cats.map((c) => {

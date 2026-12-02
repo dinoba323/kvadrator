@@ -1,4 +1,5 @@
 import { Diamond, Mark } from "@/components/brand/icons";
+import { T, TX } from "@/components/T";
 
 /** Ilustrirana mapa s približnom lokacijom (iz dizajna). */
 function MapArt({ labels }: { labels: [string, string, string] }) {
@@ -84,25 +85,25 @@ export function MapCard({
           <button type="button" className={`${CONTROL} border-0 text-navy`} aria-label="Povećaj">+</button>
           <button type="button" className={`${CONTROL} border-0 text-navy`} aria-label="Smanji">−</button>
         </div>
-        <div className="absolute bottom-3.5 left-3.5 bg-white px-3 py-[5px] text-xs text-muted">Približna lokacija</div>
+        <div className="absolute bottom-3.5 left-3.5 bg-white px-3 py-[5px] text-xs text-muted"><T>Približna lokacija</T></div>
       </div>
       <div className="px-6 pb-[22px] pt-[18px]">
         <h2 className="h-display m-0 mb-1.5 flex items-center gap-2.5 text-xl">
           <Diamond />
-          Lokacija i okolina
+          <T>Lokacija i okolina</T>
         </h2>
         {nearby.map((n) => (
           <div key={n.label} className="flex items-center gap-3 border-b border-line-soft py-[9px]">
             <Diamond width={14} height={10} />
-            <span className="flex-1 text-muted">{n.label}</span>
+            <span className="flex-1 text-muted"><TX>{n.label}</TX></span>
             <span className="h-display">{n.distance}</span>
           </div>
         ))}
         <a href="#" className="btn btn-primary mt-4 flex min-h-12">
-          Otvori veću mapu
+          <T>Otvori veću mapu</T>
         </a>
         <a href="#" className="mt-3 block text-center font-bold">
-          {directions} ›
+          <TX>{directions}</TX> ›
         </a>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import type { Market } from "./i18n";
+import type { Zemlja } from "./i18n";
 import { LOKACIJE_DATA, NASELJA_DATA } from "./lokacijeData";
 
 /** Lokacija oglasa prema tabeli lokacija: regija (kanton / regija / županija / region) i grad / općina / mjesto. */
@@ -11,14 +11,14 @@ export type RegijaMjesta = { regija: string; mjesta: string[] };
  * Gradovi koji nisu jedinica u tabeli, nego cijela regija (npr. Sarajevo = četiri općine Kantona Sarajevo):
  * oglas s takvom lokacijom pripada regiji, a mjesto se uzima iz ostatka lokacije ako ga ima.
  */
-const GRAD_REGIJA: Partial<Record<Market, Record<string, string>>> = {
+const GRAD_REGIJA: Partial<Record<Zemlja, Record<string, string>>> = {
   ba: { Sarajevo: "Kanton Sarajevo", "Istočno Sarajevo": "Sarajevsko-romanijska regija" },
 };
 
 type Indeks = { mjesto: Map<string, string>; mjestoMalo: Map<string, [string, string]>; naselje: Map<string, [string, string]> };
-const INDEKS: Partial<Record<Market, Indeks>> = {};
+const INDEKS: Partial<Record<Zemlja, Indeks>> = {};
 
-function indeks(m: Market): Indeks {
+function indeks(m: Zemlja): Indeks {
   if (INDEKS[m]) return INDEKS[m];
   const mjesto = new Map<string, string>();
   const mjestoMalo = new Map<string, [string, string]>();
@@ -41,7 +41,7 @@ function indeks(m: Market): Indeks {
 const OPCI_NAZIVI = new Set(["centar", "stari grad", "donji grad"]);
 
 /** Jedan dio lokacije: grad / općina iz tabele, pa naselje, pa naziv bez obzira na velika slova, pa grad-regija. */
-function dioLokacije(m: Market, ix: Indeks, d: string): (Lokacija & { naselje?: boolean }) | undefined {
+function dioLokacije(m: Zemlja, ix: Indeks, d: string): (Lokacija & { naselje?: boolean }) | undefined {
   const regija = ix.mjesto.get(d);
   if (regija) return { regija, mjesto: d };
   const n = ix.naselje.get(d.toLowerCase());
@@ -58,7 +58,7 @@ function dioLokacije(m: Market, ix: Indeks, d: string): (Lokacija & { naselje?: 
  * "Zagreb, Knežija" je četvrt Trešnjevka, a ne samo Zagreb). Bez pogotka vraća prazan objekt
  * (oglas se tada vidi samo kad filter lokacije nije postavljen).
  */
-export function lokacijaOglasa(m: Market, loc: string): Lokacija {
+export function lokacijaOglasa(m: Zemlja, loc: string): Lokacija {
   const ix = indeks(m);
   const pogoci = loc
     .split(",")
@@ -83,11 +83,11 @@ export function lokacijaOglasa(m: Market, loc: string): Lokacija {
 }
 
 /** Sve regije države s njihovim mjestima, redom iz tabele. */
-export function regijeTrzista(m: Market): RegijaMjesta[] {
+export function regijeTrzista(m: Zemlja): RegijaMjesta[] {
   return LOKACIJE_DATA[m].map(([regija, , mjesta]) => ({ regija, mjesta }));
 }
 
 /** Entitet ili distrikt regije (samo BiH), npr. "Federacija BiH" za "Kanton Sarajevo". */
-export function entitetRegije(m: Market, regija: string): string | undefined {
+export function entitetRegije(m: Zemlja, regija: string): string | undefined {
   return LOKACIJE_DATA[m].find(([r]) => r === regija)?.[1] || undefined;
 }

@@ -41,6 +41,9 @@ export type PhotoKey =
   | "novogradnja"
   | "montazna-kuca"
   | "licitacija"
+  | "kartica-novogradnja"
+  | "kartica-montazne-kuce"
+  | "kartica-javne-prodaje"
   | "baner-zgrada";
 
 export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
@@ -81,6 +84,9 @@ export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   "novogradnja": "/photos/novogradnja.jpg",
   "montazna-kuca": "/photos/montazna-kuca.jpg",
   "licitacija": "/photos/licitacija.jpg",
+  "kartica-novogradnja": "/photos/kartica-novogradnja.jpg",
+  "kartica-montazne-kuce": "/photos/kartica-montazne-kuce.jpg",
+  "kartica-javne-prodaje": "/photos/kartica-javne-prodaje-2.jpg",
   "baner-zgrada": "/photos/baner-zgrada.jpg",
 };
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Montserrat, Questrial } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { MobileNav } from "@/components/home2/MobileNav";
-import { isMarket, MARKET_INFO, MARKETS } from "@/lib/i18n";
+import { isMarket, jezik, JEZIK_INFO, ZEMLJE } from "@/lib/i18n";
 import "../globals.css";
 
 const questrial = Questrial({
@@ -27,18 +28,22 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-  return MARKETS.map((m) => ({ m }));
+  // unaprijed samo zemlje na svom jeziku; ostale kombinacije zemlje i jezika ("hr-en") se prave na zahtjev
+  return ZEMLJE.map((m) => ({ m }));
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[m]">) {
   const { m } = await params;
   if (!isMarket(m)) notFound();
   return (
-    <html lang={MARKET_INFO[m].htmlLang} className={`${questrial.variable} ${montserrat.variable} antialiased`}>
+    <html lang={JEZIK_INFO[jezik(m)].html} className={`${questrial.variable} ${montserrat.variable} antialiased`}>
       <body>
         {children}
         {/* donja traka na mobitelu, na svim stranicama */}
-        <MobileNav m={m} />
+        {/* usePathname: na stranicama s parametrima iz URL-a (npr. arhiva oglasa) mora biti u Suspense */}
+        <Suspense fallback={null}>
+          <MobileNav m={m} />
+        </Suspense>
       </body>
     </html>
   );

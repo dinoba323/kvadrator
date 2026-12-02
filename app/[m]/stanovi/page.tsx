@@ -4,7 +4,7 @@ import { Header2 } from "@/components/home2/Header2";
 import { Footer2 } from "@/components/home2/Sections";
 import { StanoviLanding } from "@/components/stanovi/StanoviLanding";
 import { demoStanovi } from "@/lib/demoOglasi";
-import { isMarket, tr } from "@/lib/i18n";
+import { isMarket, tr, zemlja } from "@/lib/i18n";
 import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 import { STANOVI } from "@/lib/stanovi";
 
@@ -23,25 +23,25 @@ export default async function StanoviPage({ params }: PageProps<"/[m]/stanovi">)
         {/* naslov u tankom zlatnom okviru, isti stil kao izdvojene nekretnine na početnoj */}
         <div className="max-w-[1920px] px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-6">
           <div className="border border-[#c9a659] bg-[#fdf9ef] px-4 py-3 shadow-[0_2px_12px_rgba(201,166,89,0.18)] md:px-6 md:py-4">
-            <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">Stanovi</h1>
-            <p className="m-0 mt-1 text-[14px] text-muted md:text-[15px]">Stanovi za prodaju i najam, od garsonjera do penthausa.</p>
+            <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">{tr(m, "Stanovi")}</h1>
+            <p className="m-0 mt-1 text-[14px] text-muted md:text-[15px]">{tr(m, "Stanovi za prodaju i najam, od garsonjera do penthausa.")}</p>
           </div>
         </div>
         {/* prevode se samo tekstovi i cijene; tip stana, pogodnosti i fotografije ostaju isti zbog filtera */}
         <StanoviLanding
-          regije={regijeTrzista(m)}
+          regije={regijeTrzista(zemlja(m))}
           items={[
             ...STANOVI.map((x) => ({
               ...x,
               title: tr(m, x.title),
               loc: tr(m, x.loc),
               // regija i mjesto iz tabele lokacija države (za filter)
-              ...lokacijaOglasa(m, tr(m, x.loc)),
+              ...lokacijaOglasa(zemlja(m), tr(m, x.loc)),
               price: tr(m, x.price),
               oldPrice: x.oldPrice && tr(m, x.oldPrice),
             })),
             // demo stan u svakom mjestu države (već imaju regiju i mjesto; bez premještanja, samo jezik i valuta)
-            ...demoStanovi(m).map((x) => ({ ...x, title: tr(m, x.title, { premjesti: false }), price: tr(m, x.price, { premjesti: false }) })),
+            ...demoStanovi(zemlja(m)).map((x) => ({ ...x, title: tr(m, x.title, { premjesti: false }), price: tr(m, x.price, { premjesti: false }) })),
           ]}
         />
       </main>

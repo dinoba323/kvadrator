@@ -5,6 +5,7 @@ import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/Lokacija
 import type { RegijaMjesta } from "@/lib/lokacija";
 import { ProjektCard, type ProjektKartica } from "./ProjektCard";
 
+import { T } from "@/components/T";
 const SOBE = [
   { id: "1", label: "1 soba", test: (n: number) => n === 1 },
   { id: "2", label: "2 sobe", test: (n: number) => n === 2 },
@@ -95,11 +96,11 @@ export function ProjektiFilter({ items, href, kind = "stanovi", regije }: { item
       <LokacijaFilter pre={pre} regije={regije} items={items} f={lok} />
       {V.sobe && (
       <fieldset className="m-0 border-0 p-0">
-        <legend className="h-display mb-2 p-0 text-[15px] text-navy">Broj soba</legend>
+        <legend className="h-display mb-2 p-0 text-[15px] text-navy"><T>Broj soba</T></legend>
         <div className="flex flex-wrap gap-2">
           {SOBE.map((s) => (
             <button key={s.id} type="button" aria-pressed={sobe.includes(s.id)} onClick={() => toggle(sobe, setSobe, s.id)} className={chip(sobe.includes(s.id))}>
-              {s.label}
+              <T>{s.label}</T>
             </button>
           ))}
         </div>
@@ -109,21 +110,21 @@ export function ProjektiFilter({ items, href, kind = "stanovi", regije }: { item
         <legend className="h-display mb-2 p-0 text-[15px] text-navy">Površina (m²)</legend>
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor={`${pre}-od`}>
-            Površina od
+            <T>Površina od</T>
           </label>
           <input id={`${pre}-od`} type="number" min={0} inputMode="numeric" placeholder="od" value={od} onChange={(e) => setOd(e.target.value)} className="h-10 w-full min-w-0 border border-sky px-2.5 text-[14px] text-[#333333] outline-none focus:border-navy" />
           <span aria-hidden="true" className="text-muted">
             –
           </span>
           <label className="sr-only" htmlFor={`${pre}-do`}>
-            Površina do
+            <T>Površina do</T>
           </label>
           <input id={`${pre}-do`} type="number" min={0} inputMode="numeric" placeholder="do" value={doM2} onChange={(e) => setDoM2(e.target.value)} className="h-10 w-full min-w-0 border border-sky px-2.5 text-[14px] text-[#333333] outline-none focus:border-navy" />
         </div>
       </fieldset>
       {aktivno > 0 && (
         <button type="button" onClick={ponisti} className="self-start border-0 bg-transparent p-0 text-[14px] text-navy underline">
-          Poništi filtere
+          <T>Poništi filtere</T>
         </button>
       )}
     </div>
@@ -133,7 +134,7 @@ export function ProjektiFilter({ items, href, kind = "stanovi", regije }: { item
     <div className="flex max-w-[1920px] flex-col gap-4 px-4 md:px-8 lg:flex-row lg:items-start lg:gap-[18px]">
       {/* računar: stalna traka lijevo; mobitel: sklopivi blok iznad mreže */}
       <aside aria-label="Filteri" className="hidden w-[260px] flex-none border border-sky bg-white p-5 lg:sticky lg:top-4 lg:block">
-        <h3 className="h-display m-0 mb-4 text-[17px] text-navy">Filteri</h3>
+        <h3 className="h-display m-0 mb-4 text-[17px] text-navy"><T>Filteri</T></h3>
         {filteri("fd")}
       </aside>
       <details className="border border-sky bg-white lg:hidden">
@@ -157,7 +158,7 @@ export function ProjektiFilter({ items, href, kind = "stanovi", regije }: { item
           <p className="m-0 border border-sky p-6 text-[15px] text-[#333333]">
             {V.empty}{" "}
             <button type="button" onClick={ponisti} className="border-0 bg-transparent p-0 text-[15px] text-navy underline">
-              Poništi filtere
+              <T>Poništi filtere</T>
             </button>
           </p>
         )}

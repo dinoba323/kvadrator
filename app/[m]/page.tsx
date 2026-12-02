@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Categories } from "@/components/home2/Categories";
 import { Header2 } from "@/components/home2/Header2";
 import { SearchFeatured, type Gallery, type NewListing } from "@/components/home2/SearchFeatured";
-import { Footer2, MontazneKuce, TopProjekti, TvStrip, Regije, Znanje } from "@/components/home2/Sections";
+import { Footer2, MontazneKuce, TopProjekti, TvStrip, Regije } from "@/components/home2/Sections";
 import { HOME2 } from "@/lib/home2";
 import { isMarket, localize } from "@/lib/i18n";
 import { getOglas, OGLASI } from "@/lib/oglasi";
@@ -57,7 +57,6 @@ export default async function Home({ params }: PageProps<"/[m]">) {
             <TvStrip m={m} />
           </div>
         </div>
-        <Znanje m={m} />
         <Regije m={m} />
       </main>
       <Footer2 m={m} />

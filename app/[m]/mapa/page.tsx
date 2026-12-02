@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header2 } from "@/components/home2/Header2";
 import { MapSearch } from "@/components/mapa/MapSearch";
-import { isMarket, localize, type Market } from "@/lib/i18n";
+import { isMarket, localize, zemlja, type Market } from "@/lib/i18n";
 import { LOKACIJE, type MapListing } from "@/lib/mapa";
 import { OGLASI } from "@/lib/oglasi";
 import { KOORDINATE } from "@/lib/trzista";
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
  */
 function mapItems(m: Market): MapListing[] {
   const seen = new Map<string, number>();
-  const koord = m === "ba" ? LOKACIJE : KOORDINATE[m];
+  const z = zemlja(m);
+  const koord = z === "ba" ? LOKACIJE : KOORDINATE[z];
   return OGLASI.flatMap((o) => {
     const ll = koord[o.location];
     if (!ll) return [];

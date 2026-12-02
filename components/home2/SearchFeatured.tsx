@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Photo } from "@/components/Photo";
+import { SrceDugme } from "@/components/nalog/SpremiDugme";
+import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
 import type { CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
 import { localize, tr, type Market } from "@/lib/i18n";
@@ -12,6 +14,7 @@ import type { PhotoKey } from "@/lib/photos";
 export type Gallery = Record<string, PhotoKey[]>;
 import { BareRow } from "./ScrollRow";
 
+import { T, TX } from "@/components/T";
 /** Ključne riječi upita -> kategorija (jednostavno pravilo u pregledniku, demo pametne pretrage). */
 const KW: [string, CategoryId][] = [
   ["garsonijer", "stanovi"], ["dvosob", "stanovi"], ["trosob", "stanovi"], ["jednosob", "stanovi"], ["stan", "stanovi"],
@@ -47,9 +50,9 @@ export type NewListing = { f: RowCard; label: string };
 
 /** Brzi linkovi iznad pretrage (vode na zasebne stranice rubrika). */
 const QUICK: { label: string; href: string; photo: PhotoKey }[] = [
-  { label: "Novogradnja", href: "/novogradnja", photo: "novogradnja" },
-  { label: "Montažne kuće", href: "/montazne-kuce", photo: "montazna-kuca" },
-  { label: "Javne prodaje", href: "/javne-prodaje", photo: "licitacija" },
+  { label: "Novogradnja", href: "/novogradnja", photo: "kartica-novogradnja" },
+  { label: "Montažne kuće", href: "/montazne-kuce", photo: "kartica-montazne-kuce" },
+  { label: "Javne prodaje", href: "/javne-prodaje", photo: "kartica-javne-prodaje" },
 ];
 
 /** Vrste oglasa za padajući meni u traci pretrage. */
@@ -76,8 +79,8 @@ function PhotoStrip({ keys, title, href, vrsta }: { keys: PhotoKey[]; title: str
     s.scrollBy({ left: dir * s.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
   return (
-    // fotografija zauzima 70% visine kartice (119/146 px od 170/208 px)
-    <div className="group/photo relative h-[119px] flex-none overflow-hidden bg-ice md:h-[146px]">
+    // fotografija: 104×119 px na mobitelu, 188×134 px na računaru
+    <div className="group/photo relative h-[119px] flex-none overflow-hidden bg-ice md:h-[134px]">
       {/* overscroll-contain: prevlačenje fotografija ne pomjera red kartica */}
       <div
         ref={strip}
@@ -121,8 +124,9 @@ function card(f: RowCard, catLabel: string, gallery: Gallery) {
   const href = `/oglas/${f.slug}`;
   return (
     // ključ: slug + naslov, jer izdvojene kartice dijele slug, a neki puni oglasi dijele naslov
-    <div key={`${f.slug}|${f.title}`} className="flex w-[104px] flex-col bg-white text-[#333333] transition-transform hover:-translate-y-1 motion-reduce:transition-none md:w-[134px]">
+    <div key={`${f.slug}|${f.title}`} className="relative flex w-[104px] flex-col bg-white text-[#333333] transition-transform hover:-translate-y-1 motion-reduce:transition-none md:w-[188px]">
       <PhotoStrip keys={cardPhotos(f, gallery)} title={f.title} href={href} vrsta={f.vrsta} />
+      <SrceDugme mali className="right-1.5 top-1.5" o={{ slug: f.slug, title: f.title, loc: f.loc, vrsta: f.vrsta, kategorija: catLabel, m2: m2IzTeksta(area(f.facts)), povrsina: area(f.facts) || undefined, price: f.price, dana: -1, photos: cardPhotos(f, gallery) }} />
       {/* tekst zauzima 30% visine kartice: naslov, lokacija i cijena/površina, svako u jednom redu */}
       <Link href={href} className="relative flex h-[51px] flex-none flex-col justify-between px-1.5 py-1 text-inherit no-underline md:h-[62px] md:py-1.5">
         <span className="sr-only">{catLabel}</span>
@@ -191,7 +195,7 @@ export function SearchFeatured({
                 >
                   <Photo k={x.photo} alt="" className="absolute inset-0" />
                   <span aria-hidden="true" className="absolute inset-0 bg-black/50 md:bg-transparent md:bg-gradient-to-b md:from-transparent md:from-35% md:to-black/80" />
-                  <span className="h-display relative">{x.label}</span>
+                  <span className="h-display relative uppercase"><T>{x.label}</T></span>
                 </Link>
               ))}
             </nav>
@@ -201,17 +205,17 @@ export function SearchFeatured({
                 <Photo k="baner-zgrada" alt="Moderna stambena zgrada s 12 spratova" className="absolute inset-0" style={{ objectPosition: "70% 45%" }} />
                 <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,51,102,0.95)_0%,rgba(0,51,102,0.82)_34%,rgba(0,51,102,0)_60%)]" />
                 <span className="relative flex flex-col justify-center gap-0.5 px-4 md:gap-1 md:px-7">
-                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#9fd3ee] md:text-[11px]">Novogradnja · useljenje 2027.</span>
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#9fd3ee] md:text-[11px]"><T>Novogradnja · useljenje 2027.</T></span>
                   <span className="h-display text-[18px] leading-tight md:text-[28px]">Rezidencija Horizont</span>
-                  <span className="text-[12px] leading-snug md:text-[15px]">Moderna zgrada, 12 spratova · stanovi od 38 do 140 m²</span>
-                  <span className="mt-1 hidden self-start bg-white px-3.5 py-1.5 text-[13px] text-navy md:mt-2 md:inline-block">Pogledaj stanove →</span>
+                  <span className="text-[12px] leading-snug md:text-[15px]"><T>Moderna zgrada, 12 spratova · stanovi od 38 do 140 m²</T></span>
+                  <span className="mt-1 hidden self-start bg-white px-3.5 py-1.5 text-[13px] text-navy md:mt-2 md:inline-block"><T>Pogledaj stanove →</T></span>
                 </span>
-                <span className="absolute right-1.5 top-1.5 bg-black/40 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-white/80">Reklama</span>
+                <span className="absolute right-1.5 top-1.5 bg-black/40 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-white/80"><T>Reklama</T></span>
               </Link>
             </aside>
           </div>
           <div className="relative p-1 md:px-4 md:pb-3.5 md:pt-0">
-          {/* na širokim ekranima traka i "Mapa" su u jednom redu, centrirani zajedno; na tabletu je dugme ispod trake, a na mobitelu ga nema */}
+          <TX>{/* na širokim ekranima traka i "Mapa" su u jednom redu, centrirani zajedno; na tabletu je dugme ispod trake, a na mobitelu ga nema */}</TX>
           <div className="md:mx-auto md:w-3/5 lg:flex lg:w-full lg:items-center lg:justify-center lg:gap-4">
           <form
             onSubmit={submit}
@@ -219,7 +223,7 @@ export function SearchFeatured({
             className="m-0 flex items-center gap-2 bg-white py-1 pl-1.5 pr-1.5 md:py-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] lg:w-3/5"
           >
             <label htmlFor="ai-vrsta" className="sr-only">
-              Vrsta oglasa
+              <T>Vrsta oglasa</T>
             </label>
             <select
               id="ai-vrsta"
@@ -227,10 +231,10 @@ export function SearchFeatured({
               onChange={(e) => setVrsta(e.target.value)}
               className="ml-[10px] hidden h-9 w-36 flex-none cursor-pointer border border-sky bg-white px-3 text-[15px] text-navy outline-none md:block md:w-44 md:px-4"
             >
-              <option value="">Vrsta oglasa</option>
+              <option value="">{tr(m, "Vrsta oglasa")}</option>
               {VRSTE.map((v) => (
                 <option key={v} value={v}>
-                  {v}
+                  {tr(m, v)}
                 </option>
               ))}
             </select>
@@ -240,7 +244,7 @@ export function SearchFeatured({
               <path d="M15.5 15.5L20.5 20.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
             <label htmlFor="ai-q" className="sr-only">
-              {tr(m, "Pametna pretraga: opišite šta tražite")}
+              <TX>{tr(m, "Pametna pretraga: opišite šta tražite")}</TX>
             </label>
             <input
               id="ai-q"
@@ -260,7 +264,7 @@ export function SearchFeatured({
               <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <circle cx="12" cy="10" r="2.4" fill="currentColor" />
             </svg>
-            Mapa
+            <T>Mapa</T>
           </Link>
           </div>
           {done && (
@@ -276,7 +280,7 @@ export function SearchFeatured({
                 }}
                 className="border-0 bg-transparent p-1 text-[15px] text-white underline"
               >
-                Poništi
+                <T>Poništi</T>
               </button>
             </p>
           )}
@@ -295,10 +299,10 @@ export function SearchFeatured({
         <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 md:px-[15px] md:pt-2">
           {/* manji naslov bez kvadrata: 60% veličine naslova traka (24/34 px), normalne debljine */}
           <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">
-            {done || vrsta ? "Nekretnine za vaš upit" : "Preporučeno"}
+            <TX>{tr(m, done || vrsta ? "Nekretnine za vaš upit" : "Preporučeno")}</TX>
           </h2>
           <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
-            Svi oglasi ›
+            <T>Svi oglasi ›</T>
           </Link>
         </div>
         {n > 0 && (
@@ -312,9 +316,9 @@ export function SearchFeatured({
       {novi.length > 0 && (
         <section aria-label="Novo u ponudi" className="flex flex-col gap-0.5 bg-white pb-1 md:gap-3 md:pb-3">
           <div className="relative flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 md:top-[10px] md:px-8">
-            <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">Novo u ponudi</h2>
+            <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]"><T>Novo u ponudi</T></h2>
             <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
-              Svi oglasi ›
+              <T>Svi oglasi ›</T>
             </Link>
           </div>
           <BareRow label="Novo u ponudi">{novi.map((x) => card(x.f, x.label, gallery))}</BareRow>

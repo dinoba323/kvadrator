@@ -1,0 +1,155 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { odjava, spremljeniKorisnika, stanjeKredita } from "@/lib/auth/demo";
+import { useNalog } from "@/lib/auth/useNalog";
+import { imaAlate, jeInterni } from "@/lib/korisnici";
+import { fmtKrediti, novcanik } from "@/lib/krediti";
+import { JezikLista } from "@/components/home2/RegionSelect";
+import { JEZIK_INFO, jezik } from "@/lib/i18n";
+import { useTr, useTrziste } from "@/lib/useTrziste";
+import { Novcic } from "./Krediti";
+
+/** Zaglavlje na računaru: "Prijava" ili ime prijavljenog korisnika s menijem (alati, profil, jezik, panel, odjava). */
+export function NalogMeni() {
+  const s = useNalog();
+  const router = useRouter();
+  const t = useTr();
+  const m = useTrziste();
+  const k = s?.korisnik;
+  if (!k)
+    return (
+      <Link href="/prijava" className="inline-flex min-h-11 items-center px-1.5 no-underline hover:underline">
+        {t("Prijava")}
+      </Link>
+    );
+  return (
+    <details className="relative">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-1.5 [&::-webkit-details-marker]:hidden">
+        {k.slika ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={k.slika} alt="" width={32} height={32} className="h-8 w-8 object-cover" />
+        ) : (
+          <span className="flex h-8 w-8 items-center justify-center bg-navy text-[14px] font-bold text-white" aria-hidden="true">
+            {k.ime.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <span className="max-w-[160px] truncate">{k.ime.split(" ")[0]}</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+        </svg>
+      </summary>
+      <div className="absolute right-0 top-[52px] z-30 flex w-56 flex-col bg-white p-2 shadow-[0_18px_44px_rgba(0,51,102,0.2)]">
+        {imaAlate(k.sifra) && (
+          <Link href="/alati" className="px-3 py-2.5 no-underline hover:bg-ice">
+            {t("Alati")}
+          </Link>
+        )}
+        <Link href="/moj-profil" className="px-3 py-2.5 no-underline hover:bg-ice">
+          {t("Moj profil")}
+        </Link>
+        {/* jezik prikaza: otvara listu od pet jezika, trenutni je označen */}
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 hover:bg-ice [&::-webkit-details-marker]:hidden">
+            <span>{t("Jezik")}</span>
+            <span className="flex items-center gap-1 text-[14px] text-muted">
+              {JEZIK_INFO[jezik(m)].naziv}
+              <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" className="transition-transform group-open:rotate-180">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+              </svg>
+            </span>
+          </summary>
+          <div className="border-l-2 border-sky ml-3">
+            <JezikLista className="border-0 bg-transparent px-3 py-2 text-left text-[15px] text-navy hover:bg-ice" />
+          </div>
+        </details>
+        {jeInterni(k.sifra) && (
+          <Link href="/panel" className="px-3 py-2.5 no-underline hover:bg-ice">
+            {t("Kontrolni panel")}
+          </Link>
+        )}
+        <button
+          type="button"
+          className="border-0 bg-transparent px-3 py-2.5 text-left text-[16px] text-navy hover:bg-ice"
+          onClick={() => {
+            odjava();
+            router.push("/");
+          }}
+        >
+          {t("Odjava")}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+/** Stavka u mobilnim menijima: "Prijava" ili "Moj profil". */
+export function NalogStavka({ className }: { className: string }) {
+  const k = useNalog()?.korisnik;
+  const t = useTr();
+  return (
+    <Link href={k ? "/moj-profil" : "/prijava"} className={className}>
+      {t(k ? "Moj profil" : "Prijava")}
+    </Link>
+  );
+}
+
+/** Link "Alati" (dugme u zaglavlju ispred "Objavi oglas" i stavka u mobilnim menijima), samo za prijavljene korisnike koji imaju alate. */
+export function AlatiDugme({ className }: { className: string }) {
+  const k = useNalog()?.korisnik;
+  const t = useTr();
+  if (!k || !imaAlate(k.sifra)) return null;
+  return (
+    <Link href="/alati" className={className}>
+      {t("Alati")}
+    </Link>
+  );
+}
+
+/** Stanje kredita u zaglavlju (vodi na Alati → Krediti). */
+export function KreditiZnacka() {
+  const s = useNalog();
+  const k = s?.korisnik;
+  if (!s || !k || !imaAlate(k.sifra)) return null;
+  const n = stanjeKredita(s.baza, novcanik(k));
+  return (
+    <Link
+      href="/alati?tab=krediti"
+      title="Krediti"
+      aria-label={`Stanje kredita: ${fmtKrediti(n)}`}
+      className="inline-flex min-h-11 items-center gap-1.5 border border-sky bg-ice px-3 text-[15px] font-bold text-navy no-underline hover:border-navy"
+    >
+      <Novcic size={20} />
+      {n.toLocaleString("de-DE")}
+    </Link>
+  );
+}
+
+/** Srce u zaglavlju: broj spremljenih oglasa, vodi na stranicu Spremljeni oglasi. */
+export function SpremljeniIkona({ children }: { children: React.ReactNode }) {
+  const s = useNalog();
+  const k = s?.korisnik;
+  const n = s && k ? spremljeniKorisnika(s.baza, k.id).length : 0;
+  const t = useTr();
+  return (
+    <Link href="/spremljeni" aria-label={`${t("Spremljeni oglasi")}${n ? `, ${n}` : ""}`} title={t("Spremljeni oglasi")} className="relative flex h-[42px] w-[42px] items-center justify-center">
+      {children}
+      {n > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center bg-navy text-[11px] font-bold text-white">{n}</span>}
+    </Link>
+  );
+}
+
+/** Stavka "Spremljeni oglasi" u mobilnim menijima (samo za prijavljene). */
+export function SpremljeniStavka({ className }: { className: string }) {
+  const s = useNalog();
+  const k = s?.korisnik;
+  const t = useTr();
+  if (!s || !k) return null;
+  const n = spremljeniKorisnika(s.baza, k.id).length;
+  return (
+    <Link href="/spremljeni" className={className}>
+      {t("Spremljeni oglasi")}{n ? ` (${n})` : ""}
+    </Link>
+  );
+}

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
 import type { PhotoKey } from "@/lib/photos";
+import { useTr } from "@/lib/useTrziste";
+import { T, TX } from "@/components/T";
 
 type P = { k: PhotoKey; alt: string };
 
@@ -15,10 +17,30 @@ function Arrow({ dir }: { dir: "l" | "r" }) {
 }
 
 /**
+ * Oznaka preko fotografije (npr. „Prodano“): dijagonalna traka u gornjem lijevom uglu, iznad slike.
+ * Sama fotografija se ne mijenja.
+ */
+function Oznaka({ tekst, velika = false }: { tekst?: string; velika?: boolean }) {
+  if (!tekst) return null;
+  const d = velika ? 70 : 50;
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+      <span
+        className={`absolute bg-sun text-center font-bold uppercase text-navy shadow-[0_4px_12px_rgba(0,0,0,0.25)] ${velika ? "w-[260px] py-2 text-[17px] tracking-[0.16em]" : "w-[190px] py-1.5 text-[13px] tracking-[0.12em]"}`}
+        style={{ left: d, top: d, transform: "translate(-50%, -50%) rotate(-45deg)" }}
+      >
+        <TX>{tekst}</TX>
+      </span>
+    </span>
+  );
+}
+
+/**
  * Galerija oglasa: na računaru jedna velika i četiri manje fotografije u mreži iste visine,
  * na mobitelu traka preko cijele širine koja se prevlači. Klik otvara fotografije preko cijelog ekrana.
  */
-export function Gallery({ photos, total, tint }: { photos: P[]; total: number; tint: string }) {
+export function Gallery({ photos, total, tint, oznaka }: { photos: P[]; total: number; tint: string; /** Npr. „Prodano“: traka preko svake fotografije. */ oznaka?: string }) {
+  const tj = useTr();
   const [open, setOpen] = useState<number | null>(null);
   const [cur, setCur] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
@@ -55,6 +77,7 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
           {photos.map((p, i) => (
             <div key={p.k} className="relative aspect-[4/3] w-full flex-none snap-start" style={{ background: tint }}>
               <Photo k={p.k} alt={p.alt} />
+              <Oznaka tekst={oznaka} velika />
               <button type="button" className={btn} aria-label={`Otvori fotografiju ${i + 1}`} onClick={() => setOpen(i)} />
             </div>
           ))}
@@ -77,13 +100,15 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
       >
         <div className={`relative ${thumbs.length ? "col-span-2 row-span-2" : ""}`} style={{ background: tint }}>
           <Photo k={photos[0].k} alt={photos[0].alt} />
-          <button type="button" className={btn} aria-label="Otvori fotografije" onClick={() => setOpen(0)} />
+          <Oznaka tekst={oznaka} velika />
+          <button type="button" className={btn} aria-label={tj("Otvori fotografije")} onClick={() => setOpen(0)} />
         </div>
         {thumbs.slice(0, thumbs.length >= 4 ? 4 : 2).map((p, i, arr) => {
           const last = i === arr.length - 1;
           return (
             <div key={p.k} className={`relative ${thumbs.length === 1 ? "row-span-2" : ""}`} style={{ background: tint }}>
               <Photo k={p.k} alt={p.alt} />
+              <Oznaka tekst={oznaka} />
               {last && (
                 <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1.5 bg-white px-3 py-2 text-sm font-bold text-navy shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
                   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -100,13 +125,13 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
 
       {/* preko cijelog ekrana */}
       {open !== null && (
-        <div role="dialog" aria-modal="true" aria-label="Fotografije" className="fixed inset-0 z-50 flex flex-col bg-[#0b1724]/95">
+        <div role="dialog" aria-modal="true" aria-label={tj("Fotografije")} className="fixed inset-0 z-50 flex flex-col bg-[#0b1724]/95">
           <div className="flex items-center justify-between px-4 py-3 text-white md:px-8">
             <span className="text-sm font-bold">
               {open + 1} / {n}
             </span>
             <button type="button" onClick={() => setOpen(null)} className="flex h-11 items-center gap-2 px-3 text-[15px] font-bold text-white hover:bg-white/10">
-              Zatvori
+              <T>Zatvori</T>
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
               </svg>
@@ -115,13 +140,14 @@ export function Gallery({ photos, total, tint }: { photos: P[]; total: number; t
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 md:px-20">
             <div className="relative h-full max-h-[80vh] w-full max-w-[1200px]">
               <Photo k={photos[open].k} alt={photos[open].alt} style={{ objectFit: "contain" }} />
+              <Oznaka tekst={oznaka} velika />
             </div>
             {n > 1 && (
               <>
-                <button type="button" aria-label="Prethodna" onClick={() => go(-1)} className="absolute left-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:left-6">
+                <button type="button" aria-label={tj("Prethodna")} onClick={() => go(-1)} className="absolute left-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:left-6">
                   <Arrow dir="l" />
                 </button>
-                <button type="button" aria-label="Sljedeća" onClick={() => go(1)} className="absolute right-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:right-6">
+                <button type="button" aria-label={tj("Sljedeća")} onClick={() => go(1)} className="absolute right-2 flex h-12 w-12 items-center justify-center bg-white text-navy md:right-6">
                   <Arrow dir="r" />
                 </button>
               </>

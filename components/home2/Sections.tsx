@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { SrceDugme } from "@/components/nalog/SpremiDugme";
 import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
+import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
 import { EPIZODE } from "@/lib/tv";
-import { localize, MARKET_INFO, MARKETS, tr, type Market } from "@/lib/i18n";
+import { localize, MARKET_INFO, tr, zemlja, type Market } from "@/lib/i18n";
 import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 import { MONTAZNE_KUCE, NOVE_KUCE, type MontaznaKuca } from "@/lib/montazneKuce";
 import type { PhotoKey } from "@/lib/photos";
 import { NOVI_PROJEKTI, PROJEKT_STANOVI, type ProjektStan } from "@/lib/topProjekti";
 import { CatIcon } from "./CatIcon";
+import { JezikSelect, RegionSelect } from "./RegionSelect";
 import { ProjektCard, type ProjektKartica } from "./ProjektCard";
 import { ProjektiFilter } from "./ProjektiFilter";
 import { BareRow, RowHeading, ScrollRow } from "./ScrollRow";
 
+import { T, TX } from "@/components/T";
 const COLORS = Object.fromEntries(HOME2.cats.map((c) => [c.id, c.colors]));
 
 function Pill({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
@@ -38,10 +42,10 @@ export function KvadratorTV({ m }: { m: Market }) {
               <rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth="2.2" />
               <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" />
             </svg>
-            {tr(m, "Nove epizode svake sedmice")}
+            <TX>{tr(m, "Nove epizode svake sedmice")}</TX>
           </span>
-          <h2 className="h-display m-0 text-[30px] leading-[1.05] md:text-[46px]">Kvadrator TV</h2>
-          <p className="m-0 mt-2 max-w-[620px] text-[15px] md:text-lg">Video obilasci nekretnina i savjeti za kupce.</p>
+          <h2 className="h-display m-0 text-[30px] leading-[1.05] md:text-[46px]"><T>Kvadrator TV</T></h2>
+          <p className="m-0 mt-2 max-w-[620px] text-[15px] md:text-lg"><T>Video obilasci nekretnina i savjeti za kupce.</T></p>
         </>
       }
     >
@@ -71,9 +75,9 @@ export function TvStrip({ m }: { m: Market }) {
   return (
     <section aria-label="Kvadrator TV" className="flex h-full min-w-0 flex-col gap-2 border border-sky bg-white px-3 py-2.5 text-navy">
       <div className="flex items-center justify-between gap-3">
-        <span className="h-display text-[15px]">Kvadrator TV</span>
+        <span className="h-display text-[15px]"><T>Kvadrator TV</T></span>
         <Link href="/tv" className="text-[13px] text-navy no-underline hover:underline">
-          Sve epizode ›
+          <T>Sve epizode ›</T>
         </Link>
       </div>
       <div className="flex min-h-0 flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -117,10 +121,10 @@ function nazivILokacija(full: string) {
 function RowHead({ title, href, more, as: Tag = "h2" }: { title: string; href?: string; more?: string; as?: "h1" | "h2" }) {
   return (
     <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1 md:px-8 md:pt-0">
-      <Tag className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">{title}</Tag>
+      <Tag className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]"><T>{title}</T></Tag>
       {href && more && (
         <Link href={href} className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
-          {more} ›
+          <T>{more}</T> ›
         </Link>
       )}
     </div>
@@ -195,14 +199,14 @@ function RubrikaLanding(props: {
       {/* naslov u tankom zlatnom okviru na krem podlozi, isti stil kao okvir izdvojenih nekretnina na početnoj */}
       <div className="max-w-[1920px] px-4 pb-2 pt-3 md:px-8 md:pb-3 md:pt-4">
         <div className="border border-[#c9a659] bg-[#fdf9ef] px-4 py-2 shadow-[0_2px_12px_rgba(201,166,89,0.18)] md:px-6 md:py-2.5">
-          <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">{props.title}</h1>
+          <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]"><T>{props.title}</T></h1>
         </div>
       </div>
       <section aria-label={props.noviTitle} className="flex flex-col gap-2 pt-2 md:gap-3 md:pt-3">
         <RowHead title={props.noviTitle} />
         {/* filteri lijevo, mreža kartica desno */}
         {/* regija i mjesto iz tabele lokacija države odabrane na vrhu stranice */}
-        <ProjektiFilter items={props.novi.map((p) => ({ ...p, ...lokacijaOglasa(props.m, p.loc) }))} regije={regijeTrzista(props.m)} href={props.href} kind={props.kind} />
+        <ProjektiFilter items={props.novi.map((p) => ({ ...p, ...lokacijaOglasa(zemlja(props.m), p.loc) }))} regije={regijeTrzista(zemlja(props.m))} href={props.href} kind={props.kind} />
       </section>
     </main>
   );
@@ -214,9 +218,9 @@ function PageHeading({ title, sub }: { title: string; sub: string }) {
     <>
       <h1 className="h-display m-0 flex items-center gap-3 text-[28px] leading-[1.15] md:text-[40px]">
         <span aria-hidden="true" className="h-3 w-3 flex-none bg-current md:h-4 md:w-4" />
-        {title}
+        <T>{title}</T>
       </h1>
-      <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]">{sub}</p>
+      <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]"><T>{sub}</T></p>
     </>
   );
 }
@@ -265,6 +269,23 @@ export function Aukcije({ m }: { m: Market }) {
               <span className="absolute left-0 top-0">
                 <Pill dark>{a.kind}</Pill>
               </span>
+              <SrceDugme
+                className="right-2 top-2"
+                o={{
+                  slug: `aukcija-${a.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}`,
+                  title: a.title,
+                  // javna prodaja nema lokaciju u podacima; datum licitacije ide u naslov kartice
+                  loc: "",
+                  vrsta: a.kind,
+                  kategorija: "Javne prodaje",
+                  m2: m2IzTeksta(a.title.split(", ").pop() ?? ""),
+                  povrsina: /\d/.test(a.title.split(", ").pop() ?? "") ? a.title.split(", ").pop() : "",
+                  price: a.start.replace(/^Početna cijena\s*/, ""),
+                  dana: -1,
+                  photos: [a.photo],
+                  href: "/javne-prodaje",
+                }}
+              />
             </div>
             <div className="flex flex-col gap-1.5 px-3">
               <h2 className="h-display m-0 text-base leading-[1.3]">{a.title}</h2>
@@ -313,7 +334,7 @@ export function Regije({ m }: { m: Market }) {
         <RowHeading title="Gdje tražite?" sub="BiH, Hrvatska, Crna Gora i Srbija." />
       </div>
       <div className="flex max-w-[1920px] flex-wrap gap-x-8 gap-y-5 px-4 md:px-8">
-        {[...H.regije].sort((a, b) => Number(b.country === MARKET_INFO[m].country) - Number(a.country === MARKET_INFO[m].country)).map((r) => (
+        {[...H.regije].sort((a, b) => Number(b.country === MARKET_INFO[zemlja(m)].country) - Number(a.country === MARKET_INFO[zemlja(m)].country)).map((r) => (
           <div key={r.country} className="min-w-0 flex-[1_1_240px]">
             <h3 className="h-display m-0 mb-2.5 text-base">{r.country}</h3>
             <div className="flex flex-wrap gap-1.5">
@@ -338,24 +359,26 @@ export function Kontakt({ m }: { m: Market }) {
           <Photo k="komsije" alt="Komšije ispred dućana u starom dijelu grada" />
         </div>
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3.5">
-          <h2 className="h-display m-0 text-[26px] leading-[1.12] md:text-[38px]">Prodajete ili izdajete?</h2>
+          <h2 className="h-display m-0 text-[26px] leading-[1.12] md:text-[38px]"><T>Prodajete ili izdajete?</T></h2>
           <p className="m-0 text-base leading-[1.55] text-sky md:text-lg">
-            {tr(m, "Objava je besplatna. Pitamo samo ono što kupce zanima, a ako zapne, javite nam se.")}
+            <TX>{tr(m, "Objava je besplatna. Pitamo samo ono što kupce zanima, a ako zapne, javite nam se.")}</TX>
           </p>
           <div className="mt-1 flex flex-wrap gap-2.5">
             <a href="#" className="h-display inline-flex min-h-[52px] items-center bg-sun px-6 text-base text-navy no-underline">
-              Objavi oglas
+              <T>Objavi oglas</T>
             </a>
             <a href="tel:+38733000000" className="h-display inline-flex min-h-[52px] items-center border-2 border-white px-[22px] text-base text-white no-underline">
               Pozovi +387 33 000 000
             </a>
           </div>
-          <p className="m-0 text-sm text-sky">Korisnička podrška: ponedjeljak – subota, 8 – 20 h</p>
+          <p className="m-0 text-sm text-sky"><T>Korisnička podrška: ponedjeljak – subota, 8 – 20 h</T></p>
         </div>
       </div>
     </section>
   );
 }
+
+const SEL_DNO = "h-9 cursor-pointer border border-sky bg-white px-2 text-[14px] text-navy outline-none";
 
 export function Footer2({ m }: { m: Market }) {
   const H = localize(m, HOME2);
@@ -368,7 +391,6 @@ export function Footer2({ m }: { m: Market }) {
         { href: "/montazne-kuce", text: "Montažne kuće" },
         { href: "/javne-prodaje", text: "Javne prodaje" },
         { href: "/tv", text: "Kvadrator TV" },
-        { href: "#znanje", text: "Zanimljivosti i znanje" },
       ],
     ],
     [
@@ -387,29 +409,32 @@ export function Footer2({ m }: { m: Market }) {
           <Link href="/" aria-label="Kvadrator – početna" className="flex self-start no-underline">
             <Logo height={36} />
           </Link>
-          <p className="m-0 max-w-[320px] text-sm text-muted">Oglasnik nekretnina za Bosnu i Hercegovinu, Hrvatsku, Crnu Goru i Srbiju.</p>
+          <p className="m-0 max-w-[320px] text-sm text-muted">{tr(m, "Oglasnik nekretnina za Bosnu i Hercegovinu, Hrvatsku, Crnu Goru i Srbiju.", { premjesti: false })}</p>
         </div>
         {cols.map(([t, links]) => (
           <div key={t} className="flex-[1_1_150px]">
-            <h3 className="h-display m-0 mb-2.5 text-[15px]">{t}</h3>
+            <h3 className="h-display m-0 mb-2.5 text-[15px]">{tr(m, t, { premjesti: false })}</h3>
             {links.map((l) => (
               <a key={l.text} href={l.href} className="block py-1 text-sm text-ink no-underline hover:underline">
-                {l.text}
+                {tr(m, l.text, { premjesti: false })}
               </a>
             ))}
           </div>
         ))}
       </div>
       <div className="max-w-[1920px] border-t border-line-soft px-4 pb-6 pt-3.5 text-[13px] text-muted md:px-8">
-        <nav aria-label="Zemlja i jezik" className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>{tr(m, "Zemlja i jezik:")}</span>
-          {MARKETS.map((x) => (
-            <a key={x} href={`/${x}`} aria-current={x === m ? "true" : undefined} className={`  px-2.5 py-1 no-underline ${x === m ? "bg-navy text-white" : "bg-ice text-navy"}`}>
-              {MARKET_INFO[x].label}
-            </a>
-          ))}
-        </nav>
-        © 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.
+        {/* zemlja (oglasi, mjesta, valuta) i jezik prikaza su odvojeni izbori */}
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true">{tr(m, "Zemlja")}</span>
+            <RegionSelect id="zemlja-dno" className={SEL_DNO} />
+          </span>
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true">{tr(m, "Jezik")}</span>
+            <JezikSelect id="jezik-dno" className={SEL_DNO} />
+          </span>
+        </div>
+        <TX>{tr(m, "© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.")}</TX>
       </div>
     </footer>
   );

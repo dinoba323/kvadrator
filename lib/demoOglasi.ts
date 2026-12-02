@@ -1,4 +1,4 @@
-import type { Market } from "./i18n";
+import type { Zemlja } from "./i18n";
 import type { Ponuda } from "./kategorije";
 import type { Lokacija } from "./lokacija";
 import { LOKACIJE_DATA } from "./lokacijeData";
@@ -22,7 +22,7 @@ const SLUG = {
 };
 
 /** Gradovi s višim cijenama (glavni gradovi i veći gradovi, njihove općine i četvrti). */
-const SKUPLJE: Record<Market, Set<string>> = {
+const SKUPLJE: Record<Zemlja, Set<string>> = {
   ba: new Set(["Centar", "Novo Sarajevo", "Novi Grad", "Stari Grad", "Ilidža", "Vogošća", "Banja Luka", "Mostar", "Tuzla", "Zenica", "Neum", "Bijeljina", "Trebinje"]),
   hr: new Set(["Zagreb", "Split", "Rijeka", "Dubrovnik", "Zadar", "Pula", "Opatija", "Rovinj", "Makarska", "Hvar", "Trogir", "Poreč"]),
   rs: new Set(["Beograd", "Novi Sad", "Niš", "Vračar", "Savski Venac", "Stari Grad", "Novi Beograd", "Zemun", "Čajetina", "Kragujevac", "Subotica"]),
@@ -105,7 +105,7 @@ const ZEM_FOTO: PhotoKey[][] = [
 
 type Mjesto = { regija: string; mjesto: string; loc: string; skuplje: boolean };
 
-function mjesta(m: Market): Mjesto[] {
+function mjesta(m: Zemlja): Mjesto[] {
   return LOKACIJE_DATA[m].flatMap(([regija, , lista]) =>
     lista.map((mjesto) => {
       const grad = GRAD_REGIJA[regija];
@@ -127,7 +127,7 @@ function cache<T>(k: string, f: () => T[]): T[] {
 }
 
 /** Demo stanovi: po jedan u svakom mjestu države. */
-export function demoStanovi(m: Market): (Stan & Izvorni)[] {
+export function demoStanovi(m: Zemlja): (Stan & Izvorni)[] {
   return cache(`stan-${m}`, () =>
     mjesta(m).map((x, i) => {
       const s = `${m}|${x.regija}|${x.mjesto}|stan`;
@@ -158,7 +158,7 @@ export function demoStanovi(m: Market): (Stan & Izvorni)[] {
 }
 
 /** Demo kuće i zemljišta za landing stranice kategorija: po jedan oglas u svakom mjestu države. */
-export function demoPonude(m: Market, kategorija: string): (Ponuda & Izvorni)[] {
+export function demoPonude(m: Zemlja, kategorija: string): (Ponuda & Izvorni)[] {
   if (kategorija !== "kuce" && kategorija !== "zemljista") return [];
   return cache(`${kategorija}-${m}`, () =>
     mjesta(m).map((x, i) => {

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
+import { AlatiDugme, KreditiZnacka, NalogMeni, NalogStavka, SpremljeniIkona, SpremljeniStavka } from "@/components/nalog/NalogMeni";
 import { RegionSelect } from "./RegionSelect";
 
+import { T } from "@/components/T";
 export const NAV = [
   { href: "/novogradnja", label: "Novogradnja" },
   { href: "/montazne-kuce", label: "Montažne kuće" },
@@ -51,16 +53,18 @@ export function Header2({ centered = false }: { centered?: boolean }) {
           <IconBadge href="#" label="Poruke, 1 nova" count={1}>
             <ChatIcon />
           </IconBadge>
-          <IconBadge href="#" label="Spremljene nekretnine, 3" count={3}>
+          <SpremljeniIkona>
             <HeartIcon />
-          </IconBadge>
-          <a href="#" className="inline-flex min-h-11 items-center px-1.5 no-underline hover:underline">
-            Prijava
-          </a>
+          </SpremljeniIkona>
+          <KreditiZnacka />
         </span>
+        <AlatiDugme className="hidden min-h-11 items-center justify-center border border-navy bg-white px-[22px] text-[15px] text-navy no-underline hover:bg-ice md:inline-flex" />
         <a href="#" className={`btn-primary min-h-11 bg-[#003366] px-3.5${centered ? " max-md:!hidden" : ""} font-normal text-sm md:px-[22px] md:text-[15px]`}>
-          Objavi oglas
+          <T>Objavi oglas</T>
         </a>
+        <span className="hidden md:flex">
+          <NalogMeni />
+        </span>
         {!centered && (
         <details className="relative md:hidden">
           <summary aria-label="Izbornik" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center bg-ice [&::-webkit-details-marker]:hidden">
@@ -73,11 +77,14 @@ export function Header2({ centered = false }: { centered?: boolean }) {
             <span className="px-3 py-2">
               <RegionSelect compact id="regija-meni" />
             </span>
-            {[...NAV, { href: "#", label: "Prijava" }].map((n) => (
+            {NAV.map((n) => (
               <Link key={n.label} href={n.href} className="px-3 py-2.5 no-underline hover:bg-ice">
-                {n.label}
+                <T>{n.label}</T>
               </Link>
             ))}
+            <SpremljeniStavka className="px-3 py-2.5 no-underline hover:bg-ice" />
+            <AlatiDugme className="px-3 py-2.5 no-underline hover:bg-ice" />
+            <NalogStavka className="px-3 py-2.5 no-underline hover:bg-ice" />
           </nav>
         </details>
         )}

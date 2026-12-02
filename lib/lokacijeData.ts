@@ -1,11 +1,11 @@
 // Generisano iz tabele lokacija (docs/lokacije-bih.xlsx, generator u docs/generator/lokacije/) — ne uređivati ručno.
-import type { Market } from "./i18n";
+import type { Zemlja } from "./i18n";
 
 /**
  * Regije i mjesta po državi (tržištu), istim redom kao u tabeli:
  * [regija (kanton / regija / županija / region), entitet ili distrikt (samo BiH), gradovi / općine / mjesta].
  */
-export const LOKACIJE_DATA: Record<Market, [regija: string, entitet: string, mjesta: string[]][]> = {
+export const LOKACIJE_DATA: Record<Zemlja, [regija: string, entitet: string, mjesta: string[]][]> = {
   ba: [
     ["Bosansko-podrinjski kanton","Federacija BiH",["Foča-Ustikolina","Goražde","Pale-Prača"]],
     ["Hercegbosanska županija","Federacija BiH",["Bosansko Grahovo","Drvar","Glamoč","Kupres","Livno","Tomislavgrad"]],
@@ -64,7 +64,7 @@ export const LOKACIJE_DATA: Record<Market, [regija: string, entitet: string, mje
 };
 
 /** Veća naselja i dijelovi gradova: [naselje, regija, grad / općina kojem pripada]. */
-export const NASELJA_DATA: Record<Market, [naselje: string, regija: string, mjesto: string][]> = {
+export const NASELJA_DATA: Record<Zemlja, [naselje: string, regija: string, mjesto: string][]> = {
   ba: [
     ["Marijin Dvor","Kanton Sarajevo","Centar"],
     ["Koševo","Kanton Sarajevo","Centar"],

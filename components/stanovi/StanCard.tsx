@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Photo } from "@/components/Photo";
+import { useSpremi } from "@/components/nalog/spremanje";
 import type { PhotoKey } from "@/lib/photos";
 import { prije } from "@/lib/stanovi";
 import { useTr } from "@/lib/useTrziste";
+import { TX } from "@/components/T";
 
 const arrowBtn =
   "absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-white/90 text-navy opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity focus:opacity-100 group-hover/photo:opacity-100 disabled:hidden";
@@ -21,20 +23,24 @@ export type KarticaOglasa = {
   povrsina?: string;
   price: string;
   oldPrice?: string;
+  /** prije koliko dana je oglas objavljen; -1 = nepoznato (ne prikazuje se) */
   dana: number;
   photos: PhotoKey[];
+  /** adresa kad nije /oglas/[slug] */
+  href?: string;
 };
 
 /**
- * Kartica stana (i oglasa ostalih kategorija): fotografija koja se prevlače (brojač "1 / 3", srce za spremanje), naslov,
+ * Kartica stana (i oglasa ostalih kategorija): fotografija koja se prevlače (brojač "1 / 3", srce za spremanje u Spremljene oglase), naslov,
  * cijena (stara precrtana ako je snižena) s površinom desno, pa lokacija i vrijeme objave.
  */
-export function StanCard({ x }: { x: KarticaOglasa }) {
+export function StanCard({ x, kategorija = "Stanovi" }: { x: KarticaOglasa; kategorija?: string }) {
+  const tj = useTr();
   const strip = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
-  const [saved, setSaved] = useState(false);
+  const { saved, prebaci } = useSpremi({ slug: x.slug, title: x.title, loc: x.loc, vrsta: x.vrsta, kategorija, m2: x.m2, povrsina: x.povrsina, price: x.price, oldPrice: x.oldPrice, dana: x.dana, photos: x.photos, href: x.href });
   const t = useTr();
-  const href = `/oglas/${x.slug}`;
+  const href = x.href ?? `/oglas/${x.slug}`;
   const n = x.photos.length;
 
   const goTo = (i: number) => {
@@ -58,34 +64,34 @@ export function StanCard({ x }: { x: KarticaOglasa }) {
             </Link>
           ))}
         </div>
-        <button type="button" aria-label="Prethodna fotografija" disabled={cur === 0} onClick={() => goTo(cur - 1)} className={`${arrowBtn} left-3`}>
+        <button type="button" aria-label={tj("Prethodna fotografija")} disabled={cur === 0} onClick={() => goTo(cur - 1)} className={`${arrowBtn} left-3`}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-        <button type="button" aria-label="Sljedeća fotografija" disabled={cur === n - 1} onClick={() => goTo(cur + 1)} className={`${arrowBtn} right-3`}>
+        <button type="button" aria-label={tj("Sljedeća fotografija")} disabled={cur === n - 1} onClick={() => goTo(cur + 1)} className={`${arrowBtn} right-3`}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         <button
           type="button"
           aria-label={saved ? "Ukloni iz spremljenih" : "Spremi oglas"}
           aria-pressed={saved}
-          onClick={() => setSaved(!saved)}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border-0 text-white ${saved ? "bg-[#e11d48]" : "bg-black/40 backdrop-blur-[2px] hover:bg-black/55"}`}
+          onClick={prebaci}
+          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center border-0 bg-transparent p-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] transition-transform hover:scale-110 motion-reduce:transition-none ${saved ? "text-blue" : "text-white/80 hover:text-white"}`}
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
           </svg>
         </button>
         <span className="pointer-events-none absolute bottom-3 left-3 bg-black/50 px-2.5 py-1 text-[12px] tracking-wider text-white">
           {cur + 1} / {n}
         </span>
-        <span className="pointer-events-none absolute bottom-3 right-3 bg-neutral-700/60 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white">{x.vrsta}</span>
+        <span className="pointer-events-none absolute bottom-3 right-3 bg-neutral-700/60 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white"><TX>{x.vrsta}</TX></span>
       </div>
 
       <Link href={href} className="flex flex-1 flex-col gap-3 px-4 pb-3.5 pt-3.5 text-inherit no-underline md:px-5">
-        <h2 className="m-0 line-clamp-2 min-h-[2.6em] text-[17px] font-normal leading-[1.3] text-[#333333] md:text-[18px]">{x.title}</h2>
+        <h2 className="m-0 line-clamp-2 min-h-[2.6em] text-[17px] font-normal leading-[1.3] text-[#333333] md:text-[18px]"><TX>{x.title}</TX></h2>
         <span className="flex items-baseline gap-2.5">
-          {x.oldPrice && <s className="text-[13px] text-muted">{x.oldPrice}</s>}
-          <span className="h-display text-[19px] text-navy md:text-[20px]">{x.price}</span>
+          {x.oldPrice && <s className="text-[13px] text-muted"><TX>{x.oldPrice}</TX></s>}
+          <span className="h-display text-[19px] text-navy md:text-[20px]"><TX>{x.price}</TX></span>
           <span className="h-display ml-auto flex-none text-[14px]">{x.povrsina ?? `${x.m2.toLocaleString("de-DE")} m²`}</span>
         </span>
         <span className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-[13px] text-muted">
@@ -94,15 +100,17 @@ export function StanCard({ x }: { x: KarticaOglasa }) {
               <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <circle cx="12" cy="10" r="2.2" fill="currentColor" />
             </svg>
-            <span className="truncate text-[#333333]">{x.loc}</span>
+            <span className="truncate text-[#333333]"><TX>{x.loc}</TX></span>
           </span>
-          <span className="flex flex-none items-center gap-1.5">
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            {t(prije(x.dana))}
-          </span>
+          {x.dana >= 0 && (
+            <span className="flex flex-none items-center gap-1.5">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              {t(prije(x.dana))}
+            </span>
+          )}
         </span>
       </Link>
     </article>

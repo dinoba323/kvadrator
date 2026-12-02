@@ -5,7 +5,7 @@ import { KategorijaLanding } from "@/components/kategorije/KategorijaLanding";
 import { Header2 } from "@/components/home2/Header2";
 import { Footer2 } from "@/components/home2/Sections";
 import { demoPonude } from "@/lib/demoOglasi";
-import { isMarket, tr } from "@/lib/i18n";
+import { isMarket, tr, zemlja } from "@/lib/i18n";
 import { getKategorija, KATEGORIJE } from "@/lib/kategorije";
 import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
 
@@ -46,23 +46,24 @@ async function Kategorija({ params }: Pick<PageProps<"/[m]/[kategorija]">, "para
         </div>
         {/* prevode se samo tekstovi, lokacije i cijene; vrsta, tip i pogodnosti ostaju isti zbog filtera */}
         <KategorijaLanding
+          kategorija={k.naslov}
           tipNaziv={k.tipNaziv}
           tipovi={k.tipovi}
           pogodnosti={k.pogodnosti}
           sobe={k.sobe}
-          regije={regijeTrzista(m)}
+          regije={regijeTrzista(zemlja(m))}
           items={[
             ...k.items.map((x) => ({
               ...x,
               title: tr(m, x.title),
               loc: tr(m, x.loc),
               // regija i mjesto iz tabele lokacija države (za filter)
-              ...lokacijaOglasa(m, tr(m, x.loc)),
+              ...lokacijaOglasa(zemlja(m), tr(m, x.loc)),
               price: tr(m, x.price),
               oldPrice: x.oldPrice && tr(m, x.oldPrice),
             })),
             // kuće i zemljišta: demo oglas u svakom mjestu države (bez premještanja, samo jezik i valuta)
-            ...demoPonude(m, k.id).map((x) => ({ ...x, title: tr(m, x.title, { premjesti: false }), price: tr(m, x.price, { premjesti: false }) })),
+            ...demoPonude(zemlja(m), k.id).map((x) => ({ ...x, title: tr(m, x.title, { premjesti: false }), price: tr(m, x.price, { premjesti: false }) })),
           ]}
         />
       </main>

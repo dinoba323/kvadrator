@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTr } from "@/lib/useTrziste";
 import type { Lokacija, RegijaMjesta } from "@/lib/lokacija";
 import { legend } from "./CheckGroup";
 
+import { T, TX } from "@/components/T";
 const field = "h-11 w-full border border-sky bg-white px-3 text-[14px] text-[#333333] outline-none focus:border-navy";
 
 /** Stanje filtera lokacije i provjera da li oglas odgovara odabranoj regiji i mjestu. */
@@ -45,6 +47,8 @@ export function LokacijaFilter({
   items: Lokacija[];
   f: ReturnType<typeof useLokacijaFilter>;
 }) {
+  const tj = useTr();
+  const t = useTr();
   // broj oglasa po regiji i po mjestu (računa se jednom; liste mjesta imaju i po nekoliko stotina opcija)
   const brojevi = useMemo(() => {
     const regija = new Map<string, number>();
@@ -72,10 +76,10 @@ export function LokacijaFilter({
     <>
       <div>
         <label htmlFor={`${pre}-regija`} className={`${legend} block`}>
-          Regija
+          <T>Regija</T>
         </label>
         <select id={`${pre}-regija`} value={f.regija} onChange={(e) => f.setRegija(e.target.value)} className={`${field} cursor-pointer`}>
-          <option value="">Sve regije</option>
+          <option value="">{tj(String(t("Sve regije")))}</option>
           {regije.map((r) => (
             <option key={r.regija} value={r.regija}>
               {r.regija}
@@ -86,7 +90,7 @@ export function LokacijaFilter({
       </div>
       <div>
         <label htmlFor={`${pre}-mjesto`} className={`${legend} block`}>
-          Mjesto / grad
+          <T>Mjesto / grad</T>
         </label>
         <select
           id={`${pre}-mjesto`}
@@ -102,12 +106,12 @@ export function LokacijaFilter({
           }}
           className={`${field} cursor-pointer`}
         >
-          <option value="">Sva mjesta</option>
+          <option value="">{tj(String(t("Sva mjesta")))}</option>
           {odabrana
             ? opcije(odabrana.regija, odabrana.mjesta)
             : regije.map((r) => (
                 <optgroup key={r.regija} label={r.regija}>
-                  {opcije(r.regija, r.mjesta)}
+                  <TX>{opcije(r.regija, r.mjesta)}</TX>
                 </optgroup>
               ))}
         </select>
