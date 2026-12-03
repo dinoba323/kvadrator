@@ -54,6 +54,7 @@ import {
 import { Photo } from "@/components/Photo";
 import { FOTO_KATEGORIJE, fotografijeOglasa } from "@/lib/objave";
 import { DrustveneMreze } from "./DrustveneMreze";
+import { UpitiTab, upitaNaCekanju } from "./Poruke";
 import { CijenaDijalog, datumObjave, grad, nazivProdaje, HistorijskiPodaci, ObrisiDijalog, ProdanoDijalog, rastaviCijenu, regijaOglasa } from "./Zavrseni";
 import { ObjaveMreze } from "./ObjaveMreze";
 import { kvadratnaSlika, smanjiSliku } from "./slike";
@@ -63,7 +64,7 @@ import { Brava, DemoNapomena, Dijalog, Kartica, Kvacica, NaslovStranice, Polje, 
 
 import { T, TF, TX } from "@/components/T";
 import { useTr } from "@/lib/useTrziste";
-type Tab = "oglasi" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
+type Tab = "oglasi" | "upiti" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
 const fmtLimit = (n: number) => (n === Infinity ? "neograničeno" : String(n));
 
 function NijePrijavljen() {
@@ -199,6 +200,7 @@ export function Alati() {
   const tabovi = (
     [
       ["oglasi", "Oglasi", oglasivac],
+      ["upiti", "Upiti", oglasivac],
       ["statistika", "Statistika", oglasivac],
       ["marketing", "Marketing", oglasivac],
       ["tim", "Tim", ima(k.sifra, "tim")],
@@ -207,6 +209,7 @@ export function Alati() {
       ["zavrseni", "Historijski podaci", oglasivac],
     ] as [Tab, string, boolean][]
   ).filter(([, , vidi]) => vidi);
+  const cekaju = upitaNaCekanju(s, k);
   const tab = tabovi.some(([id]) => id === izabran) ? izabran! : tabovi[0][0];
 
   return (
@@ -223,6 +226,11 @@ export function Alati() {
               className={`-mb-px min-h-11 shrink-0 border-0 border-b-[3px] bg-transparent px-4 text-[15px] ${tab === id ? "border-navy font-bold text-navy" : "border-transparent text-muted hover:text-navy"}`}
             >
               <TX>{naziv}</TX>
+              {id === "upiti" && cekaju > 0 && (
+                <span className="ml-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center bg-sun px-1 text-[11px] font-bold text-navy" aria-label={tj("čeka odgovor")}>
+                  {cekaju}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -241,6 +249,7 @@ export function Alati() {
             }
           />
         )}
+        {tab === "upiti" && <UpitiTab s={s} k={k} />}
         {tab === "statistika" && <Statistika s={s} k={k} oglasId={statOglas} izaberi={setStatOglas} idi={idi} />}
         {tab === "marketing" && <Marketing s={s} k={k} idi={idi} />}
         {tab === "tim" && <Tim s={s} k={k} />}

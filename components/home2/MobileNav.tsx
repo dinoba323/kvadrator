@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark, NAVY, WHITE } from "@/components/brand/icons";
 import { isMarket, tr, type Market } from "@/lib/i18n";
-import { AlatiDugme, NalogStavka, SpremljeniStavka } from "@/components/nalog/NalogMeni";
+import { AlatiDugme, NalogStavka, SpremljeniStavka, useNeprocitane } from "@/components/nalog/NalogMeni";
 import { NAV } from "./Header2";
 
 import { T, TX } from "@/components/T";
@@ -24,6 +24,7 @@ function Broj({ n }: { n: number }) {
  */
 export function MobileNav({ m }: { m: Market }) {
   const pathname = usePathname();
+  const neprocitane = useNeprocitane();
   // početna: "/" ili "/ba", "/hr"… (adresa s oznakom tržišta)
   const dijelovi = pathname.split("/").filter(Boolean);
   const pocetna = dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0]));
@@ -40,13 +41,13 @@ export function MobileNav({ m }: { m: Market }) {
           <Mark height={19} width={18} colors={[WHITE, WHITE, NAVY]} />
           <span className={pocetna ? "font-bold" : undefined}><T>Početna</T></span>
         </Link>
-        <a href="#" aria-label="Poruke, 1 nova" className={stavka}>
+        <Link href="/poruke" aria-label={`${tr(m, "Poruke")}${neprocitane ? `, ${neprocitane}` : ""}`} className={stavka}>
           <svg {...ikona}>
             <path d="M4 5h16v11H9l-5 4z" />
           </svg>
-          <Broj n={1} />
+          {neprocitane > 0 && <Broj n={neprocitane} />}
           <T>Poruke</T>
-        </a>
+        </Link>
         {/* objava oglasa je glavna radnja, zato je istaknuta u sredini */}
         <a href="#" className={stavka}>
           <span className="flex h-[29px] w-[29px] items-center justify-center bg-navy text-white">

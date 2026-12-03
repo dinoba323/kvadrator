@@ -137,6 +137,35 @@ export type SpremljeniOglas = {
   spremljen: string;
 };
 
+/** Jedna poruka u razgovoru; `od` je korisnik ili null (posjetilac bez naloga, upit s forme na oglasu). */
+export type PorukaRazgovora = { id: string; od: string | null; tekst: string; datum: string };
+
+/**
+ * Razgovor uz oglas: upit kupca i odgovori oglašivača. Primalac je vlasnik oglasa (`vlasnikId`), a kad oglas
+ * pripada firmi (`firmaId`) upit vidi i tim firme (po pravima uloge) i može ga dodijeliti agentu.
+ * Podaci oglasa su kopija u trenutku upita (oglas se kasnije može promijeniti ili ukloniti).
+ */
+export type Razgovor = {
+  id: string;
+  oglas: { slug: string; naslov: string; mjesto: string; cijena: string; href: string; foto?: PhotoKey };
+  /** Oglas iz profila (demo baza); null za primjere oglasa. */
+  oglasId: string | null;
+  vlasnikId: string;
+  firmaId: string | null;
+  /** Kupac: prijavljeni korisnik ili posjetilac s kontaktom. */
+  kupacId: string | null;
+  kupacIme: string;
+  kupacKontakt: string;
+  agentId: string | null;
+  poruke: PorukaRazgovora[];
+  /** Do kada je koji korisnik pročitao razgovor (ISO). */
+  procitano: Record<string, string>;
+  /** Oglašivač odgovorio izvan Kvadratora (telefonom, e-mailom): upit se vodi kao odgovoren. */
+  odgovorenVani?: string | null;
+  arhiviran?: Record<string, boolean>;
+  kreiran: string;
+};
+
 export type Baza = {
   v: 1;
   korisnici: Korisnik[];
@@ -152,6 +181,8 @@ export type Baza = {
   transakcije?: Transakcija[];
   /** Spremljeni oglasi po korisniku (najnoviji prvi). */
   spremljeni?: Record<string, SpremljeniOglas[]>;
+  /** Razgovori i upiti uz oglase (najnoviji prvi); bez polja se koriste početni demo razgovori. */
+  razgovori?: Razgovor[];
 };
 
 const KLJUC = "kvadrator-demo-baza";
@@ -768,5 +799,173 @@ export function prebaciSpremljeno(korisnikId: string, o: Omit<SpremljeniOglas, "
 export function ukloniSpremljeno(korisnikId: string, idovi: string[]) {
   izmijeni((b) => {
     b.spremljeni = { ...b.spremljeni, [korisnikId]: (b.spremljeni?.[korisnikId] ?? []).filter((x) => !idovi.includes(idSpremljenog(x))) };
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Poruke i upiti uz oglase
+
+/**
+ * Početni demo razgovori (dok korisnik ništa ne pošalje): upiti agenciji, privatnom prodavcu i od posjetilaca,
+ * dio odgovoren, dio čeka odgovor. Oglasi iz profila se traže po naslovu jer im je oznaka slučajna.
+ */
+function demoRazgovori(b: Baza): Razgovor[] {
+  const oglas = (naslov: string) => b.oglasi.find((o) => o.naslov === naslov);
+  const iz = (o: DemoOglas | undefined, foto: PhotoKey): Pick<Razgovor, "oglas" | "oglasId" | "vlasnikId" | "firmaId"> | null =>
+    o ? { oglas: { slug: o.id, naslov: o.naslov, mjesto: o.mjesto, cijena: o.cijena, href: `/oglas/${o.id}`, foto }, oglasId: o.id, vlasnikId: o.korisnikId, firmaId: o.firmaId } : null;
+  const p = (od: string | null, tekst: string, datum: string): PorukaRazgovora => ({ id: `p-${datum}`, od, tekst, datum });
+  const r: (Razgovor | null)[] = [];
+  const trosoban = iz(oglas("Trosoban stan s balkonom"), "stan-boravak");
+  if (trosoban)
+    r.push({
+      ...trosoban,
+      id: "r-demo-1",
+      kupacId: "u-privatni",
+      kupacIme: "Amra Hodžić",
+      kupacKontakt: "privatni@demo.kvadrator",
+      agentId: null,
+      poruke: [p("u-privatni", "Pozdrav, je li stan još dostupan? Mogu li ga pogledati ove sedmice?", "2026-12-02T16:20:00.000Z")],
+      procitano: { "u-privatni": "2026-12-02T16:20:00.000Z" },
+      kreiran: "2026-12-02T16:20:00.000Z",
+    });
+  const kuca = iz(oglas("Kuća s okućnicom"), "dvoriste");
+  if (kuca)
+    r.push({
+      ...kuca,
+      id: "r-demo-2",
+      kupacId: "u-institucija",
+      kupacIme: "Mirza Halilović",
+      kupacKontakt: "institucija@demo.kvadrator",
+      agentId: "u-agent",
+      poruke: [
+        p("u-institucija", "Zanima me da li je cijena kuće pregovarljiva i da li je uknjižena.", "2026-11-30T09:05:00.000Z"),
+        p("u-agent", "Dobar dan, kuća je uknjižena 1/1, a o cijeni možemo razgovarati nakon razgledanja. Odgovara li vam subota u 11 sati?", "2026-11-30T11:40:00.000Z"),
+      ],
+      procitano: { "u-institucija": "2026-11-30T09:05:00.000Z", "u-agent": "2026-11-30T11:40:00.000Z" },
+      kreiran: "2026-11-30T09:05:00.000Z",
+    });
+  const garsonjera = iz(oglas("Garsonjera za najam"), "soba");
+  if (garsonjera)
+    r.push({
+      ...garsonjera,
+      id: "r-demo-3",
+      kupacId: null,
+      kupacIme: "Posjetilac",
+      kupacKontakt: "061 555 012",
+      agentId: null,
+      poruke: [p(null, "Može li cijena malo niže?", "2026-12-01T19:10:00.000Z")],
+      procitano: {},
+      kreiran: "2026-12-01T19:10:00.000Z",
+    });
+  const grbavica = iz(oglas("Dvosoban stan, Grbavica"), "stan-blagovaonica");
+  if (grbavica)
+    r.push({
+      ...grbavica,
+      id: "r-demo-4",
+      kupacId: "u-institucija",
+      kupacIme: "Mirza Halilović",
+      kupacKontakt: "institucija@demo.kvadrator",
+      agentId: null,
+      poruke: [p("u-institucija", "Pošaljite mi više fotografija kupatila i kuhinje, molim.", "2026-12-02T08:30:00.000Z")],
+      procitano: { "u-institucija": "2026-12-02T08:30:00.000Z" },
+      kreiran: "2026-12-02T08:30:00.000Z",
+    });
+  return r.filter((x): x is Razgovor => !!x).sort((a, c) => (zadnja(c) > zadnja(a) ? 1 : -1));
+}
+
+const zadnja = (r: Razgovor) => r.poruke[r.poruke.length - 1]?.datum ?? r.kreiran;
+
+/** Svi razgovori, najnoviji (po zadnjoj poruci) prvi. */
+export const razgovori = (b: Baza): Razgovor[] => b.razgovori ?? demoRazgovori(b);
+
+function izmijeniRazgovore(fn: (lista: Razgovor[], b: Baza) => void) {
+  izmijeni((b) => {
+    b.razgovori ??= demoRazgovori(b);
+    fn(b.razgovori, b);
+    b.razgovori.sort((a, c) => (zadnja(c) > zadnja(a) ? 1 : -1));
+  });
+}
+
+export type NoviUpit = Pick<Razgovor, "oglas" | "oglasId" | "vlasnikId" | "firmaId" | "kupacId" | "kupacIme" | "kupacKontakt"> & { tekst: string };
+
+/**
+ * Upit s oglasa. Prijavljeni kupac koji već ima razgovor o istom oglasu nastavlja taj razgovor.
+ * U pravoj verziji oglašivač dobija i obavijest e-mailom.
+ */
+export function posaljiUpit(u: NoviUpit): Rezultat<Razgovor> {
+  const tekst = u.tekst.trim();
+  if (!tekst) return greska("Upišite poruku.");
+  if (!u.kupacId && !u.kupacKontakt.trim()) return greska("Upišite broj telefona ili e-mail da vam se oglašivač može javiti.");
+  const b = baza();
+  if (u.kupacId) {
+    const ja = b.korisnici.find((k) => k.id === u.kupacId);
+    if (u.kupacId === u.vlasnikId || (u.firmaId && ja?.firmaId === u.firmaId)) return greska("Ovo je oglas vaše firme ili vaš oglas, pa mu ne možete poslati upit.");
+  }
+  const datum = sada();
+  const poruka: PorukaRazgovora = { id: `p-${id()}`, od: u.kupacId, tekst, datum };
+  let rez: Razgovor | null = null;
+  izmijeniRazgovore((lista) => {
+    const postojeci = u.kupacId ? lista.find((r) => r.kupacId === u.kupacId && r.oglas.slug === u.oglas.slug) : undefined;
+    if (postojeci) {
+      postojeci.poruke.push(poruka);
+      postojeci.procitano[u.kupacId!] = datum;
+      if (postojeci.arhiviran) postojeci.arhiviran = {};
+      rez = postojeci;
+      return;
+    }
+    const { tekst: _t, ...podaci } = u;
+    void _t;
+    const r: Razgovor = { ...podaci, kupacKontakt: u.kupacKontakt.trim(), id: `r-${id()}`, agentId: null, poruke: [poruka], procitano: u.kupacId ? { [u.kupacId]: datum } : {}, kreiran: datum };
+    lista.push(r);
+    rez = r;
+  });
+  return { ok: true, data: rez! };
+}
+
+/** Nova poruka u postojećem razgovoru (kupac ili oglašivač i njegov tim). */
+export function odgovoriURazgovoru(razgovorId: string, korisnikId: string, tekst: string): Rezultat<null> {
+  const t = tekst.trim();
+  if (!t) return greska("Upišite poruku.");
+  izmijeniRazgovore((lista) => {
+    const r = lista.find((x) => x.id === razgovorId);
+    if (!r) return;
+    const datum = sada();
+    r.poruke.push({ id: `p-${id()}`, od: korisnikId, tekst: t, datum });
+    r.procitano[korisnikId] = datum;
+    if (r.arhiviran) r.arhiviran = {};
+  });
+  return { ok: true, data: null };
+}
+
+export function oznaciProcitano(razgovorId: string, korisnikId: string) {
+  const r = razgovori(baza()).find((x) => x.id === razgovorId);
+  if (!r || (r.procitano[korisnikId] ?? "") >= zadnja(r)) return;
+  izmijeniRazgovore((lista) => {
+    const x = lista.find((y) => y.id === razgovorId);
+    if (x) x.procitano[korisnikId] = zadnja(x);
+  });
+}
+
+/** Dodjela upita članu tima firme (null = bez agenta). */
+export function dodijeliUpit(razgovorId: string, agentId: string | null) {
+  izmijeniRazgovore((lista) => {
+    const r = lista.find((x) => x.id === razgovorId);
+    if (r) r.agentId = agentId;
+  });
+}
+
+/** Upit posjetioca bez naloga: oglašivač označi da mu se javio telefonom ili e-mailom. */
+export function oznaciOdgovorenVani(razgovorId: string, da: boolean) {
+  izmijeniRazgovore((lista) => {
+    const r = lista.find((x) => x.id === razgovorId);
+    if (r) r.odgovorenVani = da ? sada() : null;
+  });
+}
+
+/** Arhiviranje razgovora samo za jednog korisnika (nova poruka ga vraća u inbox). */
+export function arhivirajRazgovor(razgovorId: string, korisnikId: string, da: boolean) {
+  izmijeniRazgovore((lista) => {
+    const r = lista.find((x) => x.id === razgovorId);
+    if (r) r.arhiviran = { ...r.arhiviran, [korisnikId]: da };
   });
 }

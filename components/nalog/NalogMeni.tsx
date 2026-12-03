@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { odjava, spremljeniKorisnika, stanjeKredita } from "@/lib/auth/demo";
 import { useNalog } from "@/lib/auth/useNalog";
+import { brojNeprocitanih } from "@/lib/poruke";
 import { imaAlate, jeInterni } from "@/lib/korisnici";
 import { fmtKrediti, novcanik } from "@/lib/krediti";
 import { JezikLista } from "@/components/home2/RegionSelect";
@@ -46,6 +47,9 @@ export function NalogMeni() {
             {t("Alati")}
           </Link>
         )}
+        <Link href="/poruke" className="px-3 py-2.5 no-underline hover:bg-ice">
+          {t("Poruke")}
+        </Link>
         <Link href="/moj-profil" className="px-3 py-2.5 no-underline hover:bg-ice">
           {t("Moj profil")}
         </Link>
@@ -152,4 +156,24 @@ export function SpremljeniStavka({ className }: { className: string }) {
       {t("Spremljeni oglasi")}{n ? ` (${n})` : ""}
     </Link>
   );
+}
+
+/** Ikona poruka u zaglavlju: broj razgovora s nepročitanim porukama, vodi na stranicu Poruke. */
+export function PorukeIkona({ children }: { children: React.ReactNode }) {
+  const s = useNalog();
+  const k = s?.korisnik;
+  const n = s && k ? brojNeprocitanih(s.baza, k) : 0;
+  const t = useTr();
+  return (
+    <Link href="/poruke" aria-label={`${t("Poruke")}${n ? `, ${n} ${t("nepročitano")}` : ""}`} title={t("Poruke")} className="relative flex h-[42px] w-[42px] items-center justify-center">
+      {children}
+      {n > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center bg-navy text-[11px] font-bold text-white">{n}</span>}
+    </Link>
+  );
+}
+
+/** Broj razgovora s nepročitanim porukama prijavljenog korisnika (0 za neprijavljene). */
+export function useNeprocitane() {
+  const s = useNalog();
+  return s?.korisnik ? brojNeprocitanih(s.baza, s.korisnik) : 0;
 }

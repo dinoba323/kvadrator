@@ -192,7 +192,7 @@ export function OglasView2({
                 </div>
               </div>
               {/* WhatsApp ide na broj oglašivača (wa.me link, bez troškova) */}
-              {!arhiva && <QuickContact m={m} phone={oglas.advertiser.phone} whatsapp={oglas.advertiser.phone} subject={oglas.title} />}
+              {!arhiva && <QuickContact m={m} phone={oglas.advertiser.phone} whatsapp={oglas.advertiser.phone} subject={oglas.title} oglas={{ slug: oglas.slug, naslov: oglas.title, mjesto: oglas.location, cijena: oglas.price.main, foto: oglas.photos[0]?.k, privatni: oglas.advertiser.private }} />}
               <p className="m-0 text-[13px] text-muted">
                 <TF s="Šifra {a}, objavljeno {b}" v={{ a: oglas.code, b: oglas.published }} />
               </p>
