@@ -785,6 +785,10 @@ export const BS_STRANI_NALOG: Record<string, [en: string, de: string]> = {
   "Status i meta": ["Status and meta", "Status und Metadaten"],
   "Funkcije platforme": ["Platform features", "Plattformfunktionen"],
   "Apartmani za odmor": ["Holiday apartments", "Ferienwohnungen"],
+  // tema sajta
+  "Tema": ["Theme", "Design"],
+  "Svijetla": ["Light", "Hell"],
+  "Tamna": ["Dark", "Dunkel"],
   // poruke i upiti
   "Odgovoreno": ["Answered", "Beantwortet"],
   "Čeka odgovor": ["Awaiting reply", "Wartet auf Antwort"],

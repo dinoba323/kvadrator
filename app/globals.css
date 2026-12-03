@@ -171,6 +171,14 @@
     }
   }
 
+  /* nijansa kategorije iz podataka (style --tint); tamna tema je zatamni */
+  .tint {
+    background: var(--tint);
+  }
+  .tint-tekst {
+    color: var(--tint-tekst);
+  }
+
   a.lift {
     transition: transform 0.2s;
   }
@@ -193,4 +201,117 @@
       transition: none;
     }
   }
+}
+
+/*
+ * Tamna tema (izbor u meniju korisnika, lib/tema.ts). Pravila su izvan slojeva (@layer), pa imaju prednost
+ * pred Tailwind klasama. Pozadine i linije idu preko varijabli; navy je i boja teksta i boja dugmadi,
+ * pa se tekst i pozadina mijenjaju odvojeno. Fotografije i bijeli tekst na njima ostaju isti.
+ */
+html[data-tema="tamna"] {
+  color-scheme: dark;
+  --tamna-pozadina: #0e1824;
+  --tamna-povrsina: #15273a;
+  --tamna-tekst: #e4edf6;
+  --color-sky: #24425f;
+  --color-ice: #1a3048;
+  --color-sand: #1a2532;
+  --color-band: #172b3f;
+  --color-band-line: #3d6286;
+  --color-line: #2b3b4d;
+  --color-line-soft: #24364a;
+  --color-muted: #9db2c7;
+  --color-ink: #d2deea;
+  --color-field: #6f8fae;
+}
+html[data-tema="tamna"] body {
+  background: var(--tamna-pozadina);
+  color: var(--tamna-tekst);
+}
+html[data-tema="tamna"] a,
+html[data-tema="tamna"] .text-navy,
+html[data-tema="tamna"] .hover\:text-navy:hover {
+  color: var(--tamna-tekst);
+}
+html[data-tema="tamna"] .field {
+  color: var(--tamna-tekst);
+  background: var(--tamna-povrsina);
+}
+html[data-tema="tamna"] .bg-white,
+html[data-tema="tamna"] .hover\:bg-white:hover {
+  background-color: var(--tamna-povrsina);
+}
+html[data-tema="tamna"] .bg-navy,
+html[data-tema="tamna"] .btn-primary {
+  background-color: #1d5a91;
+}
+html[data-tema="tamna"] .border-navy,
+html[data-tema="tamna"] .hover\:border-navy:hover,
+html[data-tema="tamna"] .focus\:border-navy:focus {
+  border-color: #8fb8dc;
+}
+html[data-tema="tamna"] .text-sky {
+  color: #d3e8f5;
+}
+html[data-tema="tamna"] .text-blue {
+  color: #6cc0ec;
+}
+html[data-tema="tamna"] .accent-navy,
+html[data-tema="tamna"] .accent-\[\#003366\] {
+  accent-color: #3399cc;
+}
+html[data-tema="tamna"] .text-\[\#333333\] {
+  color: #d0d8e0;
+}
+html[data-tema="tamna"] .text-\[\#8e2a1f\] {
+  color: #f2a093;
+}
+html[data-tema="tamna"] .text-\[\#1e5e3a\] {
+  color: #8fd6ab;
+}
+html[data-tema="tamna"] .bg-\[\#f4f6f8\],
+html[data-tema="tamna"] .bg-\[\#faf8f4\] {
+  background-color: #1a2838;
+}
+html[data-tema="tamna"] .bg-\[\#fdf9ef\],
+html[data-tema="tamna"] .md\:bg-\[\#fdf9ef\] {
+  background-color: #2a2618;
+}
+html[data-tema="tamna"] .bg-\[\#fdf0ee\],
+html[data-tema="tamna"] .bg-\[\#fdecea\] {
+  background-color: #3a2220;
+}
+html[data-tema="tamna"] .bg-\[\#eef8f2\] {
+  background-color: #17302a;
+}
+html[data-tema="tamna"] .border-\[\#9fb6cc\] {
+  border-color: #3d5876;
+}
+html[data-tema="tamna"] .border-\[\#e8dcc0\] {
+  border-color: #4a4230;
+}
+html[data-tema="tamna"] .border-neutral-200 {
+  border-color: var(--color-line);
+}
+/* žute oznake (npr. "Čeka odgovor") zadržavaju tamni tekst */
+html[data-tema="tamna"] .bg-sun,
+html[data-tema="tamna"] .bg-sun.text-navy,
+html[data-tema="tamna"] .bg-sun .text-navy {
+  color: #003366;
+}
+/* logo: naziv svijetao na tamnoj pozadini */
+html[data-tema="tamna"] img[src="/logo.svg"] {
+  content: url("/logo-tamna.svg");
+}
+/* nijanse kategorija (svijetle pozadine iz podataka): tamna površina s blagim tonom kategorije */
+html[data-tema="tamna"] .tint {
+  background: color-mix(in srgb, var(--tint) 14%, var(--tamna-povrsina));
+}
+html[data-tema="tamna"] .tint-tekst {
+  color: color-mix(in srgb, var(--tint-tekst) 45%, #ffffff);
+}
+/* obrisne ikone nacrtane navy bojom (poruke, srce, meni): svijetle na tamnoj pozadini */
+html[data-tema="tamna"] svg[stroke="#003366"],
+html[data-tema="tamna"] svg [stroke="#003366"] {
+  stroke: var(--tamna-tekst);
 }

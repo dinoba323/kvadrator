@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
-import { AlatiDugme, KreditiZnacka, NalogMeni, NalogStavka, PorukeIkona, SpremljeniIkona, SpremljeniStavka } from "@/components/nalog/NalogMeni";
+import { AlatiDugme, KreditiZnacka, NalogMeni, NalogStavka, PorukeIkona, SpremljeniIkona, SpremljeniStavka, TemaIzbor } from "@/components/nalog/NalogMeni";
 import { RegionSelect } from "./RegionSelect";
 
 import { T } from "@/components/T";
@@ -74,6 +74,7 @@ export function Header2({ centered = false }: { centered?: boolean }) {
             <SpremljeniStavka className="px-3 py-2.5 no-underline hover:bg-ice" />
             <AlatiDugme className="px-3 py-2.5 no-underline hover:bg-ice" />
             <NalogStavka className="px-3 py-2.5 no-underline hover:bg-ice" />
+            <TemaIzbor className="flex items-center justify-between gap-2 border-t border-line-soft px-3 pb-1 pt-2.5" />
           </nav>
         </details>
         )}

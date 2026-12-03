@@ -49,7 +49,7 @@ export function ScrollRow({
     darkArrows ? "bg-navy text-white" : "bg-white text-navy"
   }`;
   return (
-    <section id={id} aria-label={label} className={`pb-2 pt-7 md:pb-5 md:pt-14 ${className}`} style={{ background: bg }}>
+    <section id={id} aria-label={label} className={`pb-2 pt-7 md:pb-5 md:pt-14 ${bg ? "tint" : ""} ${className}`} style={bg ? ({ "--tint": bg } as React.CSSProperties) : undefined}>
       <div className="mb-3.5 flex max-w-[1920px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 md:mb-5 md:px-8">
         <div className="min-w-0 flex-[1_1_320px]">{heading}</div>
         <div className="flex items-center gap-2.5">

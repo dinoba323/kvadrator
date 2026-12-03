@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useId } from "react";
 import { odjava, spremljeniKorisnika, stanjeKredita } from "@/lib/auth/demo";
 import { useNalog } from "@/lib/auth/useNalog";
 import { brojNeprocitanih } from "@/lib/poruke";
@@ -11,6 +12,7 @@ import { JezikLista } from "@/components/home2/RegionSelect";
 import { JEZIK_INFO, jezik } from "@/lib/i18n";
 import { useTr, useTrziste } from "@/lib/useTrziste";
 import { Novcic } from "./Krediti";
+import { postaviTemu, useTema, type Tema } from "@/lib/tema";
 
 /** Zaglavlje na računaru: "Prijava" ili ime prijavljenog korisnika s menijem (alati, profil, jezik, panel, odjava). */
 export function NalogMeni() {
@@ -68,6 +70,7 @@ export function NalogMeni() {
             <JezikLista className="border-0 bg-transparent px-3 py-2 text-left text-[15px] text-navy hover:bg-ice" />
           </div>
         </details>
+        <TemaIzbor />
         {jeInterni(k.sifra) && (
           <Link href="/panel" className="px-3 py-2.5 no-underline hover:bg-ice">
             {t("Kontrolni panel")}
@@ -85,6 +88,50 @@ export function NalogMeni() {
         </button>
       </div>
     </details>
+  );
+}
+
+/**
+ * Izbor svijetle ili tamne teme sajta: dva dugmeta jedno do drugog, izabrano je ispunjeno.
+ * U menijima s naslovom "Tema" (className za red), u podnožju bez njega (naslov je pored, kao kod jezika).
+ */
+export function TemaIzbor({ className = "flex items-center justify-between gap-2 px-3 py-2", naslov = true }: { className?: string; naslov?: boolean }) {
+  const t = useTr();
+  const tema = useTema();
+  const id = useId();
+  const opcije: [Tema, string][] = [
+    ["svijetla", "Svijetla"],
+    ["tamna", "Tamna"],
+  ];
+  return (
+    <div className={className}>
+      <span id={id} className={naslov ? undefined : "sr-only"}>
+        {t("Tema")}
+      </span>
+      <div role="group" aria-labelledby={id} className="flex border border-sky bg-white">
+        {opcije.map(([v, naziv]) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={tema === v}
+            onClick={() => postaviTemu(v)}
+            className={`flex items-center gap-1 border-0 px-2 py-1 text-[13px] ${tema === v ? "bg-navy text-white" : "bg-transparent text-navy hover:bg-ice"}`}
+          >
+            {v === "svijetla" ? (
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              </svg>
+            )}
+            {t(naziv)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

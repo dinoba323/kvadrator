@@ -184,18 +184,20 @@ export function SearchFeatured({
           <div className="relative flex flex-col md:block">
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-0 bg-[#3399cc] md:top-[83px]" />
           {/* iznad pretrage: tri brza linka i reklamni baner širine 728 px (standardni leaderboard), zajedno centrirani; na mobitelu ih nema (rubrike su među kategorijama) */}
-          <div className="relative hidden gap-3 md:mb-4 md:flex md:flex-row md:justify-center">
+          {/* md:px-6: kartice i baner malo uvučeni od rubova plave podloge (baner se suzi, podloga ostaje iste širine) */}
+          <div className="relative hidden gap-3 md:mb-4 md:flex md:flex-row md:justify-center md:px-6">
             <nav aria-label="Brzi linkovi" className="grid grid-cols-3 gap-2 md:flex md:flex-none md:gap-3">
               {QUICK.map((x) => (
                 // fotografija preko cijelog dugmeta, tamni prelaz dolje i bijeli naziv
                 <Link
                   key={x.label}
                   href={x.href}
-                  className="lift relative flex h-[38px] flex-col items-center justify-center overflow-hidden bg-navy p-1 text-center text-[13px] leading-tight md:justify-end md:p-2 text-white no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
+                  className="lift group/kartica relative flex h-[38px] flex-col items-center justify-center overflow-hidden bg-navy p-1 text-center text-[13px] leading-tight md:justify-end md:p-2 text-white no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
                 >
                   <Photo k={x.photo} alt="" className="absolute inset-0" />
                   <span aria-hidden="true" className="absolute inset-0 bg-black/50 md:bg-transparent md:bg-gradient-to-b md:from-transparent md:from-35% md:to-black/80" />
-                  <span className="h-display relative uppercase"><T>{x.label}</T></span>
+                  {/* svijetlo plavi sjaj teksta pri prelasku mišem ili fokusu tastaturom */}
+                  <span className="h-display relative uppercase transition-[text-shadow] duration-200 group-hover/kartica:[text-shadow:0_0_6px_#fff,0_0_14px_#4fb3e8,0_0_26px_#4fb3e8] group-focus-visible/kartica:[text-shadow:0_0_6px_#fff,0_0_14px_#4fb3e8,0_0_26px_#4fb3e8]"><T>{x.label}</T></span>
                 </Link>
               ))}
             </nav>

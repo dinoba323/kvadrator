@@ -106,7 +106,7 @@ export function FilterSearch({ m }: { m: Market }) {
               <span className="text-sm font-bold">Brzi filteri za {cur.label.toLowerCase()}</span>
               <div className="flex flex-wrap gap-1.5">
                 {cur.chips.map((ch) => (
-                  <label key={ch} className="inline-flex min-h-9 cursor-pointer items-center gap-2 px-3 text-sm font-bold" style={{ background: tint }}>
+                  <label key={ch} className="tint inline-flex min-h-9 cursor-pointer items-center gap-2 px-3 text-sm font-bold" style={{ "--tint": tint } as React.CSSProperties}>
                     <input type="checkbox" className="h-4 w-4 accent-[#003366]" />
                     {ch}
                   </label>

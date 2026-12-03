@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { SrceDugme } from "@/components/nalog/SpremiDugme";
+import { TemaIzbor } from "@/components/nalog/NalogMeni";
 import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
 import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
@@ -312,10 +313,10 @@ export function Znanje({ m }: { m: Market }) {
       {H.znanje.map((z) => {
         const c = COLORS[z.cat];
         return (
-          <article key={z.title} className="flex w-[260px] flex-col gap-2.5 p-[22px] md:w-[300px]" style={{ background: c.t }}>
+          <article key={z.title} className="tint flex w-[260px] flex-col gap-2.5 p-[22px] md:w-[300px]" style={{ "--tint": c.t } as React.CSSProperties}>
             <div className="flex items-center gap-2.5">
               <CatIcon id={z.cat} height={34} shadow={false} />
-              <span className="text-[13px] font-bold" style={{ color: c.d }}>{z.kicker}</span>
+              <span className="tint-tekst text-[13px] font-bold" style={{ "--tint-tekst": c.d } as React.CSSProperties}>{z.kicker}</span>
             </div>
             <h3 className="h-display m-0 text-lg leading-[1.2] md:text-xl">{z.title}</h3>
             <p className="m-0 text-[15px] leading-normal text-ink">{z.text}</p>
@@ -432,6 +433,10 @@ export function Footer2({ m }: { m: Market }) {
           <span className="flex items-center gap-2">
             <span aria-hidden="true">{tr(m, "Jezik")}</span>
             <JezikSelect id="jezik-dno" className={SEL_DNO} />
+          </span>
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true">{tr(m, "Tema")}</span>
+            <TemaIzbor naslov={false} className="flex h-9 items-center text-[14px] text-navy" />
           </span>
         </div>
         <TX>{tr(m, "© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.")}</TX>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark, NAVY, WHITE } from "@/components/brand/icons";
 import { isMarket, tr, type Market } from "@/lib/i18n";
-import { AlatiDugme, NalogStavka, SpremljeniStavka, useNeprocitane } from "@/components/nalog/NalogMeni";
+import { AlatiDugme, NalogStavka, SpremljeniStavka, TemaIzbor, useNeprocitane } from "@/components/nalog/NalogMeni";
 import { NAV } from "./Header2";
 
 import { T, TX } from "@/components/T";
@@ -81,6 +81,7 @@ export function MobileNav({ m }: { m: Market }) {
             <SpremljeniStavka className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
             <AlatiDugme className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
             <NalogStavka className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
+            <TemaIzbor className="flex items-center justify-between gap-2 border-t border-line-soft px-3 pb-1 pt-2.5 text-[15px] text-navy" />
           </div>
         </details>
       </nav>

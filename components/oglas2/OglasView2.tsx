@@ -86,7 +86,7 @@ export function OglasView2({
             {/* naslov i cijena */}
             <section aria-label="Naslov oglasa" className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 py-1 pl-1.5 pr-3 text-[13px] font-bold" style={{ background: col.t }}>
+                <span className="tint inline-flex items-center gap-1.5 py-1 pl-1.5 pr-3 text-[13px] font-bold" style={{ "--tint": col.t } as React.CSSProperties}>
                   <CatIcon id={oglas.cat} height={22} shadow={false} />
                   <TX>{oglas.catLabel}</TX>
                 </span>
@@ -111,7 +111,7 @@ export function OglasView2({
 
             {/* 3-4 stvari koje prodaju nekretninu, na podlozi u boji kategorije */}
             {highlights.length > 0 && (
-              <section aria-label={tj("Zašto baš ova nekretnina")} className="p-4 md:p-6" style={{ background: col.t }}>
+              <section aria-label={tj("Zašto baš ova nekretnina")} className="tint p-4 md:p-6" style={{ "--tint": col.t } as React.CSSProperties}>
                 <h2 className="h-display m-0 mb-4 flex items-center gap-2.5 text-lg md:text-xl">
                   <span aria-hidden="true" className="h-3 w-3 flex-none" style={{ background: col.d }} />
                   <T>Zašto baš ova nekretnina</T>

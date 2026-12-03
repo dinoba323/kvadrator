@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MobileNav } from "@/components/home2/MobileNav";
 import { isMarket, jezik, JEZIK_INFO, ZEMLJE } from "@/lib/i18n";
+import { SKRIPTA_TEME } from "@/lib/temaSkripta";
 import "../globals.css";
 
 const questrial = Questrial({
@@ -36,7 +37,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[m]
   const { m } = await params;
   if (!isMarket(m)) notFound();
   return (
-    <html lang={JEZIK_INFO[jezik(m)].html} className={`${questrial.variable} ${montserrat.variable} antialiased`}>
+    <html lang={JEZIK_INFO[jezik(m)].html} className={`${questrial.variable} ${montserrat.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* tamna tema iz prošle posjete, prije prvog crtanja (data-tema na <html>, zato suppressHydrationWarning) */}
+        <script dangerouslySetInnerHTML={{ __html: SKRIPTA_TEME }} />
+      </head>
       <body>
         {children}
         {/* donja traka na mobitelu, na svim stranicama */}
