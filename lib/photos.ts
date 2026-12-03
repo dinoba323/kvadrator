@@ -37,7 +37,14 @@ export type PhotoKey =
   | "stan-police"
   | "stan-dnevni"
   | "stan-balkon"
-  | "kupatilo";
+  | "kupatilo"
+  | "novogradnja"
+  | "montazna-kuca"
+  | "licitacija"
+  | "kartica-novogradnja"
+  | "kartica-montazne-kuce"
+  | "kartica-javne-prodaje"
+  | "baner-zgrada";
 
 export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   hero: "/photos/hero.jpg",
@@ -73,6 +80,14 @@ export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   "stan-dnevni": "/photos/stan-dnevni.jpg",
   "stan-balkon": "/photos/stan-balkon.jpg",
   "kupatilo": "/photos/kupatilo.jpg",
+  // Unsplash (Unsplash licenca): Marlene Céline Nordvik, Peter Jan Rijpkema, Wesley Tingey, Luke van Zyl
+  "novogradnja": "/photos/novogradnja.jpg",
+  "montazna-kuca": "/photos/montazna-kuca.jpg",
+  "licitacija": "/photos/licitacija.jpg",
+  "kartica-novogradnja": "/photos/kartica-novogradnja.jpg",
+  "kartica-montazne-kuce": "/photos/kartica-montazne-kuce.jpg",
+  "kartica-javne-prodaje": "/photos/kartica-javne-prodaje-2.jpg",
+  "baner-zgrada": "/photos/baner-zgrada.jpg",
 };
 
 export const SVG_PHOTOS: Partial<Record<PhotoKey, string>> = {

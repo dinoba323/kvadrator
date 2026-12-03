@@ -3,10 +3,14 @@
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useTr } from "@/lib/useTrziste";
 import type { Map as LMap, Marker } from "leaflet";
 import { Photo } from "@/components/Photo";
+import { kategorijaIzNaslova, m2IzTeksta } from "@/lib/kategorijaIzNaslova";
+import { SrceDugme } from "@/components/nalog/SpremiDugme";
 import type { MapListing } from "@/lib/mapa";
 
+import { T } from "@/components/T";
 const VRSTE = ["Prodaja", "Najam", "Zakup"];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -22,6 +26,7 @@ function pinHtml(price: string, active: boolean) {
  * Pomjeranje ili zumiranje mape osvježava listu; prelazak mišem preko kartice označi oglas na mapi.
  */
 export function MapSearch({ items }: { items: MapListing[] }) {
+  const t = useTr();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
@@ -112,7 +117,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
             Pretraga na mapi <span className="text-muted">· {list.length} {list.length === 1 ? "oglas" : "oglasa"}</span>
           </h1>
           <label htmlFor="mapa-vrsta" className="sr-only">
-            Vrsta oglasa
+            <T>Vrsta oglasa</T>
           </label>
           <select
             id="mapa-vrsta"
@@ -120,7 +125,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
             onChange={(e) => setVrsta(e.target.value)}
             className="h-9 cursor-pointer rounded-lg border border-sky bg-white px-3 text-[15px] text-navy outline-none"
           >
-            <option value="">Sve vrste</option>
+            <option value="">{t("Sve vrste")}</option>
             {VRSTE.map((v) => (
               <option key={v} value={v}>
                 {v}
@@ -130,7 +135,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
         </div>
         <ul className="m-0 grid list-none grid-cols-2 gap-3 overflow-y-auto p-4 md:flex-1 md:px-6">
           {list.map((x) => (
-            <li key={x.slug} id={`m-${x.slug}`} onMouseEnter={() => setActive(x.slug)} onMouseLeave={() => setActive(null)}>
+            <li key={x.slug} id={`m-${x.slug}`} className="relative" onMouseEnter={() => setActive(x.slug)} onMouseLeave={() => setActive(null)}>
               <Link
                 href={`/oglas/${x.slug}`}
                 className={`flex flex-col overflow-hidden rounded-lg bg-white text-[#333333] no-underline shadow-[0_1px_4px_rgba(0,0,0,0.12)] ${active === x.slug ? "ring-2 ring-navy" : ""}`}
@@ -150,9 +155,10 @@ export function MapSearch({ items }: { items: MapListing[] }) {
                   </span>
                 </span>
               </Link>
+              <SrceDugme mali className="right-2 top-2" o={{ slug: x.slug, title: x.title, loc: x.loc, vrsta: x.vrsta, kategorija: kategorijaIzNaslova(x.title), m2: m2IzTeksta(x.area), povrsina: x.area, price: x.price, dana: -1, photos: [x.photo] }} />
             </li>
           ))}
-          {list.length === 0 && <li className="col-span-2 py-8 text-center text-[15px] text-muted">Nema oglasa u ovom dijelu mape. Pomjerite ili umanjite mapu.</li>}
+          {list.length === 0 && <li className="col-span-2 py-8 text-center text-[15px] text-muted">{t("Nema oglasa u ovom dijelu mape. Pomjerite ili umanjite mapu.")}</li>}
         </ul>
       </section>
       <div className="relative order-1 h-[55vh] md:order-2 md:h-auto md:flex-1">

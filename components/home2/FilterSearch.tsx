@@ -3,10 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { CATS, type CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
-import { localize, MARKET_SEARCH, tr, type Market } from "@/lib/i18n";
+import { localize, MARKET_SEARCH, tr, zemlja, type Market } from "@/lib/i18n";
 import { OGLAS_PO_KATEGORIJI } from "@/lib/oglasPoKategoriji";
 import { RowHeading } from "./ScrollRow";
 
+import { T } from "@/components/T";
 const VRSTE = [
   { id: "prodaja", label: "Prodaja" },
   { id: "najam", label: "Najam" },
@@ -46,13 +47,13 @@ export function FilterSearch({ m }: { m: Market }) {
                 onClick={() => setVrsta(v.id)}
                 className={`min-h-11   border-0 px-[18px] text-[15px] font-bold ${vrsta === v.id ? "bg-navy text-white" : "bg-ice text-navy"}`}
               >
-                {v.label}
+                <T>{v.label}</T>
               </button>
             ))}
           </div>
           <div className="flex flex-wrap gap-3.5">
             <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
-              <label htmlFor="f-kat" className="text-sm font-bold">Kategorija</label>
+              <label htmlFor="f-kat" className="text-sm font-bold"><T>Kategorija</T></label>
               <select id="f-kat" value={cat} onChange={(e) => setCat(e.target.value as CategoryId)} className={FIELD}>
                 {H.cats.map((c) => (
                   <option key={c.id} value={c.id}>{c.label}</option>
@@ -68,8 +69,8 @@ export function FilterSearch({ m }: { m: Market }) {
               </select>
             </div>
             <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
-              <label htmlFor="f-lok" className="text-sm font-bold">Mjesto</label>
-              <input id="f-lok" type="text" placeholder={MARKET_SEARCH[m].city} className={FIELD} />
+              <label htmlFor="f-lok" className="text-sm font-bold"><T>Mjesto</T></label>
+              <input id="f-lok" type="text" placeholder={tr(m, MARKET_SEARCH[zemlja(m)].city, { premjesti: false })} className={FIELD} />
             </div>
             <div className="flex min-w-0 flex-[1_1_160px] flex-col gap-1.5">
               <label htmlFor="f-cij" className="text-sm font-bold">{tr(m, vrsta === "najam" ? "Cijena do (KM/mj.)" : "Cijena do (KM)")}</label>
@@ -83,7 +84,7 @@ export function FilterSearch({ m }: { m: Market }) {
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3.5">
             {showRooms && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold">Sobe</span>
+                <span className="text-sm font-bold"><T>Sobe</T></span>
                 <div role="group" aria-label="Broj soba" className="flex flex-wrap gap-1.5">
                   {SOBE.map((s) => (
                     <button
@@ -113,7 +114,7 @@ export function FilterSearch({ m }: { m: Market }) {
               </div>
             </div>
             <button type="submit" className="btn-primary h-[52px] w-full px-[26px] text-base md:w-auto">
-              Prikaži oglase
+              <T>Prikaži oglase</T>
             </button>
           </div>
         </form>

@@ -1,33 +1,97 @@
+import Link from "next/link";
 import { HOME2 } from "@/lib/home2";
-import { localize, type Market } from "@/lib/i18n";
+import { localize, tr, type Market } from "@/lib/i18n";
+import { KATEGORIJA_PATH } from "@/lib/kategorije";
 import { CatIcon } from "./CatIcon";
+
+/** Svaka kategorija ima vlastitu landing stranicu (stanovi i luksuzne svoje, ostale iz lib/kategorije.ts). */
+const STRANICE: Partial<Record<string, string>> = { stanovi: "/stanovi", luksuzne: "/luksuzne-nekretnine", ...KATEGORIJA_PATH };
+
+const dugme =
+  "lift relative flex aspect-square w-full flex-none flex-col items-center justify-center gap-0.5 bg-white p-0.5 md:p-1 text-center shadow-[0_3px_10px_rgba(0,51,102,0.16)] text-[#333333] no-underline md:aspect-[10/7] md:w-[calc((100%-80px)/11*0.7)]";
+const ikonaBox = "lift-icon flex h-4 w-4 flex-none items-center justify-center md:h-7 md:w-7 max-md:[&_svg]:h-4 max-md:[&_svg]:w-auto";
+const naziv = "h-display text-[9px] font-normal leading-[1.1] md:text-[11px] md:leading-[1.15] xl:text-[13px]";
+
+/**
+ * Rubrike koje na računaru imaju dugmad s fotografijom iznad pretrage; na mobitelu su dugmad kao kategorije,
+ * na početku mreže. Ikone su u istom izometrijskom stilu kao ikone kategorija.
+ */
+const RUBRIKE = [
+  {
+    href: "/novogradnja",
+    // meki prijelom: "Novogradnja" je preširoka za jedan red uskog dugmeta
+    label: "Novo­gradnja",
+    icon: (
+      <svg viewBox="0 0 40 40" width={22} height={22} aria-hidden="true">
+        <polygon fill="#F2C14E" points="9,11 20,5 31,11 20,17" />
+        <polygon fill="#E0A526" points="9,11 20,17 20,38 9,32" />
+        <polygon fill="#B57F12" points="20,17 31,11 31,32 20,38" />
+        <polygon fill="#B57F12" points="12,17 17,20 17,24 12,21" />
+        <polygon fill="#B57F12" points="12,25 17,28 17,32 12,29" />
+        <polygon fill="#F2C14E" points="23,20 28,17 28,21 23,24" />
+        <polygon fill="#F2C14E" points="23,28 28,25 28,29 23,32" />
+      </svg>
+    ),
+  },
+  {
+    href: "/montazne-kuce",
+    label: "Montažne kuće",
+    icon: (
+      <svg viewBox="0 0 40 40" width={22} height={22} aria-hidden="true">
+        <polygon fill="#2E7D5B" points="6,22 13,7 27,14 20,29" />
+        <polygon fill="#8FD3AE" points="6,22 20,29 20,38 6,31" />
+        <polygon fill="#5DB98C" points="20,29 27,14 34,22 34,31 20,38" />
+        <polygon fill="#2E7D5B" points="24,28 29,25.5 29,32 24,34.5" />
+      </svg>
+    ),
+  },
+  {
+    href: "/javne-prodaje",
+    label: "Javne prodaje",
+    icon: (
+      <svg viewBox="0 0 40 40" width={22} height={22} aria-hidden="true">
+        <polygon fill="#E79AA8" points="6,32 20,25 34,32 20,39" />
+        <g transform="rotate(-35 20 17)">
+          <rect x="11" y="6" width="18" height="9" fill="#9E2F45" />
+          <rect x="11" y="6" width="18" height="3" fill="#C8546B" />
+          <rect x="18.5" y="15" width="3" height="16" fill="#C8546B" />
+        </g>
+      </svg>
+    ),
+  },
+];
 
 /**
  * Sve kategorije u jednom kompaktnom redu iznad izdvojenih nekretnina.
- * Na mobitelu se red prevlači; klik otvara primjer oglasa u novoj kartici.
+ * Na mobitelu su u dva reda po sedam, s rubrikama (novogradnja, montažne kuće, javne prodaje) na početku;
+ * klik otvara landing stranicu kategorije.
  */
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);
   return (
-    <section id="kategorije" aria-label="Kategorije" className="relative bg-white pb-2 pt-2 md:-mt-[3px] md:pb-[10px] md:pt-0">
-      {/* na mobitelu traka koja se prevlači, na računaru sve kategorije popune širinu ispod okvira */}
-      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 md:justify-center md:!overflow-visible">
-        {H.cats.map((c) => (
-          <a
-            key={c.id}
-            href={`/oglas/${c.slug}`}
-            target="_blank"
-            rel="noopener"
-            className="lift relative flex aspect-square w-24 flex-none flex-col items-center justify-center gap-1 rounded-lg bg-white p-1 text-center text-[#333333] no-underline md:w-[calc((100%-80px)/11*0.7)]"
-          >
-            {/* kvadrat: ikona iznad naziva, oboje centrirano; na računaru 70% širine punog reda od 11 */}
-            <span className="lift-icon flex h-8 w-8 flex-none items-center justify-center">
-              <CatIcon id={c.id} height={26} shadow={false} />
-            </span>
-            <span className="h-display text-[12px] font-normal leading-[1.15] md:text-[11px] xl:text-[13px]">{c.label}</span>
-            <span className="sr-only">(otvara se u novoj kartici)</span>
-          </a>
+    <section id="kategorije" aria-label="Kategorije" className="relative bg-white pb-1 pt-1.5 md:-mt-[3px] md:pb-[7px] md:pt-0">
+      {/* na mobitelu dva reda po sedam (rubrike pa kategorije), na računaru sve kategorije popune širinu ispod okvira */}
+      <nav aria-label="Kategorije nekretnina" className="track !gap-2 !py-0 max-md:!grid max-md:!grid-cols-7 max-md:!gap-1 max-md:!overflow-visible max-md:!pb-1 md:justify-center md:!overflow-visible">
+        {RUBRIKE.map((r) => (
+          <Link key={r.href} href={r.href} className={`${dugme} md:!hidden`}>
+            <span className={ikonaBox}>{r.icon}</span>
+            <span className={naziv}>{tr(m, r.label, { premjesti: false })}</span>
+          </Link>
         ))}
+        {H.cats.map((c) => {
+          // kategorija s vlastitom stranicom otvara nju u istoj kartici; ostale za sada otvaraju primjer oglasa u novoj
+          const page = STRANICE[c.id];
+          return (
+          <a key={c.id} href={page ?? `/oglas/${c.slug}`} {...(page ? {} : { target: "_blank", rel: "noopener" })} className={dugme}>
+            {/* ikona iznad naziva, oboje centrirano; na računaru 70% širine punog reda od 11, visina 70% širine */}
+            <span className={ikonaBox}>
+              <CatIcon id={c.id} height={22} shadow={false} />
+            </span>
+            <span className={naziv}>{c.label}</span>
+            {!page && <span className="sr-only">(otvara se u novoj kartici)</span>}
+          </a>
+          );
+        })}
       </nav>
     </section>
   );

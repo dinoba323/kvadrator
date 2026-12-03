@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Photo } from "@/components/Photo";
+import { SrceDugme } from "@/components/nalog/SpremiDugme";
+import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
 import type { CategoryId } from "@/lib/categories";
 import { HOME2 } from "@/lib/home2";
-import { localize, MARKET_SEARCH, tr, type Market } from "@/lib/i18n";
+import { localize, tr, type Market } from "@/lib/i18n";
 import type { PhotoKey } from "@/lib/photos";
 
 /** Fotografije punih oglasa po slug-u; puni ih stranica na serveru da se cijeli katalog oglasa ne šalje u preglednik. */
 export type Gallery = Record<string, PhotoKey[]>;
 import { BareRow } from "./ScrollRow";
 
+import { T, TX } from "@/components/T";
 /** Ključne riječi upita -> kategorija (jednostavno pravilo u pregledniku, demo pametne pretrage). */
 const KW: [string, CategoryId][] = [
   ["garsonijer", "stanovi"], ["dvosob", "stanovi"], ["trosob", "stanovi"], ["jednosob", "stanovi"], ["stan", "stanovi"],
@@ -31,14 +34,6 @@ function findCats(q: string): CategoryId[] {
   return out;
 }
 
-function Spark() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="flex-none">
-      <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="#3399cc" />
-      <path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#003366" />
-    </svg>
-  );
-}
 
 /** 1 nekretnina, 2–4 nekretnine, 5 i više nekretnina (11–14 nekretnina). */
 function nekretnina(n: number) {
@@ -50,14 +45,14 @@ function nekretnina(n: number) {
 
 type RowCard = (typeof HOME2.rows)[number]["cards"][number];
 
-/** Kartica trake "Novi oglasi": podaci kartice i naziv kategorije za čitače ekrana. */
+/** Kartica trake "Novo u ponudi": podaci kartice i naziv kategorije za čitače ekrana. */
 export type NewListing = { f: RowCard; label: string };
 
 /** Brzi linkovi iznad pretrage (vode na zasebne stranice rubrika). */
-const QUICK = [
-  { label: "Novogradnja", href: "/novogradnja" },
-  { label: "Montažne kuće", href: "/montazne-kuce" },
-  { label: "Javne prodaje", href: "/javne-prodaje" },
+const QUICK: { label: string; href: string; photo: PhotoKey }[] = [
+  { label: "Novogradnja", href: "/novogradnja", photo: "kartica-novogradnja" },
+  { label: "Montažne kuće", href: "/montazne-kuce", photo: "kartica-montazne-kuce" },
+  { label: "Javne prodaje", href: "/javne-prodaje", photo: "kartica-javne-prodaje" },
 ];
 
 /** Vrste oglasa za padajući meni u traci pretrage. */
@@ -84,7 +79,8 @@ function PhotoStrip({ keys, title, href, vrsta }: { keys: PhotoKey[]; title: str
     s.scrollBy({ left: dir * s.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
   return (
-    <div className="group/photo relative aspect-square bg-ice">
+    // fotografija: 104×119 px na mobitelu, 188×134 px na računaru
+    <div className="group/photo relative h-[119px] flex-none overflow-hidden bg-ice md:h-[134px]">
       {/* overscroll-contain: prevlačenje fotografija ne pomjera red kartica */}
       <div
         ref={strip}
@@ -128,16 +124,18 @@ function card(f: RowCard, catLabel: string, gallery: Gallery) {
   const href = `/oglas/${f.slug}`;
   return (
     // ključ: slug + naslov, jer izdvojene kartice dijele slug, a neki puni oglasi dijele naslov
-    <div key={`${f.slug}|${f.title}`} className="flex w-[149px] flex-col bg-white text-[#333333] transition-transform hover:-translate-y-1 motion-reduce:transition-none md:w-[192px]">
+    <div key={`${f.slug}|${f.title}`} className="relative flex w-[104px] flex-col bg-white text-[#333333] transition-transform hover:-translate-y-1 motion-reduce:transition-none md:w-[188px]">
       <PhotoStrip keys={cardPhotos(f, gallery)} title={f.title} href={href} vrsta={f.vrsta} />
-      <Link href={href} className="relative flex flex-col gap-1.5 px-2 pb-3 pt-3.5 text-inherit no-underline">
+      <SrceDugme mali className="right-1.5 top-1.5" o={{ slug: f.slug, title: f.title, loc: f.loc, vrsta: f.vrsta, kategorija: catLabel, m2: m2IzTeksta(area(f.facts)), povrsina: area(f.facts) || undefined, price: f.price, dana: -1, photos: cardPhotos(f, gallery) }} />
+      {/* tekst zauzima 30% visine kartice: naslov, lokacija i cijena/površina, svako u jednom redu */}
+      <Link href={href} className="relative flex h-[51px] flex-none flex-col justify-between px-1.5 py-1 text-inherit no-underline md:h-[62px] md:py-1.5">
         <span className="sr-only">{catLabel}</span>
-        <span className="h-display line-clamp-2 min-h-[2.5em] text-[12px] leading-[1.25] md:text-[13px]">{f.title}</span>
-        <span className="truncate text-[11px] md:text-[12px]">{f.loc}</span>
-        {/* cijena dolje lijevo, površina dolje desno */}
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="h-display whitespace-nowrap text-[13px] leading-tight md:text-[14px]">{f.price}</span>
-          <span className="whitespace-nowrap text-[12px] md:text-[13px]">{area(f.facts)}</span>
+        <span className="h-display truncate text-[11px] leading-tight md:text-[12px]">{f.title}</span>
+        <span className="truncate text-[10px] leading-tight md:text-[11px]">{f.loc}</span>
+        {/* cijena lijevo, površina desno */}
+        <span className="flex items-baseline justify-between gap-1">
+          <span className="h-display whitespace-nowrap text-[11px] leading-tight md:text-[12px]">{f.price}</span>
+          <span className="truncate text-[10px] leading-tight md:text-[11px]">{area(f.facts)}</span>
         </span>
       </Link>
     </div>
@@ -159,7 +157,6 @@ export function SearchFeatured({
   children?: React.ReactNode;
 }) {
   const H = localize(m, HOME2);
-  const S = MARKET_SEARCH[m];
   const [q, setQ] = useState("");
   const [done, setDone] = useState("");
   const [vrsta, setVrsta] = useState("");
@@ -181,91 +178,93 @@ export function SearchFeatured({
 
   return (
     <>
-      <section aria-label="Pametna pretraga" className="bg-white py-3.5 md:py-4">
+      <section aria-label="Pametna pretraga" className="bg-white pb-1 pt-2 md:py-4">
         <div className="max-w-[1920px] px-4 md:px-8">
-          {/* plava podloga počinje od polovine dugmadi i reklame i ide iza pretrage */}
-          <div className="relative">
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-12 bg-[#3399cc] md:top-[83px]" />
-          {/* iznad pretrage: tri brza linka i reklamni baner širine 728 px (standardni leaderboard), zajedno centrirani; na mobitelu baner ispod linkova */}
-          <div className="relative mb-3.5 flex flex-col gap-3 md:mb-4 md:flex-row md:justify-center">
-            <nav aria-label="Brzi linkovi" className="grid grid-cols-3 gap-3 md:flex md:flex-none">
+          {/* računar: plava podloga počinje od polovine dugmadi i reklame i ide iza pretrage; mobitel: plava je samo iza pretrage, a brzi linkovi su dugmad u kategorijama */}
+          <div className="relative flex flex-col md:block">
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-0 bg-[#3399cc] md:top-[83px]" />
+          {/* iznad pretrage: tri brza linka i reklamni baner širine 728 px (standardni leaderboard), zajedno centrirani; na mobitelu ih nema (rubrike su među kategorijama) */}
+          <div className="relative hidden gap-3 md:mb-4 md:flex md:flex-row md:justify-center">
+            <nav aria-label="Brzi linkovi" className="grid grid-cols-3 gap-2 md:flex md:flex-none md:gap-3">
               {QUICK.map((x) => (
+                // fotografija preko cijelog dugmeta, tamni prelaz dolje i bijeli naziv
                 <Link
                   key={x.label}
                   href={x.href}
-                  className="lift flex h-24 flex-col items-center justify-end border border-sky bg-white p-2 pb-3 text-center text-[13px] leading-tight text-[#333333] no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
+                  className="lift relative flex h-[38px] flex-col items-center justify-center overflow-hidden bg-navy p-1 text-center text-[13px] leading-tight md:justify-end md:p-2 text-white no-underline md:h-[166px] md:w-[124px] md:pb-4 md:text-[14px]"
                 >
-                  {x.label}
+                  <Photo k={x.photo} alt="" className="absolute inset-0" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-black/50 md:bg-transparent md:bg-gradient-to-b md:from-transparent md:from-35% md:to-black/80" />
+                  <span className="h-display relative uppercase"><T>{x.label}</T></span>
                 </Link>
               ))}
             </nav>
-            <aside
-              aria-label="Reklama"
-              className="flex h-[100px] min-w-0 items-center justify-center border border-dashed border-sky bg-[#f6fbfd] text-[12px] uppercase tracking-wider text-muted md:h-[166px] md:w-[728px] md:min-w-0 md:flex-shrink"
-            >
-              Reklama
+            {/* reklamni baner (primjer oglašivača): fotografija zgrade, tekst na tamnoplavom prelazu lijevo */}
+            <aside aria-label="Reklama" className="relative hidden h-[100px] min-w-0 overflow-hidden bg-navy md:block md:h-[166px] md:w-[728px] md:flex-shrink">
+              <Link href="/novogradnja" className="absolute inset-0 flex text-white no-underline">
+                <Photo k="baner-zgrada" alt="Moderna stambena zgrada s 12 spratova" className="absolute inset-0" style={{ objectPosition: "70% 45%" }} />
+                <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,51,102,0.95)_0%,rgba(0,51,102,0.82)_34%,rgba(0,51,102,0)_60%)]" />
+                <span className="relative flex flex-col justify-center gap-0.5 px-4 md:gap-1 md:px-7">
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#9fd3ee] md:text-[11px]"><T>Novogradnja · useljenje 2027.</T></span>
+                  <span className="h-display text-[18px] leading-tight md:text-[28px]">Rezidencija Horizont</span>
+                  <span className="text-[12px] leading-snug md:text-[15px]"><T>Moderna zgrada, 12 spratova · stanovi od 38 do 140 m²</T></span>
+                  <span className="mt-1 hidden self-start bg-white px-3.5 py-1.5 text-[13px] text-navy md:mt-2 md:inline-block"><T>Pogledaj stanove →</T></span>
+                </span>
+                <span className="absolute right-1.5 top-1.5 bg-black/40 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-white/80"><T>Reklama</T></span>
+              </Link>
             </aside>
           </div>
-          <div className="relative px-4 pb-3 md:pb-3.5">
-          {/* na širokim ekranima "Mapa", traka i "Detaljna pretraga" su u jednom redu, centrirani zajedno; na užim su dugmad ispod trake */}
+          <div className="relative p-1 md:px-4 md:pb-3.5 md:pt-0">
+          <TX>{/* na širokim ekranima traka i "Mapa" su u jednom redu, centrirani zajedno; na tabletu je dugme ispod trake, a na mobitelu ga nema */}</TX>
           <div className="md:mx-auto md:w-3/5 lg:flex lg:w-full lg:items-center lg:justify-center lg:gap-4">
           <form
             onSubmit={submit}
             role="search"
-            className="m-0 flex items-center gap-2 bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] lg:w-3/5"
+            className="m-0 flex items-center gap-2 bg-white py-1 pl-1.5 pr-1.5 md:py-1.5 shadow-[0_6px_20px_rgba(0,51,102,0.10)] lg:w-3/5"
           >
             <label htmlFor="ai-vrsta" className="sr-only">
-              Vrsta oglasa
+              <T>Vrsta oglasa</T>
             </label>
             <select
               id="ai-vrsta"
               value={vrsta}
               onChange={(e) => setVrsta(e.target.value)}
-              className="ml-[10px] h-9 w-36 flex-none cursor-pointer border border-sky bg-white px-3 text-[15px] text-navy outline-none md:w-44 md:px-4"
+              className="ml-[10px] hidden h-9 w-36 flex-none cursor-pointer border border-sky bg-white px-3 text-[15px] text-navy outline-none md:block md:w-44 md:px-4"
             >
-              <option value="">Sve vrste</option>
+              <option value="">{tr(m, "Vrsta oglasa")}</option>
               {VRSTE.map((v) => (
                 <option key={v} value={v}>
-                  {v}
+                  {tr(m, v)}
                 </option>
               ))}
             </select>
-            <Spark />
+            {/* lupa na početku polja za upis (pretraga se pokreće tipkom Enter) */}
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" className="ml-[10px] flex-none text-navy md:ml-1">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+              <path d="M15.5 15.5L20.5 20.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
             <label htmlFor="ai-q" className="sr-only">
-              {tr(m, "Pametna pretraga: opišite šta tražite")}
+              <TX>{tr(m, "Pametna pretraga: opišite šta tražite")}</TX>
             </label>
             <input
               id="ai-q"
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={S.placeholder}
-              className="h-11 min-w-0 flex-auto border-0 bg-transparent text-base text-navy outline-none placeholder:font-normal placeholder:text-muted placeholder:[font-family:'Century_Gothic',CenturyGothic,AppleGothic,sans-serif] md:h-[46px]"
+              className="h-[31px] min-w-0 flex-auto border-0 bg-transparent pr-2 text-base text-navy outline-none md:h-[46px]"
             />
-            <button type="submit" aria-label="Traži" className="btn-primary h-11 flex-none bg-[#003366] px-4 text-white md:h-[46px] md:px-6">
-              {/* lupa */}
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                <path d="M15.5 15.5L20.5 20.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-            </button>
           </form>
-          {/* pretraga na mapi: isti izgled kao "Detaljna pretraga", na širokim ekranima lijevo od trake */}
+          {/* pretraga na mapi: na širokim ekranima desno od trake, na užim ispod nje */}
           <Link
             href="/mapa"
-            className="mt-2.5 flex h-11 items-center justify-center gap-2 whitespace-nowrap border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:w-fit lg:-order-1 lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
+            className="mt-2.5 hidden h-11 items-center justify-center gap-2 whitespace-nowrap border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:flex md:w-fit lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className="flex-none">
               <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
               <circle cx="12" cy="10" r="2.4" fill="currentColor" />
             </svg>
-            Mapa
-          </Link>
-          <Link
-            href="/oglasi"
-            className="mt-2.5 flex h-11 items-center justify-center whitespace-nowrap border border-navy bg-white px-5 text-[15px] text-navy no-underline hover:bg-ice md:mx-auto md:w-fit lg:mx-0 lg:mt-0 lg:h-[46px] lg:flex-none"
-          >
-            Detaljna pretraga
+            <T>Mapa</T>
           </Link>
           </div>
           {done && (
@@ -281,7 +280,7 @@ export function SearchFeatured({
                 }}
                 className="border-0 bg-transparent p-1 text-[15px] text-white underline"
               >
-                Poništi
+                <T>Poništi</T>
               </button>
             </p>
           )}
@@ -292,29 +291,37 @@ export function SearchFeatured({
 
       {/* traka preko cijele širine: kategorije (children) pa izdvojene nekretnine na istoj svijetloplavoj podlozi */}
       {children}
-      <section aria-label="Izdvojene nekretnine" className="flex flex-col gap-1 bg-[linear-gradient(to_bottom,transparent_15px,#003366_15px)] pb-[23px] pt-0 md:gap-1.5 md:pb-[23px]">
-        <div className="relative top-[10px] flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1.5 md:px-8 md:pt-2">
+      {/* računar: tanak zlatni okvir oko izdvojenih, uvučen tako da su kartice poravnate s ostalim trakama (16 + 1 + 15 = 32 px); mobitel: bez okvira */}
+      <section
+        aria-label="Preporučeno"
+        className="flex flex-col gap-0.5 pb-1 md:mx-4 md:mt-3 md:gap-1.5 md:border md:border-[#c9a659] md:bg-[#fdf9ef] md:pb-4 md:shadow-[0_2px_12px_rgba(201,166,89,0.18)]"
+      >
+        <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 md:px-[15px] md:pt-2">
           {/* manji naslov bez kvadrata: 60% veličine naslova traka (24/34 px), normalne debljine */}
-          <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-white md:text-[20px]">
-            {done || vrsta ? "Nekretnine za vaš upit" : "Izdvojene nekretnine"}
+          <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">
+            <TX>{tr(m, done || vrsta ? "Nekretnine za vaš upit" : "Preporučeno")}</TX>
           </h2>
-          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-white no-underline hover:underline">
-            Svi oglasi ›
+          <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
+            <T>Svi oglasi ›</T>
           </Link>
         </div>
-        {n > 0 && <BareRow label="Izdvojene nekretnine">{mixed.map((x) => card(x.f, x.label, gallery))}</BareRow>}
+        {n > 0 && (
+          <div className="md:[&_.track]:[--edge:15px]">
+            <BareRow label="Preporučeno">{mixed.map((x) => card(x.f, x.label, gallery))}</BareRow>
+          </div>
+        )}
       </section>
 
       {/* zadnje objavljeni oglasi: isti izgled kao izdvojene nekretnine, na bijeloj podlozi */}
       {novi.length > 0 && (
-        <section aria-label="Novi oglasi" className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-3">
-          <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 pt-1 md:px-8 md:pt-0">
-            <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">Novi oglasi</h2>
+        <section aria-label="Novo u ponudi" className="flex flex-col gap-0.5 bg-white pb-1 md:gap-3 md:pb-3">
+          <div className="relative flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 md:top-[10px] md:px-8">
+            <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]"><T>Novo u ponudi</T></h2>
             <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
-              Svi oglasi ›
+              <T>Svi oglasi ›</T>
             </Link>
           </div>
-          <BareRow label="Novi oglasi">{novi.map((x) => card(x.f, x.label, gallery))}</BareRow>
+          <BareRow label="Novo u ponudi">{novi.map((x) => card(x.f, x.label, gallery))}</BareRow>
         </section>
       )}
     </>

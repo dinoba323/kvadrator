@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/components/T";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
@@ -87,7 +88,7 @@ export function TrackRow({ label, count, icon, children }: { label: string; coun
       <div className="flex max-w-[1920px] items-center justify-between gap-4 px-4 md:px-8">
         <h3 className="h-display m-0 flex items-center gap-2 text-lg md:text-xl">
           {icon}
-          {label}
+          <T>{label}</T>
           {count && <span className="ml-2 font-sans text-sm font-normal text-muted">{count}</span>}
         </h3>
         <div className="flex gap-2">
@@ -113,9 +114,9 @@ export function RowHeading({ title, sub, color }: { title: string; sub?: string;
       <h2 className="h-display m-0 flex items-center gap-3 text-2xl leading-[1.15] md:text-[34px]" style={color ? { color } : undefined}>
         {/* kvadrat kao znak Kvadratora */}
         <span aria-hidden="true" className="h-3 w-3 flex-none bg-current md:h-4 md:w-4" />
-        {title}
+        <T>{title}</T>
       </h2>
-      {sub && <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]">{sub}</p>}
+      {sub && <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]"><T>{sub}</T></p>}
     </>
   );
 }

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Node skripte za generisanje podataka (nisu dio sajta, koriste CommonJS)
+    "docs/generator/**",
   ]),
 ]);
 

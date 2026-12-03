@@ -2,20 +2,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header2 } from "@/components/home2/Header2";
 import { MapSearch } from "@/components/mapa/MapSearch";
-import { isMarket, localize } from "@/lib/i18n";
+import { isMarket, localize, zemlja, type Market } from "@/lib/i18n";
 import { LOKACIJE, type MapListing } from "@/lib/mapa";
 import { OGLASI } from "@/lib/oglasi";
+import { KOORDINATE } from "@/lib/trzista";
 
 export const metadata: Metadata = {
   title: "Pretraga na mapi",
   description: "Pronađite nekretnine na mapi: pomjerite ili zumirajte mapu i lista oglasa se osvježi.",
 };
 
-/** Oglasi s poznatom lokacijom; oglasi iz istog kvarta se malo razmaknu da im se oznake ne preklapaju. */
-const ITEMS: MapListing[] = (() => {
+/**
+ * Oglasi s poznatom lokacijom; oglasi iz istog kvarta se malo razmaknu da im se oznake ne preklapaju.
+ * Za Hrvatsku, Srbiju i Crnu Goru demo oglasi stoje na koordinatama kvarta u koji su premješteni.
+ */
+function mapItems(m: Market): MapListing[] {
   const seen = new Map<string, number>();
+  const z = zemlja(m);
+  const koord = z === "ba" ? LOKACIJE : KOORDINATE[z];
   return OGLASI.flatMap((o) => {
-    const ll = LOKACIJE[o.location];
+    const ll = koord[o.location];
     if (!ll) return [];
     const i = seen.get(o.location) ?? 0;
     seen.set(o.location, i + 1);
@@ -33,7 +39,7 @@ const ITEMS: MapListing[] = (() => {
       },
     ];
   });
-})();
+}
 
 export default async function MapaPage({ params }: PageProps<"/[m]/mapa">) {
   const { m } = await params;
@@ -42,7 +48,7 @@ export default async function MapaPage({ params }: PageProps<"/[m]/mapa">) {
     <div className="bg-white text-navy">
       <Header2 />
       <main>
-        <MapSearch items={localize(m, ITEMS)} />
+        <MapSearch items={localize(m, mapItems(m))} />
       </main>
     </div>
   );
