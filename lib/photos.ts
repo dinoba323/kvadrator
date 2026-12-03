@@ -84,9 +84,9 @@ export const PHOTO_SRC: Partial<Record<PhotoKey, string>> = {
   "novogradnja": "/photos/novogradnja.jpg",
   "montazna-kuca": "/photos/montazna-kuca.jpg",
   "licitacija": "/photos/licitacija.jpg",
-  "kartica-novogradnja": "/photos/kartica-novogradnja.jpg",
-  "kartica-montazne-kuce": "/photos/kartica-montazne-kuce.jpg",
-  "kartica-javne-prodaje": "/photos/kartica-javne-prodaje-2.jpg",
+  "kartica-novogradnja": "/photos/ilustracija-novogradnja.jpg",
+  "kartica-montazne-kuce": "/photos/ilustracija-montazne-kuce.jpg",
+  "kartica-javne-prodaje": "/photos/ilustracija-javne-prodaje.jpg",
   "baner-zgrada": "/photos/baner-zgrada.jpg",
 };
 
