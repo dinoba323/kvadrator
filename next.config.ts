@@ -9,14 +9,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  // Tailwind ide kroz postcss.config.mjs. Produkcijski build je s Webpackom (package.json): Turbopack za CSS
+  // pokreće zaseban Node proces, što okruženje za build na Hostingeru ne dozvoljava.
 };
 
 export default nextConfig;
