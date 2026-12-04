@@ -43,7 +43,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[m]
         <script dangerouslySetInnerHTML={{ __html: SKRIPTA_TEME }} />
       </head>
       <body>
-        {children}
+        {/* na računaru je sadržaj svake stranice najviše 1380px širok, centriran */}
+        <div className="mx-auto w-full max-w-[1380px]">{children}</div>
         {/* donja traka na mobitelu, na svim stranicama */}
         {/* usePathname: na stranicama s parametrima iz URL-a (npr. arhiva oglasa) mora biti u Suspense */}
         <Suspense fallback={null}>

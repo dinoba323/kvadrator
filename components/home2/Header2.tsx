@@ -15,11 +15,12 @@ export const NAV = [
 /**
  * Zaglavlje nove početne: na računaru logo, regija i radnje; na mobitelu logo, objava i izbornik s menijem.
  * `centered`: na mobitelu samo centriran logo (početna, gdje su radnje u donjoj traci).
+ * `sirina`: najveća širina sadržaja zaglavlja (npr. "mx-auto max-w-[1380px]" na mapi, da se poravna sa stranicom).
  */
-export function Header2({ centered = false }: { centered?: boolean }) {
+export function Header2({ centered = false, sirina = "max-w-[1920px]" }: { centered?: boolean; sirina?: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-sky bg-white md:static md:border-b-0">
-      <div className="relative flex max-w-[1920px] items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5">
+      <div className={`relative flex ${sirina} items-center gap-2.5 px-4 py-2.5 md:gap-8 md:px-8 md:py-3.5`}>
         <Link href="/" aria-label="Kvadrator – početna" className={`${centered ? "mx-auto" : "mr-auto"} flex no-underline md:ml-[50px] md:mr-0`}>
           <span className="md:hidden">
             <Logo height={30} />

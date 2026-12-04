@@ -46,8 +46,9 @@ export default async function MapaPage({ params }: PageProps<"/[m]/mapa">) {
   if (!isMarket(m)) notFound();
   return (
     <div className="bg-white text-navy">
-      <Header2 />
-      <main>
+      <Header2 sirina="mx-auto max-w-[1380px]" />
+      {/* na računaru stranica najviše 1380px, centrirana */}
+      <main className="mx-auto w-full max-w-[1380px]">
         <MapSearch items={localize(m, mapItems(m))} />
       </main>
     </div>
