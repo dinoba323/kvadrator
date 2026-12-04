@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark, NAVY, WHITE } from "@/components/brand/icons";
 import { isMarket, tr, type Market } from "@/lib/i18n";
-import { AlatiDugme, NalogStavka, SpremljeniStavka, TemaIzbor, useNeprocitane } from "@/components/nalog/NalogMeni";
+import { AlatiDugme, NalogStavka, SpremljeniStavka, TemaIzbor, useNeprocitane, useObjavaHref } from "@/components/nalog/NalogMeni";
 import { NAV } from "./Header2";
 
 import { T, TX } from "@/components/T";
@@ -25,6 +25,7 @@ function Broj({ n }: { n: number }) {
 export function MobileNav({ m }: { m: Market }) {
   const pathname = usePathname();
   const neprocitane = useNeprocitane();
+  const objava = useObjavaHref();
   // početna: "/" ili "/ba", "/hr"… (adresa s oznakom tržišta)
   const dijelovi = pathname.split("/").filter(Boolean);
   const pocetna = dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0]));
@@ -49,7 +50,7 @@ export function MobileNav({ m }: { m: Market }) {
           <T>Poruke</T>
         </Link>
         {/* objava oglasa je glavna radnja, zato je istaknuta u sredini */}
-        <a href="#" className={stavka}>
+        <a href={objava} className={stavka}>
           <span className="flex h-[29px] w-[29px] items-center justify-center bg-navy text-white">
             <svg {...ikona} width={18} height={18} strokeWidth={2.4}>
               <path d="M12 5v14M5 12h14" />

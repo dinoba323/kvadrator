@@ -16,6 +16,8 @@ export const BS_STRANI: Record<string, [en: string, de: string]> = {
 
   // zaglavlje, meniji, navigacija
   "Objavi oglas": ["Post an ad", "Anzeige aufgeben"],
+  "Objavi besplatno oglas": ["Post a free ad", "Kostenlos inserieren"],
+  "Objavi besplatno": ["Post for free", "Gratis inserieren"],
   Objavi: ["Post", "Inserieren"],
   Novogradnja: ["New builds", "Neubau"],
   "Novo­gradnja": ["New builds", "Neubau"],

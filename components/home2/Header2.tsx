@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { ChatIcon, HeartIcon } from "@/components/brand/icons";
-import { AlatiDugme, KreditiZnacka, NalogMeni, NalogStavka, PorukeIkona, SpremljeniIkona, SpremljeniStavka, TemaIzbor } from "@/components/nalog/NalogMeni";
+import { AlatiDugme, KreditiZnacka, NalogMeni, NalogStavka, ObjaviDugme, PorukeIkona, SpremljeniIkona, SpremljeniStavka, TemaIzbor } from "@/components/nalog/NalogMeni";
 import { RegionSelect } from "./RegionSelect";
 
 import { T } from "@/components/T";
@@ -48,9 +48,7 @@ export function Header2({ centered = false }: { centered?: boolean }) {
           <KreditiZnacka />
         </span>
         <AlatiDugme className="hidden min-h-11 items-center justify-center border border-navy bg-white px-[22px] text-[15px] text-navy no-underline hover:bg-ice md:inline-flex" />
-        <a href="#" className={`btn-primary min-h-11 bg-[#003366] px-3.5${centered ? " max-md:!hidden" : ""} font-normal text-sm md:px-[22px] md:text-[15px]`}>
-          <T>Objavi oglas</T>
-        </a>
+        <ObjaviDugme className={`btn-primary min-h-11 whitespace-nowrap bg-[#003366] px-3.5${centered ? " max-md:!hidden" : ""} font-normal text-sm md:px-[22px] md:text-[15px]`} />
         <span className="hidden md:flex">
           <NalogMeni />
         </span>

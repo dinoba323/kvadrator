@@ -160,12 +160,14 @@ export function SearchFeatured({
   const [q, setQ] = useState("");
   const [done, setDone] = useState("");
   const [vrsta, setVrsta] = useState("");
+  // vrsta oglasa je samo pomoć pretrazi: uzima se tek kad se pretraga pokrene, sam izbor u meniju ne mijenja oglase na početnoj
+  const [doneVrsta, setDoneVrsta] = useState("");
 
   const wanted = done ? findCats(done) : [];
   // sve izdvojene nekretnine izmiješane (stan, kuća, poslovni, zemljište, pa ispočetka) u jednom redu koji se prevlači
   const pool = H.rows
     .filter((r) => !done || wanted.includes(r.cat))
-    .map((r) => ({ ...r, cards: r.cards.filter((f) => !vrsta || f.vrsta === vrsta) }));
+    .map((r) => ({ ...r, cards: r.cards.filter((f) => !done || !doneVrsta || f.vrsta === doneVrsta) }));
   const mixed: { f: RowCard; cat: CategoryId; label: string }[] = [];
   for (let i = 0; i < Math.max(0, ...pool.map((r) => r.cards.length)); i++)
     for (const r of pool) if (r.cards[i]) mixed.push({ f: r.cards[i], cat: r.cat, label: r.label });
@@ -174,6 +176,7 @@ export function SearchFeatured({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setDone(q.trim());
+    setDoneVrsta(vrsta);
   };
 
   return (
@@ -301,7 +304,7 @@ export function SearchFeatured({
         <div className="flex w-full max-w-[1920px] items-center justify-between gap-6 px-4 md:px-[15px] md:pt-2">
           {/* manji naslov bez kvadrata: 60% veličine naslova traka (24/34 px), normalne debljine */}
           <h2 className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]">
-            <TX>{tr(m, done || vrsta ? "Nekretnine za vaš upit" : "Preporučeno")}</TX>
+            <TX>{tr(m, done ? "Nekretnine za vaš upit" : "Preporučeno")}</TX>
           </h2>
           <Link href="/oglasi" className="h-display flex-none py-2 text-[15px] text-[#333333] no-underline hover:underline">
             <T>Svi oglasi ›</T>

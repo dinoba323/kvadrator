@@ -205,12 +205,37 @@ export function SpremljeniStavka({ className }: { className: string }) {
   );
 }
 
-/** Ikona poruka u zaglavlju: broj razgovora s nepročitanim porukama, vodi na stranicu Poruke. */
+/** Adresa za objavu oglasa: neregistrovani posjetioci idu na stranicu koja objašnjava besplatnu objavu. */
+export function useObjavaHref() {
+  return useNalog()?.korisnik ? "#" : "/objavi-oglas";
+}
+
+/** Dugme za objavu u zaglavlju: neregistrovanima "Objavi besplatno oglas" (vodi na objašnjenje), prijavljenima "Objavi oglas". */
+export function ObjaviDugme({ className }: { className: string }) {
+  const k = useNalog()?.korisnik;
+  const t = useTr();
+  if (k)
+    return (
+      <a href="#" className={className}>
+        {t("Objavi oglas")}
+      </a>
+    );
+  return (
+    <Link href="/objavi-oglas" className={className}>
+      {/* na mobitelu kraće, da dugme ostane u jednom redu pored loga */}
+      <span className="md:hidden">{t("Objavi besplatno")}</span>
+      <span className="hidden md:inline">{t("Objavi besplatno oglas")}</span>
+    </Link>
+  );
+}
+
+/** Ikona poruka u zaglavlju (samo za prijavljene): broj razgovora s nepročitanim porukama, vodi na stranicu Poruke. */
 export function PorukeIkona({ children }: { children: React.ReactNode }) {
   const s = useNalog();
   const k = s?.korisnik;
   const n = s && k ? brojNeprocitanih(s.baza, k) : 0;
   const t = useTr();
+  if (!k) return null;
   return (
     <Link href="/poruke" aria-label={`${t("Poruke")}${n ? `, ${n} ${t("nepročitano")}` : ""}`} title={t("Poruke")} className="relative flex h-[42px] w-[42px] items-center justify-center">
       {children}
