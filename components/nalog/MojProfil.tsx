@@ -58,6 +58,7 @@ import { UpitiTab, upitaNaCekanju } from "./Poruke";
 import { CijenaDijalog, datumObjave, grad, nazivProdaje, HistorijskiPodaci, ObrisiDijalog, ProdanoDijalog, rastaviCijenu, regijaOglasa } from "./Zavrseni";
 import { KorisnikAvatar } from "./KorisnikAvatar";
 import { ProjektiTab } from "./Projekti";
+import { INVESTITORI } from "@/lib/investitori";
 import { ObjaveMreze } from "./ObjaveMreze";
 import { kvadratnaSlika, smanjiSliku } from "./slike";
 import { KreditiTab, Novcic } from "./Krediti";
@@ -92,12 +93,19 @@ export function Avatar({ k, logo, velicina = 64 }: { k: Korisnik; logo?: string 
   return <KorisnikAvatar slika={k.slika} logo={logo} ime={k.ime} velicina={velicina} className={k.slika ? "border border-[#e8dcc0] bg-white" : ""} />;
 }
 
+/** Javna (landing) stranica firme, ako je firma ima: investitori u novogradnji. */
+const landingFirme = (firmaId?: string) => {
+  const inv = firmaId ? INVESTITORI.find((i) => i.firmaId === firmaId) : undefined;
+  return inv ? `/investitor/${inv.slug}` : undefined;
+};
+
 /** Zaglavlje Mog profila i Alata: naziv firme (ili ime), ime i tip korisnika, logo firme; desno dugmad. */
 function ZaglavljeNaloga({ s, k, stranica }: { s: Stanje; k: Korisnik; stranica: "profil" | "alati" }) {
   const router = useRouter();
   return (
     <NaslovStranice
       naslov={s.firma?.naziv ?? k.ime}
+      href={landingFirme(s.firma?.id)}
       opis={
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {s.firma && <span className="font-bold text-ink"><TX>{k.ime}</TX></span>}

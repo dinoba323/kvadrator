@@ -10,6 +10,7 @@ import type { StatusProjekta } from "@/lib/investitori";
 import { rastavi } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
 import { useTr, useTrziste } from "@/lib/useTrziste";
+import { JediniceProjekta } from "./JediniceProjekta";
 import { Dijalog, Kartica, Poruka, btnMalo, btnSek, selectCls } from "./ui";
 
 type Korisnik = NonNullable<Stanje["korisnik"]>;
@@ -83,7 +84,7 @@ function izProjekta(p: DemoProjekat): Obrazac {
 }
 
 /** Obrazac za novi projekat i za izmjenu postojećeg (u prozoru iznad stranice). */
-function ProjekatDijalog({ pocetak, zatvori, sacuvaj }: { pocetak: Obrazac; zatvori: () => void; sacuvaj: (p: PodaciProjekta) => void }) {
+function ProjekatDijalog({ pocetak, zatvori, sacuvaj, jedinica = 0 }: { pocetak: Obrazac; zatvori: () => void; sacuvaj: (p: PodaciProjekta) => void; jedinica?: number }) {
   const t = useTr();
   const m = useTrziste();
   const znak = ZNAK[MARKET_INFO[zemlja(m)].valuta];
@@ -98,10 +99,12 @@ function ProjekatDijalog({ pocetak, zatvori, sacuvaj }: { pocetak: Obrazac; zatv
   const posalji = (e: React.FormEvent) => {
     e.preventDefault();
     if (!o.naziv.trim() || !o.lokacija.trim()) return setGreska("Upišite naziv i lokaciju projekta.");
-    if (!Number(o.stanova)) return setGreska("Upišite broj stanova u projektu.");
+    // kad projekat ima jedinice, broj stanova, prodano i "cijena od" računaju se iz njih (postaviProjekat)
+    const racunato = jedinica > 0;
+    if (!racunato && !Number(o.stanova)) return setGreska("Upišite broj stanova u projektu.");
     const zavrsen = o.status === "Završen";
     const prodano = Math.min(100, Math.max(0, Number(o.prodano) || 0));
-    if (!o.cijena && prodano < 100) return setGreska("Upišite najnižu cijenu stana u ponudi.");
+    if (!racunato && !o.cijena && prodano < 100) return setGreska("Upišite najnižu cijenu stana u ponudi.");
     sacuvaj({
       naziv: o.naziv.trim(),
       lokacija: o.lokacija.trim(),
@@ -156,9 +159,11 @@ function ProjekatDijalog({ pocetak, zatvori, sacuvaj }: { pocetak: Obrazac; zatv
             </select>
           </div>
           {tekst("rok", "Rok useljenja", "npr. Useljenje XII/2027.")}
-          {tekst("stanova", "Broj stanova", "", "number")}
+          {!jedinica && tekst("stanova", "Broj stanova", "", "number")}
           {tekst("spratova", "Broj spratova", "", "number")}
           {tekst("povrsine", "Površine stanova", "npr. 38–140 m²")}
+          {!jedinica && (
+          <>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="pr-cijena" className="text-sm font-bold">
               <T>Cijena od</T>
@@ -174,7 +179,14 @@ function ProjekatDijalog({ pocetak, zatvori, sacuvaj }: { pocetak: Obrazac; zatv
             </label>
             <input id="pr-prodano" type="range" min={0} max={100} step={1} className="accent-navy" value={o.prodano} onChange={(e) => set("prodano", e.target.value)} />
           </div>
+          </>
+          )}
         </div>
+        {jedinica > 0 && (
+          <Poruka tip="info" linija={false}>
+            <TF s="Broj stanova, udio prodanih i cijena od računaju se iz {n} jedinica projekta." v={{ n: jedinica }} />
+          </Poruka>
+        )}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="pr-opis" className="text-sm font-bold">
             <T>Kratak opis</T>
@@ -224,7 +236,7 @@ function ProjekatDijalog({ pocetak, zatvori, sacuvaj }: { pocetak: Obrazac; zatv
 }
 
 /** Red u listi projekata: slika, naziv, podaci, faza, prodano i radnje. */
-function RedProjekta({ p, uredjuje, uredi, obrisi }: { p: DemoProjekat; uredjuje: boolean; uredi: () => void; obrisi: () => void }) {
+function RedProjekta({ p, uredjuje, uredi, obrisi, otvori }: { p: DemoProjekat; uredjuje: boolean; uredi: () => void; obrisi: () => void; otvori: () => void }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line-soft py-3.5">
       <span className="relative h-[72px] w-[96px] flex-none overflow-hidden">
@@ -232,7 +244,9 @@ function RedProjekta({ p, uredjuje, uredi, obrisi }: { p: DemoProjekat; uredjuje
       </span>
       <span className="flex min-w-[220px] flex-1 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
-          <b className="text-[15px] text-navy"><TX>{p.naziv}</TX></b>
+          <button type="button" className="text-left text-[15px] font-bold text-navy underline-offset-2 hover:underline" onClick={otvori}>
+            <TX>{p.naziv}</TX>
+          </button>
           {p.izdvojen && <Oznaka boja="zlatna"><T>Izdvojen</T></Oznaka>}
           {p.render && <Oznaka><T>3D prikaz</T></Oznaka>}
         </span>
@@ -252,8 +266,12 @@ function RedProjekta({ p, uredjuje, uredi, obrisi }: { p: DemoProjekat; uredjuje
         <Oznaka boja={p.zavrsen ? "zelena" : "ice"}><TX>{p.status}</TX></Oznaka>
       </span>
       {p.zavrsen && p.prodano === 100 ? <span className="w-[150px] text-[13px] font-bold text-[#1e5e3a]"><T>Rasprodano</T></span> : <Prodano posto={p.prodano} />}
-      {uredjuje && (
-        <span className="flex flex-wrap gap-2 md:w-[290px] md:justify-end">
+      <span className="flex flex-wrap gap-2 md:w-[400px] md:justify-end">
+        <button type="button" className={btnMalo} onClick={otvori}>
+          <TF s="Jedinice ({n})" v={{ n: p.jedinice?.length ?? 0 }} />
+        </button>
+        {uredjuje && (
+          <>
           {!p.zavrsen && (
             <button type="button" className={btnMalo} onClick={() => postaviProjekat(p.id, { izdvojen: !p.izdvojen })}>
               <T>{p.izdvojen ? "Ukloni izdvajanje" : "Izdvoji"}</T>
@@ -265,8 +283,9 @@ function RedProjekta({ p, uredjuje, uredi, obrisi }: { p: DemoProjekat; uredjuje
           <button type="button" className={btnMalo} onClick={obrisi}>
             <T>Obriši</T>
           </button>
-        </span>
-      )}
+          </>
+        )}
+      </span>
     </li>
   );
 }
@@ -279,6 +298,7 @@ export function ProjektiTab({ s, k }: { s: Stanje; k: Korisnik }) {
   const t = useTr();
   const [dijalog, setDijalog] = useState<{ tip: "novi" } | { tip: "uredi" | "obrisi"; p: DemoProjekat } | null>(null);
   const [poruka, setPoruka] = useState("");
+  const [otvoren, setOtvoren] = useState<string | null>(null);
   if (!k.firmaId) return null;
   const firmaId = k.firmaId;
   const uredjuje = smijeUredjivatiProjekte(k);
@@ -287,6 +307,22 @@ export function ProjektiTab({ s, k }: { s: Stanje; k: Korisnik }) {
   const zavrseni = svi.filter((p) => p.zavrsen);
   const izdvojeni = aktuelni.find((p) => p.izdvojen);
   const zatvori = () => setDijalog(null);
+  // ulazak u projekat: pregled i uređivanje njegovih jedinica
+  const projekat = otvoren ? svi.find((p) => p.id === otvoren) : undefined;
+  if (projekat) return <JediniceProjekta p={projekat} uredjuje={uredjuje} nazad={() => setOtvoren(null)} />;
+  const red = (p: DemoProjekat) => (
+    <RedProjekta
+      key={p.id}
+      p={p}
+      uredjuje={uredjuje}
+      uredi={() => setDijalog({ tip: "uredi", p })}
+      obrisi={() => setDijalog({ tip: "obrisi", p })}
+      otvori={() => {
+        setOtvoren(p.id);
+        setPoruka("");
+      }}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -315,9 +351,7 @@ export function ProjektiTab({ s, k }: { s: Stanje; k: Korisnik }) {
           <p className="m-0 text-muted"><T>Još nema aktuelnih projekata.</T></p>
         ) : (
           <ul className="m-0 list-none p-0">
-            {aktuelni.map((p) => (
-              <RedProjekta key={p.id} p={p} uredjuje={uredjuje} uredi={() => setDijalog({ tip: "uredi", p })} obrisi={() => setDijalog({ tip: "obrisi", p })} />
-            ))}
+            {aktuelni.map(red)}
           </ul>
         )}
       </Kartica>
@@ -329,9 +363,7 @@ export function ProjektiTab({ s, k }: { s: Stanje; k: Korisnik }) {
             <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
           </summary>
           <ul className="m-0 list-none px-5 pb-3 md:px-7">
-            {zavrseni.map((p) => (
-              <RedProjekta key={p.id} p={p} uredjuje={uredjuje} uredi={() => setDijalog({ tip: "uredi", p })} obrisi={() => setDijalog({ tip: "obrisi", p })} />
-            ))}
+            {zavrseni.map(red)}
           </ul>
         </details>
       )}
@@ -350,6 +382,7 @@ export function ProjektiTab({ s, k }: { s: Stanje; k: Korisnik }) {
       {dijalog?.tip === "uredi" && (
         <ProjekatDijalog
           pocetak={izProjekta(dijalog.p)}
+          jedinica={dijalog.p.jedinice?.length ?? 0}
           zatvori={zatvori}
           sacuvaj={(p) => {
             postaviProjekat(dijalog.p.id, p);

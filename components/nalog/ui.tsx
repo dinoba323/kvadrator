@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 
+import Link from "next/link";
 import { T } from "@/components/T";
 import { useTr } from "@/lib/useTrziste";
 
@@ -12,14 +13,22 @@ function useTekst() {
 }
 
 /** Naslov stranice u tankom zlatnom okviru, isti stil kao na stranicama kategorija (npr. Stanovi). */
-export function NaslovStranice({ naslov, opis, logo, children }: { naslov: string; opis?: ReactNode; logo?: ReactNode; children?: ReactNode }) {
+export function NaslovStranice({ naslov, href, opis, logo, children }: { naslov: string; /** naslov vodi na javnu stranicu (npr. firme) */ href?: string; opis?: ReactNode; logo?: ReactNode; children?: ReactNode }) {
   const tx = useTekst();
   return (
     <div className="max-w-[1920px] px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-6">
       <div className="flex flex-wrap items-center gap-3 border border-[#c9a659] bg-[#fdf9ef] px-4 py-3 shadow-[0_2px_12px_rgba(201,166,89,0.18)] md:px-6 md:py-4">
         <div className="mr-auto flex flex-wrap items-center gap-x-6 gap-y-3">
           <div>
-            <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">{tx(naslov)}</h1>
+            <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">
+              {href ? (
+                <Link href={href} className="text-inherit underline-offset-4 hover:underline" title={tx("Javna stranica firme") as string}>
+                  {tx(naslov)}
+                </Link>
+              ) : (
+                tx(naslov)
+              )}
+            </h1>
             {opis && <div className="m-0 mt-1 text-[14px] text-muted md:text-[15px]">{tx(opis)}</div>}
           </div>
           {logo}

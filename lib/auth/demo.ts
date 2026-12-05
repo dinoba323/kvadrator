@@ -8,6 +8,7 @@
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
 import { INVESTITORI, type ProjekatInvestitora } from "@/lib/investitori";
+import { pocetneJedinice, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
 import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
@@ -211,7 +212,14 @@ export type Baza = {
 };
 
 /** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
-export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & { id: string; firmaId: string; korisnikId: string; objavljen: string };
+export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & {
+  id: string;
+  firmaId: string;
+  korisnikId: string;
+  objavljen: string;
+  /** stanovi, apartmani, poslovni prostori, parking i garažna mjesta; broj stanova, prodano i "cijena od" se računaju iz njih */
+  jedinice?: Jedinica[];
+};
 
 const KLJUC = "kvadrator-demo-baza";
 const SESIJA = "kvadrator-demo-sesija";
@@ -559,18 +567,36 @@ export const nadjiPoziv = (kod: string) => {
 /** Početni projekti demo firmi: projekti investitora povezanih s firmom (lib/investitori.ts, polje firmaId). */
 function pocetniProjekti(): DemoProjekat[] {
   return INVESTITORI.flatMap((inv) =>
-    inv.firmaId ? inv.projekti.map(({ slug, ...p }) => ({ ...p, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z" })) : [],
+    inv.firmaId
+      ? inv.projekti.map((izvor) => {
+          const { slug, ...ostalo } = izvor;
+          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: pocetneJedinice(izvor) };
+          uskladiSJedinicama(p, p.jedinice!);
+          return p;
+        })
+      : [],
   );
 }
 
+let pocetni: DemoProjekat[] | undefined;
+/** Početni projekat iz demo podataka sa sačuvanim, ranije spremljenim bez jedinica, dobija početne jedinice. */
+function saJedinicama(p: DemoProjekat): DemoProjekat {
+  if (p.jedinice) return p;
+  const izvor = (pocetni ??= pocetniProjekti()).find((x) => x.id === p.id);
+  if (!izvor?.jedinice) return p;
+  const s = { ...p, jedinice: structuredClone(izvor.jedinice) };
+  uskladiSJedinicama(s, s.jedinice);
+  return s;
+}
+
 export function projektiFirme(b: Baza, firmaId: string) {
-  return (b.projekti ?? pocetniProjekti()).filter((p) => p.firmaId === firmaId);
+  return (b.projekti ?? pocetniProjekti()).filter((p) => p.firmaId === firmaId).map(saJedinicama);
 }
 
 /** Izmjena projekata; izdvojen može biti samo jedan projekat firme, pa novi izdvojeni skida oznaku s ostalih. */
 function izmijeniProjekte(fn: (lista: DemoProjekat[]) => DemoProjekat | void) {
   izmijeni((b) => {
-    const lista = (b.projekti ??= pocetniProjekti());
+    const lista = (b.projekti = (b.projekti ?? pocetniProjekti()).map(saJedinicama));
     const izdvojen = fn(lista);
     if (izdvojen?.izdvojen) for (const p of lista) if (p.firmaId === izdvojen.firmaId && p.id !== izdvojen.id) p.izdvojen = false;
   });
@@ -580,7 +606,7 @@ export type PodaciProjekta = Omit<DemoProjekat, "id" | "firmaId" | "korisnikId" 
 
 export function dodajProjekat(firmaId: string, korisnikId: string, p: PodaciProjekta) {
   izmijeniProjekte((lista) => {
-    const novi: DemoProjekat = { ...p, id: `p-${id()}`, firmaId, korisnikId, objavljen: sada() };
+    const novi: DemoProjekat = { jedinice: [], ...p, id: `p-${id()}`, firmaId, korisnikId, objavljen: sada() };
     lista.unshift(novi);
     return novi;
   });
@@ -591,7 +617,40 @@ export function postaviProjekat(projekatId: string, p: Partial<PodaciProjekta>) 
     const x = lista.find((y) => y.id === projekatId);
     if (!x) return;
     Object.assign(x, p);
+    // brojke iz jedinica imaju prednost pred upisanim
+    if (x.jedinice) uskladiSJedinicama(x, x.jedinice);
     return x;
+  });
+}
+
+/** Izmjena jedinica jednog projekta; nakon nje se brojke projekta ponovo računaju iz jedinica. */
+function izmijeniJedinice(projekatId: string, fn: (jedinice: Jedinica[]) => void) {
+  izmijeniProjekte((lista) => {
+    const p = lista.find((x) => x.id === projekatId);
+    if (!p) return;
+    fn((p.jedinice ??= []));
+    uskladiSJedinicama(p, p.jedinice);
+  });
+}
+
+/** Dodaje jednu ili više jedinica (npr. niz garažnih mjesta), na kraj liste. */
+export function dodajJedinice(projekatId: string, nove: Omit<Jedinica, "id">[]) {
+  izmijeniJedinice(projekatId, (l) => {
+    for (const j of nove) l.push({ ...j, id: `j-${id()}` });
+  });
+}
+
+export function postaviJedinicu(projekatId: string, jedinicaId: string, p: Partial<Omit<Jedinica, "id">>) {
+  izmijeniJedinice(projekatId, (l) => {
+    const j = l.find((x) => x.id === jedinicaId);
+    if (j) Object.assign(j, p);
+  });
+}
+
+export function obrisiJedinicu(projekatId: string, jedinicaId: string) {
+  izmijeniJedinice(projekatId, (l) => {
+    const i = l.findIndex((x) => x.id === jedinicaId);
+    if (i >= 0) l.splice(i, 1);
   });
 }
 
