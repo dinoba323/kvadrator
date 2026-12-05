@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useZatvaranjeMenija } from "@/lib/useZatvaranjeMenija";
 import { Mark, NAVY, WHITE } from "@/components/brand/icons";
 import { isMarket, tr, type Market } from "@/lib/i18n";
@@ -22,9 +22,24 @@ function Broj({ n }: { n: number }) {
  * Početna (znak Kvadratora), Poruke, Objavi, Spašeno i Opcije.
  * Prisutna je na svim stranicama (app/[m]/layout.tsx); "Početna" je istaknuta samo na početnoj.
  * Na računaru je nema, jer su te radnje u zaglavlju.
+ *
+ * Adresa stranice (usePathname) stiže tek kasnije u toku učitavanja, pa se do tada prikazuje ista traka
+ * bez isticanja "Početna" — traka ne smije nestati ni na trenutak (npr. pri promjeni regije, kad se stranica
+ * cijela ponovo učita).
  */
 export function MobileNav({ m }: { m: Market }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<Traka m={m} pathname={null} />}>
+      <TrakaSAdresom m={m} />
+    </Suspense>
+  );
+}
+
+function TrakaSAdresom({ m }: { m: Market }) {
+  return <Traka m={m} pathname={usePathname()} />;
+}
+
+function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
   const neprocitane = useNeprocitane();
   const spremljenih = useSpremljenih();
   // meni "Opcije": isto pravilo kao meni naloga na računaru (dodir izvan ili 5 s bez korištenja ga zatvara),
@@ -33,8 +48,8 @@ export function MobileNav({ m }: { m: Market }) {
   useEffect(() => zatvori(), [pathname, zatvori]);
   const objava = useObjavaHref();
   // početna: "/" ili "/ba", "/hr"… (adresa s oznakom tržišta)
-  const dijelovi = pathname.split("/").filter(Boolean);
-  const pocetna = dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0]));
+  const dijelovi = pathname?.split("/").filter(Boolean);
+  const pocetna = !!dijelovi && (dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0])));
   return (
     <>
       {/* razmak da traka ne prekrije kraj stranice */}
