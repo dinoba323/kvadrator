@@ -57,6 +57,7 @@ import { DrustveneMreze } from "./DrustveneMreze";
 import { UpitiTab, upitaNaCekanju } from "./Poruke";
 import { CijenaDijalog, datumObjave, grad, nazivProdaje, HistorijskiPodaci, ObrisiDijalog, ProdanoDijalog, rastaviCijenu, regijaOglasa } from "./Zavrseni";
 import { KorisnikAvatar } from "./KorisnikAvatar";
+import { ProjektiTab } from "./Projekti";
 import { ObjaveMreze } from "./ObjaveMreze";
 import { kvadratnaSlika, smanjiSliku } from "./slike";
 import { KreditiTab, Novcic } from "./Krediti";
@@ -65,7 +66,7 @@ import { Brava, DemoNapomena, Dijalog, Kartica, Kvacica, NaslovStranice, Polje, 
 
 import { T, TF, TX } from "@/components/T";
 import { useTr } from "@/lib/useTrziste";
-type Tab = "oglasi" | "upiti" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
+type Tab = "oglasi" | "projekti" | "upiti" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
 const fmtLimit = (n: number) => (n === Infinity ? "neograničeno" : String(n));
 
 function NijePrijavljen() {
@@ -160,7 +161,7 @@ export function MojProfil() {
 }
 
 /**
- * Alati, dijelovi redom: Oglasi, Statistika, Marketing, Tim, Paket, Historijski podaci.
+ * Alati, dijelovi redom: Oglasi, Projekti (samo investitori), Upiti, Statistika, Marketing, Tim, Paket, Historijski podaci.
  * Vidljivi su samo dijelovi koji imaju smisla za tip korisnika (npr. Tim samo za firme s timom);
  * unutar dijela, opcije koje tip nema prikazane su zaključane.
  */
@@ -194,6 +195,8 @@ export function Alati() {
   const tabovi = (
     [
       ["oglasi", "Oglasi", oglasivac],
+      // projekti novogradnje: samo firme investitora
+      ["projekti", "Projekti", rastavi(k.sifra)?.grupa === "N"],
       ["upiti", "Upiti", oglasivac],
       ["statistika", "Statistika", oglasivac],
       ["marketing", "Marketing", oglasivac],
@@ -243,6 +246,7 @@ export function Alati() {
             }
           />
         )}
+        {tab === "projekti" && <ProjektiTab s={s} k={k} />}
         {tab === "upiti" && <UpitiTab s={s} k={k} />}
         {tab === "statistika" && <Statistika s={s} k={k} oglasId={statOglas} izaberi={setStatOglas} idi={idi} />}
         {tab === "marketing" && <Marketing s={s} k={k} idi={idi} />}

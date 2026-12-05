@@ -2,6 +2,7 @@ import { BS_HR } from "./jezikRjecnik";
 import { BS_HR_DOPUNA, BS_ME, BS_SR } from "./jezikSrMe";
 import { BS_STRANI } from "./jezikStrani";
 import { BS_STRANI_NALOG } from "./jezikStraniNalog";
+import { BS_STRANI_INVESTITOR } from "./jezikStraniInvestitor";
 import { BS_STRANI_OBJAVA } from "./jezikStraniObjava";
 import { BS_STRANI_ATRIBUTI } from "./jezikStraniAtributi";
 import { premjesti } from "./trzista";
@@ -106,7 +107,7 @@ const RJECNIK: Partial<Record<Jezik, ReturnType<typeof rjecnik>>> = {
  * Tekst kojeg nema (npr. naslovi i opisi oglasa koje pišu oglašivači) ostaje na izvornom jeziku, bez miješanja jezika.
  */
 // obrazac za objavu prvi: postojeći prevodi istog teksta imaju prednost
-const SVI_STRANI = { ...BS_STRANI_OBJAVA, ...BS_STRANI_ATRIBUTI, ...BS_STRANI, ...BS_STRANI_NALOG };
+const SVI_STRANI = { ...BS_STRANI_INVESTITOR, ...BS_STRANI_OBJAVA, ...BS_STRANI_ATRIBUTI, ...BS_STRANI, ...BS_STRANI_NALOG };
 const STRANI: Partial<Record<Jezik, Map<string, string>>> = {
   en: new Map(Object.entries(SVI_STRANI).map(([bs, [en]]) => [bs, en])),
   de: new Map(Object.entries(SVI_STRANI).map(([bs, [, de]]) => [bs, de])),

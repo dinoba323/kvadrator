@@ -7,6 +7,7 @@
  */
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
+import { INVESTITORI, type ProjekatInvestitora } from "@/lib/investitori";
 import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
@@ -205,7 +206,12 @@ export type Baza = {
   spremljeni?: Record<string, SpremljeniOglas[]>;
   /** Razgovori i upiti uz oglase (najnoviji prvi); bez polja se koriste početni demo razgovori. */
   razgovori?: Razgovor[];
+  /** Projekti investitora (firme iz novogradnje), najnoviji prvi; bez polja se koriste početni demo projekti. */
+  projekti?: DemoProjekat[];
 };
+
+/** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
+export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & { id: string; firmaId: string; korisnikId: string; objavljen: string };
 
 const KLJUC = "kvadrator-demo-baza";
 const SESIJA = "kvadrator-demo-sesija";
@@ -546,6 +552,54 @@ export const nadjiPoziv = (kod: string) => {
   const poz = b.pozivi.find((z) => z.kod === kod);
   return poz ? { poziv: poz, firma: b.firme.find((f) => f.id === poz.firmaId) ?? null } : null;
 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// Projekti investitora (Alati → Projekti)
+
+/** Početni projekti demo firmi: projekti investitora povezanih s firmom (lib/investitori.ts, polje firmaId). */
+function pocetniProjekti(): DemoProjekat[] {
+  return INVESTITORI.flatMap((inv) =>
+    inv.firmaId ? inv.projekti.map(({ slug, ...p }) => ({ ...p, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z" })) : [],
+  );
+}
+
+export function projektiFirme(b: Baza, firmaId: string) {
+  return (b.projekti ?? pocetniProjekti()).filter((p) => p.firmaId === firmaId);
+}
+
+/** Izmjena projekata; izdvojen može biti samo jedan projekat firme, pa novi izdvojeni skida oznaku s ostalih. */
+function izmijeniProjekte(fn: (lista: DemoProjekat[]) => DemoProjekat | void) {
+  izmijeni((b) => {
+    const lista = (b.projekti ??= pocetniProjekti());
+    const izdvojen = fn(lista);
+    if (izdvojen?.izdvojen) for (const p of lista) if (p.firmaId === izdvojen.firmaId && p.id !== izdvojen.id) p.izdvojen = false;
+  });
+}
+
+export type PodaciProjekta = Omit<DemoProjekat, "id" | "firmaId" | "korisnikId" | "objavljen">;
+
+export function dodajProjekat(firmaId: string, korisnikId: string, p: PodaciProjekta) {
+  izmijeniProjekte((lista) => {
+    const novi: DemoProjekat = { ...p, id: `p-${id()}`, firmaId, korisnikId, objavljen: sada() };
+    lista.unshift(novi);
+    return novi;
+  });
+}
+
+export function postaviProjekat(projekatId: string, p: Partial<PodaciProjekta>) {
+  izmijeniProjekte((lista) => {
+    const x = lista.find((y) => y.id === projekatId);
+    if (!x) return;
+    Object.assign(x, p);
+    return x;
+  });
+}
+
+export function obrisiProjekat(projekatId: string) {
+  izmijeni((b) => {
+    b.projekti = (b.projekti ?? pocetniProjekti()).filter((p) => p.id !== projekatId);
+  });
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Oglasi (samo koliko treba za "Moji oglasi" i ograničenja paketa)

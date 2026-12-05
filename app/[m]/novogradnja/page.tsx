@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header2 } from "@/components/home2/Header2";
 import { Footer2, Novogradnja } from "@/components/home2/Sections";
-import { isMarket } from "@/lib/i18n";
+import { InvestitoriTraka } from "@/components/investitor/InvestitorLanding";
+import { isMarket, localize } from "@/lib/i18n";
+import { INVESTITORI } from "@/lib/investitori";
 
 export const metadata: Metadata = {
   title: "Novogradnja",
@@ -16,6 +18,8 @@ export default async function NovogradnjaPage({ params }: PageProps<"/[m]/novogr
     <div className="bg-white text-navy">
       <Header2 />
       <Novogradnja m={m} />
+      {/* investitori s vlastitim stranicama (aktuelni i završeni projekti, reference) */}
+      <InvestitoriTraka investitori={localize(m, INVESTITORI)} />
       <Footer2 m={m} />
     </div>
   );
