@@ -121,7 +121,8 @@ export function Polje({ label, id, pomoc, type, placeholder, ...rest }: { label:
   );
 }
 
-export function Poruka({ tip = "greska", children }: { tip?: "greska" | "uspjeh" | "info"; children: ReactNode }) {
+/** Obavještenje u boji vrste (greška, uspjeh, info); `linija={false}` bez debele linije lijevo (npr. uz polja obrasca). */
+export function Poruka({ tip = "greska", linija = true, children }: { tip?: "greska" | "uspjeh" | "info"; linija?: boolean; children: ReactNode }) {
   const tx = useTekst();
   const boje = {
     greska: "border-[#c0392b] bg-[#fdf0ee] text-[#8e2a1f]",
@@ -129,7 +130,7 @@ export function Poruka({ tip = "greska", children }: { tip?: "greska" | "uspjeh"
     info: "border-blue bg-ice text-navy",
   }[tip];
   return (
-    <p role={tip === "greska" ? "alert" : "status"} className={`m-0 border-l-4 px-3 py-2.5 text-[14px] ${boje}`}>
+    <p role={tip === "greska" ? "alert" : "status"} className={`m-0 ${linija ? "border-l-4" : ""} px-3 py-2.5 text-[14px] ${boje}`}>
       {tx(children)}
     </p>
   );

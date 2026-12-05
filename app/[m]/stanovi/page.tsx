@@ -24,7 +24,6 @@ export default async function StanoviPage({ params }: PageProps<"/[m]/stanovi">)
         <div className="max-w-[1920px] px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-6">
           <div className="border border-[#c9a659] bg-[#fdf9ef] px-4 py-3 shadow-[0_2px_12px_rgba(201,166,89,0.18)] md:px-6 md:py-4">
             <h1 className="m-0 text-[24px] font-normal leading-[1.15] text-[#333333] md:text-[32px]">{tr(m, "Stanovi")}</h1>
-            <p className="m-0 mt-1 text-[14px] text-muted md:text-[15px]">{tr(m, "Stanovi za prodaju i najam, od garsonjera do penthausa.")}</p>
           </div>
         </div>
         {/* prevode se samo tekstovi i cijene; tip stana, pogodnosti i fotografije ostaju isti zbog filtera */}

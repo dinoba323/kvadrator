@@ -7,7 +7,7 @@
  */
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
-import { CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
+import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
 
@@ -73,6 +73,28 @@ export type DemoOglas = {
   historijaCijena?: PromjenaCijene[];
   /** Prodan, iznajmljen, nije aktuelan ili obrisan: oglas prelazi u Završene oglase. */
   zavrsen?: Zavrsetak | null;
+  /** Podaci iz obrasca za objavu (/novi-oglas); stariji demo oglasi ih nemaju. */
+  objava?: PodaciObjave;
+};
+
+/** Ono što obrazac za objavu oglasa pamti osim naslova, mjesta i cijene. */
+export type PodaciObjave = {
+  vrstaOglasa: string;
+  tip?: string;
+  detalji: Record<string, string>;
+  pogodnosti: string[];
+  regija?: string;
+  /** "Cijena na upit" (plaćeno kreditima): upisana cijena, koju kupci ne vide; na oglasu piše "Cijena na upit" */
+  skrivenaCijena?: string;
+  naselje?: string;
+  adresa?: string;
+  /** true: na oglasu se vidi tačna adresa i tačka na mapi; false: samo približna lokacija */
+  tacnaLokacija: boolean;
+  lat?: number;
+  lng?: number;
+  /** demo: fotografije se ne spremaju u localStorage, pamti se samo koliko ih je dodano */
+  brojFotografija: number;
+  marketing: string[];
 };
 
 export type PromjenaCijene = { datum: string; cijena: string; korisnikId?: string };
@@ -571,6 +593,17 @@ export function izdvojiOglas(oglasId: string, dana: number, ko: string, besplatn
     if (naplata) knjizi(x, { ko, korisnikId, iznos: -naplata, vrsta: "izdvajanje", opis: `Izdvajanje na ${dana} dana: ${y.naslov}`, oglasId });
   });
   return { ok: true, data: { besplatno, krediti: naplata } };
+}
+
+/** "Cijena na upit" na oglasu: jednokratno CIJENA_NA_UPIT kredita iz novčanika `ko`. */
+export function naplatiCijenuNaUpit(oglasId: string, ko: string, korisnikId: string): Rezultat<{ krediti: number }> {
+  const b = baza();
+  const o = b.oglasi.find((x) => x.id === oglasId);
+  if (!o) return greska("Oglas nije pronađen.");
+  if (CIJENA_NA_UPIT > stanjeKredita(b, ko))
+    return greska(`Nemate dovoljno kredita: cijena na upit košta ${fmtKrediti(CIJENA_NA_UPIT)}, a na stanju je ${fmtKrediti(stanjeKredita(b, ko))}.`);
+  izmijeni((x) => knjizi(x, { ko, korisnikId, iznos: -CIJENA_NA_UPIT, vrsta: "cijenaNaUpit", opis: `Cijena na upit: ${o.naslov}`, oglasId }));
+  return { ok: true, data: { krediti: CIJENA_NA_UPIT } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
