@@ -45,6 +45,7 @@ async function Kategorija({ params }: Pick<PageProps<"/[m]/[kategorija]">, "para
         </div>
         {/* prevode se samo tekstovi, lokacije i cijene; vrsta, tip i pogodnosti ostaju isti zbog filtera */}
         <KategorijaLanding
+          cat={k.id}
           kategorija={k.naslov}
           tipNaziv={k.tipNaziv}
           tipovi={k.tipovi}

@@ -54,7 +54,7 @@ export function Kartica({ naslov, children, className = "" }: { naslov?: string;
  * Popup (prozor iznad stranice), u stilu kartica profila. Koristi <dialog>: Esc i klik na × zatvaraju,
  * fokus ostaje unutar prozora. Prikazuje se dok je komponenta na stranici.
  */
-export function Dijalog({ naslov, opis, zatvori, children }: { naslov: string; opis?: ReactNode; zatvori: () => void; children: ReactNode }) {
+export function Dijalog({ naslov, opis, zatvori, children, siroki = false }: { naslov: string; opis?: ReactNode; zatvori: () => void; children: ReactNode; /** širi prozor za duže obrasce */ siroki?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const tx = useTekst();
   useEffect(() => {
@@ -67,7 +67,7 @@ export function Dijalog({ naslov, opis, zatvori, children }: { naslov: string; o
       ref={ref}
       onClose={zatvori}
       aria-labelledby="dijalog-naslov"
-      className="m-auto max-h-[calc(100dvh-24px)] w-[min(640px,calc(100vw-24px))] border border-sky bg-white p-0 text-ink backdrop:bg-[#003366]/45"
+      className={`m-auto max-h-[calc(100dvh-24px)] ${siroki ? "w-[min(900px,calc(100vw-24px))]" : "w-[min(640px,calc(100vw-24px))]"} border border-sky bg-white p-0 text-ink backdrop:bg-[#003366]/45`}
     >
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-sky bg-white px-5 py-4 md:px-7">
         <div>

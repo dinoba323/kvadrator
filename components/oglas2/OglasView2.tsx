@@ -59,7 +59,7 @@ export function OglasView2({
   const own: { k: PhotoKey; alt: string }[] = lead ? [{ k: lead, alt: oglas.title }, ...oglas.photos.filter((p) => p.k !== lead)] : oglas.photos;
   const extra = [...(HOME2.rows.find((r) => r.cat === oglas.cat)?.cards ?? []), ...HOME2.featured.filter((f) => f.cat === oglas.cat)].map((c) => ({ k: c.photo, alt: oglas.title }));
   const photos = [...own, ...extra].filter((p, i, a) => a.findIndex((q) => q.k === p.k) === i).slice(0, 7);
-  const highlights = localize(m, (HIGHLIGHTS as Record<string, { icon: string; title: string; text: string }[]>)[oglas.cat] ?? []);
+  const highlights = localize(m, oglas.istaknuto ?? (HIGHLIGHTS as Record<string, { icon: string; title: string; text: string }[]>)[oglas.cat] ?? []);
   const groups = oglas.groups.filter((g) => !HIDDEN_GROUPS.has(g.title));
   const shown = groups.reduce((n, g) => n + g.rows.length, 0);
 
@@ -188,7 +188,7 @@ export function OglasView2({
                 </span>
                 <div className="min-w-0">
                   <div className="font-bold"><TX>{oglas.advertiser.name}</TX></div>
-                  <div className="text-sm text-muted"><TX>{oglas.advertiser.private ? "Privatna osoba" : "Agencija, provjeren oglašivač"}</TX></div>
+                  <div className="text-sm text-muted"><TX>{oglas.advertiser.private ? "Privatna osoba" : (oglas.uloga ?? "Agencija, provjeren oglašivač")}</TX></div>
                 </div>
               </div>
               {/* WhatsApp ide na broj oglašivača (wa.me link, bez troškova) */}

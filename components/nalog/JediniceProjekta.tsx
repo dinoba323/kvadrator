@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Photo } from "@/components/Photo";
 import { T, TF, TX } from "@/components/T";
@@ -7,25 +8,34 @@ import { dodajJedinice, obrisiJedinicu, postaviJedinicu, type DemoProjekat } fro
 import { MARKET_INFO, zemlja } from "@/lib/i18n";
 import {
   fmtCijena,
-  NAMJENE,
+  m2,
+  naslovJedinice,
+  pogodnostiJedinice,
+  poljaJedinice,
   sazetak,
   sljedecaOznaka,
-  SOBE,
-  stambena,
+  spratJedinice,
+  STATUSI,
   statusiZa,
-  statusZaNamjenu,
+  statusZaVrstu,
+  sufiksCijene,
+  tipoviJedinice,
+  uOglasniku,
   VRSTE_JEDINICA,
+  vrsteOglasaJedinice,
+  ZADANI_TIP,
   type Jedinica,
-  type Namjena,
   type StatusJedinice,
   type VrstaJedinice,
 } from "@/lib/jedinice";
+import type { PoljeDetalja, VrstaOglasa } from "@/lib/objavaOglasa";
 import { useTr, useTrziste } from "@/lib/useTrziste";
 import { Dijalog, Poruka, btnMalo, btnSek, selectCls } from "./ui";
 
 const ZNAK: Record<string, string> = { KM: "KM", EUR: "€", RSD: "RSD" };
 const polje = "h-11 w-full border border-field bg-white px-3 text-[15px] text-navy outline-none focus:border-navy";
-const STATUSI: StatusJedinice[] = ["Slobodno", "Rezervisano", "Prodano", "Izdano"];
+const chip = (on: boolean) => `cursor-pointer border px-3 py-2 text-[14px] ${on ? "border-navy bg-navy text-white" : "border-sky bg-white text-[#333333] hover:border-navy"}`;
+const VRSTE_OGLASA: VrstaOglasa[] = ["Prodaja", "Najam", "Najam po noći", "Zakup"];
 
 /** Boja statusa: slobodno zeleno, rezervisano žuto, prodano/izdano sivo-plavo. */
 const BOJA: Record<StatusJedinice, string> = {
@@ -39,13 +49,45 @@ const samoBroj = (s: string) => s.replace(/[^\d]/g, "");
 const hiljade = (s: string) => (samoBroj(s) ? Number(samoBroj(s)).toLocaleString("de-DE") : "");
 const MAKS = 200;
 
-type Obrazac = { oznaka: string; vrsta: VrstaJedinice; namjena: Namjena; sprat: string; m2: string; sobe: string; cijena: string; status: StatusJedinice; koliko: string };
+type Obrazac = Omit<Jedinica, "id" | "cijena" | "valuta"> & { cijena: string; naslov: string; opis: string; koliko: string };
 
 /** Oznaka zadnje od n jedinica u nizu: "S3-04", 3 -> "S3-06". */
 const zadnjaOznaka = (o: string, n: number) => Array.from({ length: n - 1 }).reduce<string>((x) => sljedecaOznaka(x), o);
 
-/** Obrazac za novu jedinicu (može i više istih odjednom, s oznakama u nizu) i za izmjenu postojeće. */
-function JedinicaDijalog({ pocetak, nova, zatvori, sacuvaj }: { pocetak: Obrazac; nova: boolean; zatvori: () => void; sacuvaj: (j: Omit<Jedinica, "id">[]) => void }) {
+/** Polje detaljnih podataka, isto kao u obrascu za objavu oglasa (broj s jedinicom ili izbor). */
+function PoljeUnos({ p, vrijednost, promijeni }: { p: PoljeDetalja; vrijednost: string; promijeni: (v: string) => void }) {
+  const t = useTr();
+  const id = `jd-${p.id}`;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-bold">
+        <T>{p.naziv}</T>
+        {p.obavezno && <span className="text-[#c0392b]"> *</span>}
+      </label>
+      {p.vrsta === "broj" ? (
+        <div className="flex items-stretch">
+          <input id={id} inputMode="decimal" className={polje} value={vrijednost} onChange={(e) => promijeni(e.target.value)} />
+          {p.jedinica && <span className="flex flex-none items-center border border-l-0 border-field bg-ice px-3 text-[15px] text-navy">{p.jedinica}</span>}
+        </div>
+      ) : (
+        <select id={id} value={vrijednost} onChange={(e) => promijeni(e.target.value)} className={selectCls}>
+          <option value="">{t("Odaberite")}</option>
+          {p.opcije.map((o) => (
+            <option key={o} value={o}>
+              {t(o)}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Obrazac jedinice: isti podaci kao oglas njene kategorije u obrascu za objavu (vrsta oglasa, tip, detalji,
+ * pogodnosti, opis), plus oznaka i status u projektu. Nova jedinica se može dodati i u nizu (oznake redom).
+ */
+function JedinicaDijalog({ pocetak, nova, projekat, zatvori, sacuvaj }: { pocetak: Obrazac; nova: boolean; projekat: string; zatvori: () => void; sacuvaj: (j: Omit<Jedinica, "id">[]) => void }) {
   const t = useTr();
   const m = useTrziste();
   const valuta = ZNAK[MARKET_INFO[zemlja(m)].valuta];
@@ -55,85 +97,186 @@ function JedinicaDijalog({ pocetak, nova, zatvori, sacuvaj }: { pocetak: Obrazac
     setO((x) => ({ ...x, ...izmjena }));
     setGreska("");
   };
-  const stamb = stambena(o.vrsta);
+  const polja = poljaJedinice(o.vrsta);
+  const vrsteOglasa = vrsteOglasaJedinice(o.vrsta);
+  const pogodnosti = pogodnostiJedinice(o.vrsta);
   const koliko = nova ? Math.min(MAKS, Math.max(1, Number(o.koliko) || 1)) : 1;
+
+  /** Druga vrsta jedinice: tip, vrsta oglasa i pogodnosti prelaze na ono što ta kategorija ima; površina ostaje. */
+  const promijeniVrstu = (v: VrstaJedinice) => {
+    const vo = vrsteOglasaJedinice(v);
+    const vrstaOglasa = vo.includes(o.vrstaOglasa) ? o.vrstaOglasa : vo.find((x) => x !== "Prodaja" && o.vrstaOglasa !== "Prodaja") ?? vo[0];
+    const ids = new Set(poljaJedinice(v).map((p) => p.id));
+    const ponudjene = pogodnostiJedinice(v);
+    set({
+      vrsta: v,
+      tip: ZADANI_TIP[v],
+      vrstaOglasa,
+      status: statusZaVrstu(o.status, vrstaOglasa),
+      detalji: Object.fromEntries(Object.entries(o.detalji).filter(([k]) => ids.has(k))),
+      pogodnosti: o.pogodnosti.filter((x) => ponudjene.includes(x)),
+    });
+  };
 
   const posalji = (e: React.FormEvent) => {
     e.preventDefault();
     if (!o.oznaka.trim()) return setGreska("Upišite oznaku jedinice (npr. S3-04 ili G-12).");
-    if (!Number(o.m2.replace(",", "."))) return setGreska("Upišite površinu jedinice.");
-    if (!Number(o.cijena)) return setGreska(o.namjena === "Najam" ? "Upišite mjesečnu najamninu." : "Upišite cijenu jedinice.");
+    const fali = polja.filter((p) => p.obavezno && !o.detalji[p.id]?.trim());
+    if (fali.length) return setGreska(`${t("Popunite obavezna polja:")} ${fali.map((p) => t(p.naziv)).join(", ")}.`);
+    if (!Number(o.cijena)) return setGreska(o.vrstaOglasa === "Prodaja" ? "Upišite cijenu jedinice." : "Upišite najamninu.");
+    const ids = new Set(polja.map((p) => p.id));
+    const detalji = Object.fromEntries(Object.entries(o.detalji).filter(([k, v]) => ids.has(k) && v.trim()));
     const lista: Omit<Jedinica, "id">[] = [];
     let oznaka = o.oznaka.trim();
     for (let i = 0; i < koliko; i++) {
-      lista.push({ oznaka, vrsta: o.vrsta, namjena: o.namjena, sprat: o.sprat.trim(), m2: Number(o.m2.replace(",", ".")), sobe: stamb ? o.sobe : "", cijena: Number(o.cijena), valuta, status: o.status });
+      lista.push({
+        oznaka,
+        vrsta: o.vrsta,
+        vrstaOglasa: o.vrstaOglasa,
+        tip: o.tip,
+        detalji,
+        pogodnosti: o.pogodnosti,
+        naslov: o.naslov.trim() || undefined,
+        opis: o.opis.trim() || undefined,
+        cijena: Number(o.cijena),
+        valuta,
+        status: o.status,
+      });
       oznaka = sljedecaOznaka(oznaka);
     }
     sacuvaj(lista);
   };
 
-  const izbor = (k: "vrsta" | "sobe" | "status", label: string, opcije: string[]) => (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={`jd-${k}`} className="text-sm font-bold">
-        <T>{label}</T>
-      </label>
-      <select id={`jd-${k}`} className={selectCls} value={o[k]} onChange={(e) => set({ [k]: e.target.value })}>
-        {opcije.map((x) => (
-          <option key={x} value={x}>
-            {t(x)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-  const tekst = (k: "oznaka" | "sprat" | "m2" | "koliko", label: string, placeholder = "", numericki = false) => (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={`jd-${k}`} className="text-sm font-bold">
-        <T>{label}</T>
-      </label>
-      <input id={`jd-${k}`} inputMode={numericki ? "decimal" : undefined} className={polje} placeholder={placeholder ? t(placeholder) : undefined} value={o[k]} onChange={(e) => set({ [k]: e.target.value })} />
-    </div>
+  const natpis = (htmlFor: string, tekst: string, obavezno = false) => (
+    <label htmlFor={htmlFor} className="text-sm font-bold">
+      <T>{tekst}</T>
+      {obavezno && <span className="text-[#c0392b]"> *</span>}
+    </label>
   );
 
   return (
-    <Dijalog naslov={nova ? "Dodaj jedinicu" : "Uredi jedinicu"} zatvori={zatvori}>
-      <form onSubmit={posalji} className="flex flex-col gap-4" noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {tekst("oznaka", "Oznaka", "npr. S3-04")}
-          {izbor("vrsta", "Vrsta jedinice", VRSTE_JEDINICA)}
+    <Dijalog siroki naslov={nova ? "Dodaj jedinicu" : "Uredi jedinicu"} opis="Jedinica je oglas u svojoj kategoriji, s istim podacima kao i ostali oglasi; slobodne jedinice se vide u oglasniku." zatvori={zatvori}>
+      <form onSubmit={posalji} className="flex flex-col gap-5" noValidate>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-oznaka", "Oznaka", true)}
+            <input id="jd-oznaka" className={polje} placeholder={t("npr. S3-04")} value={o.oznaka} onChange={(e) => set({ oznaka: e.target.value })} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-vrsta", "Vrsta jedinice", true)}
+            <select id="jd-vrsta" className={selectCls} value={o.vrsta} onChange={(e) => promijeniVrstu(e.target.value as VrstaJedinice)}>
+              {VRSTE_JEDINICA.map((x) => (
+                <option key={x} value={x}>
+                  {t(x)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-tip", "Tip", true)}
+            <select id="jd-tip" className={selectCls} value={o.tip} onChange={(e) => set({ tip: e.target.value })}>
+              {tipoviJedinice(o.vrsta).map((x) => (
+                <option key={x} value={x}>
+                  {t(x)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+
         <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
           <legend className="mb-1.5 p-0 text-sm font-bold">
-            <T>Namjena</T>
+            <T>Vrsta oglasa</T>
           </legend>
-          <div className="flex gap-2">
-            {NAMJENE.map((n) => (
-              <label key={n} className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center border text-[15px] ${o.namjena === n ? "border-navy bg-navy text-white" : "border-field bg-white text-navy"}`}>
-                <input type="radio" name="jd-namjena" className="sr-only" checked={o.namjena === n} onChange={() => set({ namjena: n, status: statusZaNamjenu(o.status, n) })} />
+          <div className="flex flex-wrap gap-2">
+            {vrsteOglasa.map((n) => (
+              <label key={n} className={`flex min-h-11 min-w-[120px] flex-1 cursor-pointer items-center justify-center border px-3 text-[15px] ${o.vrstaOglasa === n ? "border-navy bg-navy text-white" : "border-field bg-white text-navy"}`}>
+                <input type="radio" name="jd-vrsta-oglasa" className="sr-only" checked={o.vrstaOglasa === n} onChange={() => set({ vrstaOglasa: n, status: statusZaVrstu(o.status, n) })} />
                 <T>{n}</T>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {tekst("sprat", "Sprat", "npr. 3, Prizemlje, Podrum -1")}
-          {tekst("m2", "Površina (m²)", "", true)}
-          {stamb && izbor("sobe", "Struktura", SOBE)}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="jd-cijena" className="text-sm font-bold">
-              <T>{o.namjena === "Najam" ? "Najamnina mjesečno" : "Cijena"}</T>
-            </label>
+            {natpis("jd-cijena", o.vrstaOglasa === "Prodaja" ? "Cijena" : o.vrstaOglasa === "Najam po noći" ? "Cijena po noći" : "Najamnina mjesečno", true)}
             <div className="flex">
               <input id="jd-cijena" inputMode="numeric" className={polje} value={hiljade(o.cijena)} onChange={(e) => set({ cijena: samoBroj(e.target.value) })} />
               <span className="flex h-11 items-center whitespace-nowrap border border-l-0 border-field bg-ice px-3 text-[15px]">
                 {valuta}
-                {o.namjena === "Najam" ? "/mj." : ""}
+                {sufiksCijene(o.vrstaOglasa)}
               </span>
             </div>
           </div>
-          {izbor("status", "Status", statusiZa(o.namjena))}
-          {nova && tekst("koliko", "Koliko ovakvih jedinica dodati", "", true)}
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-status", "Status")}
+            <select id="jd-status" className={selectCls} value={o.status} onChange={(e) => set({ status: e.target.value as StatusJedinice })}>
+              {statusiZa(o.vrstaOglasa).map((x) => (
+                <option key={x} value={x}>
+                  {t(x)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {nova && (
+            <div className="flex flex-col gap-1.5">
+              {natpis("jd-koliko", "Koliko ovakvih jedinica dodati")}
+              <input id="jd-koliko" inputMode="numeric" className={polje} value={o.koliko} onChange={(e) => set({ koliko: samoBroj(e.target.value) })} />
+            </div>
+          )}
         </div>
+
+        <fieldset className="m-0 flex flex-col gap-3 border-0 border-t border-sky p-0 pt-5">
+          <legend className="float-left mb-3 w-full p-0 text-[16px] font-bold">
+            <T>Detaljni podaci</T>
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {polja.map((p) => (
+              <PoljeUnos key={p.id} p={p} vrijednost={o.detalji[p.id] ?? ""} promijeni={(v) => set({ detalji: { ...o.detalji, [p.id]: v } })} />
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="m-0 flex flex-col gap-2 border-0 border-t border-sky p-0 pt-5">
+          <legend className="float-left mb-2 w-full p-0 text-[16px] font-bold">
+            <T>Pogodnosti i oprema</T>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {pogodnosti.map((x) => {
+              const on = o.pogodnosti.includes(x);
+              return (
+                <button key={x} type="button" aria-pressed={on} onClick={() => set({ pogodnosti: on ? o.pogodnosti.filter((y) => y !== x) : [...o.pogodnosti, x] })} className={chip(on)}>
+                  {on && "✓ "}
+                  {t(x)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="flex flex-col gap-4 border-t border-sky pt-5">
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-naslov", "Naslov oglasa")}
+            <input id="jd-naslov" className={polje} placeholder={`${t(naslovJedinice({ ...o, naslov: "" }))} – ${projekat}`} value={o.naslov} onChange={(e) => set({ naslov: e.target.value })} />
+            <span className="text-[13px] text-muted">
+              <T>Prazno: naslov se sastavlja iz tipa, površine i naziva projekta.</T>
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {natpis("jd-opis", "Opis nekretnine")}
+            <textarea
+              id="jd-opis"
+              rows={4}
+              maxLength={5000}
+              className="w-full resize-y border border-field bg-white px-3 py-2.5 text-[15px] leading-relaxed text-navy outline-none focus:border-navy"
+              placeholder={t("Prazno: na oglasu stoji opis projekta.")}
+              value={o.opis}
+              onChange={(e) => set({ opis: e.target.value })}
+            />
+          </div>
+        </div>
+
         {koliko > 1 && o.oznaka.trim() && (
           <Poruka tip="info" linija={false}>
             <TF s="Dodaje se {n} jedinica, s oznakama od {a} do {b}." v={{ n: koliko, a: o.oznaka.trim(), b: zadnjaOznaka(o.oznaka.trim(), koliko) }} />
@@ -153,8 +296,32 @@ function JedinicaDijalog({ pocetak, nova, zatvori, sacuvaj }: { pocetak: Obrazac
   );
 }
 
-const PRAZNA: Obrazac = { oznaka: "", vrsta: "Stan", namjena: "Prodaja", sprat: "", m2: "", sobe: "Dvosoban", cijena: "", status: "Slobodno", koliko: "1" };
-const izJedinice = (j: Jedinica): Obrazac => ({ oznaka: j.oznaka, vrsta: j.vrsta, namjena: j.namjena, sprat: j.sprat, m2: String(j.m2), sobe: j.sobe || "Dvosoban", cijena: String(j.cijena), status: j.status, koliko: "1" });
+const PRAZNA: Obrazac = {
+  oznaka: "",
+  vrsta: "Stan",
+  vrstaOglasa: "Prodaja",
+  tip: ZADANI_TIP.Stan,
+  detalji: { stanje: "U izgradnji" },
+  pogodnosti: ["Novogradnja"],
+  naslov: "",
+  opis: "",
+  cijena: "",
+  status: "Slobodno",
+  koliko: "1",
+};
+const izJedinice = (j: Jedinica): Obrazac => ({
+  oznaka: j.oznaka,
+  vrsta: j.vrsta,
+  vrstaOglasa: j.vrstaOglasa,
+  tip: j.tip,
+  detalji: { ...j.detalji },
+  pogodnosti: [...j.pogodnosti],
+  naslov: j.naslov ?? "",
+  opis: j.opis ?? "",
+  cijena: String(j.cijena),
+  status: j.status,
+  koliko: "1",
+});
 
 /** Pločica s brojem jedinica u jednom statusu; klik filtrira listu. */
 function Plocica({ naslov, broj, aktivna, boja, onClick }: { naslov: string; broj: number; aktivna: boolean; boja?: string; onClick: () => void }) {
@@ -171,6 +338,7 @@ function Plocica({ naslov, broj, aktivna, boja, onClick }: { naslov: string; bro
 /**
  * Jedinice jednog projekta (Alati → Projekti → Jedinice): brojke po statusu, filteri, lista jedinica
  * s brzom promjenom statusa, dodavanje (jedne ili niza), izmjena, kopiranje i brisanje.
+ * Slobodna jedinica je javni oglas (oznaka vodi na njega).
  */
 export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; uredjuje: boolean; nazad: () => void }) {
   const t = useTr();
@@ -178,15 +346,16 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
   const s = sazetak(jedinice);
   const [vrsta, setVrsta] = useState<VrstaJedinice | "">("");
   const [status, setStatus] = useState<StatusJedinice | "">("");
-  const [namjena, setNamjena] = useState<Namjena | "">("");
+  const [vrstaOglasa, setVrstaOglasa] = useState<VrstaOglasa | "">("");
   const [dijalog, setDijalog] = useState<{ tip: "nova"; pocetak: Obrazac } | { tip: "uredi" | "obrisi"; j: Jedinica } | null>(null);
   const [poruka, setPoruka] = useState("");
   const zatvori = () => setDijalog(null);
 
-  const lista = jedinice.filter((j) => (!vrsta || j.vrsta === vrsta) && (!status || j.status === status) && (!namjena || j.namjena === namjena));
+  const lista = jedinice.filter((j) => (!vrsta || j.vrsta === vrsta) && (!status || j.status === status) && (!vrstaOglasa || j.vrstaOglasa === vrstaOglasa));
   const vrsteUProjektu = VRSTE_JEDINICA.filter((v) => jedinice.some((j) => j.vrsta === v));
-  const filtrirano = !!(vrsta || status || namjena);
-  const kolona = "md:grid md:grid-cols-[80px_minmax(140px,1.4fr)_100px_80px_90px_minmax(120px,1fr)_140px_minmax(220px,auto)] md:items-center md:gap-3";
+  const vrsteOglasaUProjektu = VRSTE_OGLASA.filter((v) => jedinice.some((j) => j.vrstaOglasa === v));
+  const filtrirano = !!(vrsta || status || vrstaOglasa);
+  const kolona = "md:grid md:grid-cols-[80px_minmax(150px,1.4fr)_100px_80px_90px_minmax(120px,1fr)_140px_minmax(220px,auto)] md:items-center md:gap-3";
 
   return (
     <div className="flex flex-col gap-5">
@@ -223,7 +392,7 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
           </>
         )}
         {" · "}
-        <T>brojke projekta na stranici investitora računaju se iz jedinica.</T>
+        <TF s="u oglasniku: {n} slobodnih jedinica" v={{ n: s.po.Slobodno }} />
       </p>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -246,12 +415,12 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="jf-namjena" className="text-sm font-bold">
-            <T>Namjena</T>
+          <label htmlFor="jf-vrsta-oglasa" className="text-sm font-bold">
+            <T>Vrsta oglasa</T>
           </label>
-          <select id="jf-namjena" className={`${selectCls} min-w-[160px]`} value={namjena} onChange={(e) => setNamjena(e.target.value as Namjena | "")}>
-            <option value="">{t("Prodaja i najam")}</option>
-            {NAMJENE.map((n) => (
+          <select id="jf-vrsta-oglasa" className={`${selectCls} min-w-[160px]`} value={vrstaOglasa} onChange={(e) => setVrstaOglasa(e.target.value as VrstaOglasa | "")}>
+            <option value="">{t("Sve")}</option>
+            {vrsteOglasaUProjektu.map((n) => (
               <option key={n} value={n}>
                 {t(n)}
               </option>
@@ -267,7 +436,7 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
               onClick={() => {
                 setVrsta("");
                 setStatus("");
-                setNamjena("");
+                setVrstaOglasa("");
               }}
             >
               <T>Poništi filtere</T>
@@ -284,7 +453,7 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
           <span><T>Vrsta</T></span>
           <span><T>Sprat</T></span>
           <span>m²</span>
-          <span><T>Namjena</T></span>
+          <span><T>Oglas</T></span>
           <span><T>Cijena</T></span>
           <span><T>Status</T></span>
           <span className="text-right">{uredjuje && <T>Radnje</T>}</span>
@@ -299,63 +468,70 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
           </p>
         ) : (
           <ul className="m-0 list-none p-0">
-            {lista.map((j) => (
-              <li key={j.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-soft px-4 py-3 last:border-b-0 ${kolona}`}>
-                <b className="text-[15px]">{j.oznaka}</b>
-                <span className="text-[14px]">
-                  <TX>{j.vrsta}</TX>
-                  {j.sobe && (
+            {lista.map((j) => {
+              const sprat = spratJedinice(j);
+              return (
+                <li key={j.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-soft px-4 py-3 last:border-b-0 ${kolona}`}>
+                  {uOglasniku(j) ? (
+                    <Link href={`/oglas/${j.id}`} title={t("Otvori oglas jedinice")} className="text-[15px] font-bold text-navy underline-offset-2 hover:underline">
+                      {j.oznaka}
+                    </Link>
+                  ) : (
+                    <b className="text-[15px]">{j.oznaka}</b>
+                  )}
+                  <span className="text-[14px]">
+                    <TX>{j.vrsta}</TX>
                     <span className="text-muted">
                       {" · "}
-                      <TX>{j.sobe}</TX>
+                      <TX>{j.tip}</TX>
+                    </span>
+                  </span>
+                  <span className="text-[14px] text-muted">
+                    {/^-?\d+$/.test(sprat) && <span className="md:hidden">{t(j.detalji.nivo !== undefined ? "Nivo" : "Sprat")} </span>}
+                    <TX>{sprat}</TX>
+                  </span>
+                  <span className="text-[14px] text-muted">{m2(j).toLocaleString("de-DE")} m²</span>
+                  <span className="text-[14px]">
+                    <TX>{j.vrstaOglasa}</TX>
+                  </span>
+                  <span className="text-[15px] font-bold">{fmtCijena(j)}</span>
+                  {uredjuje ? (
+                    <select
+                      aria-label={`${t("Status")} ${j.oznaka}`}
+                      className={`h-10 cursor-pointer border px-2 text-[14px] font-bold ${BOJA[j.status]}`}
+                      value={j.status}
+                      onChange={(e) => {
+                        postaviJedinicu(p.id, j.id, { status: e.target.value as StatusJedinice });
+                        setPoruka("");
+                      }}
+                    >
+                      {statusiZa(j.vrstaOglasa).map((st) => (
+                        <option key={st} value={st}>
+                          {t(st)}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className={`inline-block justify-self-start border px-2 py-1 text-[13px] font-bold ${BOJA[j.status]}`}>
+                      <TX>{j.status}</TX>
                     </span>
                   )}
-                </span>
-                <span className="text-[14px] text-muted">
-                  {/^-?\d+$/.test(j.sprat) && <span className="md:hidden">{t("Sprat")} </span>}
-                  <TX>{j.sprat}</TX>
-                </span>
-                <span className="text-[14px] text-muted">{j.m2.toLocaleString("de-DE")} m²</span>
-                <span className="text-[14px]">
-                  <TX>{j.namjena}</TX>
-                </span>
-                <span className="text-[15px] font-bold">{fmtCijena(j)}</span>
-                {uredjuje ? (
-                  <select
-                    aria-label={`${t("Status")} ${j.oznaka}`}
-                    className={`h-10 cursor-pointer border px-2 text-[14px] font-bold ${BOJA[j.status]}`}
-                    value={j.status}
-                    onChange={(e) => {
-                      postaviJedinicu(p.id, j.id, { status: e.target.value as StatusJedinice });
-                      setPoruka("");
-                    }}
-                  >
-                    {statusiZa(j.namjena).map((st) => (
-                      <option key={st} value={st}>
-                        {t(st)}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className={`inline-block justify-self-start border px-2 py-1 text-[13px] font-bold ${BOJA[j.status]}`}>
-                    <TX>{j.status}</TX>
-                  </span>
-                )}
-                {uredjuje && (
-                  <span className="flex w-full flex-wrap gap-2 md:w-auto md:justify-end">
-                    <button type="button" className={btnMalo} onClick={() => setDijalog({ tip: "uredi", j })}>
-                      <T>Uredi</T>
-                    </button>
-                    <button type="button" className={btnMalo} title={t("Nova jedinica s istim podacima i sljedećom oznakom")} onClick={() => setDijalog({ tip: "nova", pocetak: { ...izJedinice(j), oznaka: sljedecaOznaka(j.oznaka), status: "Slobodno" } })}>
-                      <T>Kopiraj</T>
-                    </button>
-                    <button type="button" className={btnMalo} onClick={() => setDijalog({ tip: "obrisi", j })}>
-                      <T>Obriši</T>
-                    </button>
-                  </span>
-                )}
-              </li>
-            ))}
+                  {uredjuje && (
+                    <span className="flex w-full flex-wrap gap-2 md:w-auto md:justify-end">
+                      <button type="button" className={btnMalo} onClick={() => setDijalog({ tip: "uredi", j })}>
+                        <T>Uredi</T>
+                      </button>
+                      <button type="button" className={btnMalo} title={t("Nova jedinica s istim podacima i sljedećom oznakom")} onClick={() => setDijalog({ tip: "nova", pocetak: { ...izJedinice(j), oznaka: sljedecaOznaka(j.oznaka), status: "Slobodno" } })}>
+                        <T>Kopiraj</T>
+                      </button>
+                      <button type="button" className={btnMalo} onClick={() => setDijalog({ tip: "obrisi", j })}>
+                        <T>Obriši</T>
+                      </button>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -363,6 +539,7 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
       {dijalog?.tip === "nova" && (
         <JedinicaDijalog
           nova
+          projekat={p.naziv}
           pocetak={dijalog.pocetak}
           zatvori={zatvori}
           sacuvaj={(l) => {
@@ -375,10 +552,11 @@ export function JediniceProjekta({ p, uredjuje, nazad }: { p: DemoProjekat; ured
       {dijalog?.tip === "uredi" && (
         <JedinicaDijalog
           nova={false}
+          projekat={p.naziv}
           pocetak={izJedinice(dijalog.j)}
           zatvori={zatvori}
           sacuvaj={([j]) => {
-            postaviJedinicu(p.id, dijalog.j.id, j);
+            postaviJedinicu(p.id, dijalog.j.id, { ...j, naslov: j.naslov, opis: j.opis });
             setPoruka(t("Izmjene jedinice su sačuvane."));
             zatvori();
           }}

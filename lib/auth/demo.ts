@@ -8,7 +8,7 @@
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
 import { INVESTITORI, type ProjekatInvestitora } from "@/lib/investitori";
-import { pocetneJedinice, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
+import { normalizujJedinicu, pocetneJedinice, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
 import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
@@ -579,14 +579,20 @@ function pocetniProjekti(): DemoProjekat[] {
 }
 
 let pocetni: DemoProjekat[] | undefined;
-/** Početni projekat iz demo podataka sa sačuvanim, ranije spremljenim bez jedinica, dobija početne jedinice. */
+/** Projekat sačuvan prije jedinica dobija početne jedinice iz demo podataka; stariji zapis jedinica se dopunjava. */
 function saJedinicama(p: DemoProjekat): DemoProjekat {
-  if (p.jedinice) return p;
+  // jedinice sačuvane u starijem obliku (bez detalja oglasa) prelaze u isti oblik kao oglas
+  if (p.jedinice) return p.jedinice.every((j) => j.detalji) ? p : { ...p, jedinice: p.jedinice.map(normalizujJedinicu) };
   const izvor = (pocetni ??= pocetniProjekti()).find((x) => x.id === p.id);
   if (!izvor?.jedinice) return p;
   const s = { ...p, jedinice: structuredClone(izvor.jedinice) };
   uskladiSJedinicama(s, s.jedinice);
   return s;
+}
+
+/** Svi projekti svih firmi (za oglasnik: slobodne jedinice su oglasi u svojim kategorijama). */
+export function sviProjekti(b: Baza) {
+  return (b.projekti ?? pocetniProjekti()).map(saJedinicama);
 }
 
 export function projektiFirme(b: Baza, firmaId: string) {

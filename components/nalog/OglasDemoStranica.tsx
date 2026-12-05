@@ -8,7 +8,9 @@ import { useNalog } from "@/lib/auth/useNalog";
 import type { Market } from "@/lib/i18n";
 import { postaviJavnoZavrsen } from "@/lib/auth/demo";
 import { smijeUredjivatiOglase } from "@/lib/korisnici";
-import { jeJavan, oglasIzDemo, oznakaZavrsenog, vidiArhivu } from "./oglasDemo";
+import { jeJavan, oglasIzDemo, oglasIzJedinice, oznakaZavrsenog, vidiArhivu } from "./oglasDemo";
+import { nadjiJedinicu } from "@/lib/jediniceOglasnik";
+import { uOglasniku } from "@/lib/jedinice";
 import { btnMalo } from "./ui";
 import { datumObjave, fmtCijena, fmtDatum, fmtPct, historijaCijena, nazivProdaje, rastaviCijenu, VRSTE, Znacka } from "./Zavrseni";
 
@@ -52,6 +54,11 @@ function NijeDostupan({ m, arhiva }: { m: Market; arhiva?: string }) {
 export function JavniDemoOglas({ id, m }: { id: string; m: Market }) {
   const s = useNalog();
   if (!s) return <div className="min-h-screen bg-sand" />;
+  // jedinica projekta novogradnje: oglas dok je slobodna
+  if (id.startsWith("j-")) {
+    const x = nadjiJedinicu(s.baza, id);
+    return x && uOglasniku(x.j) ? <OglasView2 oglas={oglasIzJedinice(x, s.baza)} m={m} /> : <NijeDostupan m={m} />;
+  }
   const o = s.baza.oglasi.find((x) => x.id === id);
   if (!o || !jeJavan(o)) return <NijeDostupan m={m} arhiva={o && vidiArhivu(s.korisnik, o) ? `/alati/oglas/${o.id}` : undefined} />;
   return <OglasView2 oglas={oglasIzDemo(o, s.baza)} m={m} oznaka={oznakaZavrsenog(o)} />;

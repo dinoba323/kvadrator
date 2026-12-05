@@ -1,13 +1,16 @@
+import type { CategoryId } from "./categories";
 import type { ProjekatInvestitora } from "./investitori";
+import { pogodnostiZa, poljaZa, tipoviZa, vrsteOglasaZa, type VrstaOglasa } from "./objavaOglasa";
 
 /**
- * Jedinice projekta novogradnje: stanovi, apartmani, poslovni prostori, parking i garažna mjesta,
- * svaka za prodaju ili najam, sa svojim statusom (slobodno, rezervisano, prodano, izdano).
- * Ovaj fajl nema stanja: koriste ga demo baza (lib/auth/demo.ts) i Alati → Projekti.
+ * Jedinice projekta novogradnje: stanovi, apartmani, poslovni prostori, parking i garažna mjesta.
+ * Svaka jedinica je oglas u svojoj kategoriji oglasnika, s istim podacima kao oglas iz obrasca za objavu
+ * (/novi-oglas, lib/objavaOglasa.ts): vrsta oglasa, tip, detaljni podaci kategorije, pogodnosti i opis,
+ * pa se slobodne jedinice pojavljuju u kategoriji i pretražuju istim filterima kao ostali oglasi.
+ * Ovaj fajl nema stanja: koriste ga demo baza (lib/auth/demo.ts), Alati → Projekti i oglasnik.
  */
 
 export type VrstaJedinice = "Stan" | "Apartman" | "Poslovni prostor" | "Parking mjesto" | "Garažno mjesto";
-export type Namjena = "Prodaja" | "Najam";
 export type StatusJedinice = "Slobodno" | "Rezervisano" | "Prodano" | "Izdano";
 
 export type Jedinica = {
@@ -15,38 +18,82 @@ export type Jedinica = {
   /** oznaka u projektu: "S3-04", "G-12", "L-01"… */
   oznaka: string;
   vrsta: VrstaJedinice;
-  namjena: Namjena;
-  /** "Prizemlje", "3", "Podrum -1"… */
-  sprat: string;
-  m2: number;
-  /** samo stanovi i apartmani: "Garsonjera", "Dvosoban"… */
-  sobe: string;
-  /** cijena (prodaja) ili mjesečna najamnina (najam) */
+  /** Prodaja, Najam, Zakup ili Najam po noći, kao na oglasu (vrsteOglasaZa) */
+  vrstaOglasa: VrstaOglasa;
+  /** tip iz pretrage kategorije: "Dvosobni", "Apartman", "Lokal", "Garažno mjesto u zgradi"… */
+  tip: string;
+  /** detaljni podaci kategorije (poljaZa): povrsina, sobe, kupatila, sprat… */
+  detalji: Record<string, string>;
+  pogodnosti: string[];
+  /** naslov oglasa; prazan = izveden iz tipa i površine */
+  naslov?: string;
+  opis?: string;
+  /** cijena (prodaja) ili najamnina (mjesečno, za najam po noći po noći) */
   cijena: number;
   valuta: string;
   status: StatusJedinice;
 };
 
 export const VRSTE_JEDINICA: VrstaJedinice[] = ["Stan", "Apartman", "Poslovni prostor", "Parking mjesto", "Garažno mjesto"];
-export const NAMJENE: Namjena[] = ["Prodaja", "Najam"];
-export const SOBE = ["Garsonjera", "Jednosoban", "Dvosoban", "Trosoban", "Četverosoban", "Petosoban i više"];
+export const STATUSI: StatusJedinice[] = ["Slobodno", "Rezervisano", "Prodano", "Izdano"];
 
-/** Statusi koje jedinica može imati: prodajna se prodaje, a najamna izdaje. */
-export const statusiZa = (n: Namjena): StatusJedinice[] => (n === "Prodaja" ? ["Slobodno", "Rezervisano", "Prodano"] : ["Slobodno", "Rezervisano", "Izdano"]);
+/** Kategorija oglasnika u kojoj se jedinica pojavljuje. */
+export const KATEGORIJA_JEDINICE: Record<VrstaJedinice, CategoryId> = {
+  Stan: "stanovi",
+  Apartman: "odmor",
+  "Poslovni prostor": "poslovni",
+  "Parking mjesto": "garaze",
+  "Garažno mjesto": "garaze",
+};
+export const kategorijaJedinice = (j: Pick<Jedinica, "vrsta">) => KATEGORIJA_JEDINICE[j.vrsta];
 
-export const stambena = (v: VrstaJedinice) => v === "Stan" || v === "Apartman";
-export const zauzeta = (s: StatusJedinice) => s === "Prodano" || s === "Izdano";
+/** Zadani tip pri izboru vrste jedinice. */
+export const ZADANI_TIP: Record<VrstaJedinice, string> = {
+  Stan: "Dvosobni",
+  Apartman: "Apartman",
+  "Poslovni prostor": "Lokal",
+  "Parking mjesto": "Otvoreno parkirno mjesto",
+  "Garažno mjesto": "Garažno mjesto u zgradi",
+};
 
-/** Pri promjeni namjene status prelazi u odgovarajući (prodano <-> izdano). */
-export function statusZaNamjenu(s: StatusJedinice, n: Namjena): StatusJedinice {
-  if (n === "Najam" && s === "Prodano") return "Izdano";
-  if (n === "Prodaja" && s === "Izdano") return "Prodano";
+export const tipoviJedinice = (v: VrstaJedinice) => tipoviZa(KATEGORIJA_JEDINICE[v]);
+export const vrsteOglasaJedinice = (v: VrstaJedinice) => vrsteOglasaZa(KATEGORIJA_JEDINICE[v]);
+export const poljaJedinice = (v: VrstaJedinice) => poljaZa(KATEGORIJA_JEDINICE[v]);
+export const pogodnostiJedinice = (v: VrstaJedinice) => pogodnostiZa(KATEGORIJA_JEDINICE[v]);
+
+export const prodajna = (j: Pick<Jedinica, "vrstaOglasa">) => j.vrstaOglasa === "Prodaja";
+/** Statusi koje jedinica može imati: prodajna se prodaje, a ostale (najam, zakup) izdaju. */
+export const statusiZa = (v: VrstaOglasa): StatusJedinice[] => (v === "Prodaja" ? ["Slobodno", "Rezervisano", "Prodano"] : ["Slobodno", "Rezervisano", "Izdano"]);
+/** Pri promjeni vrste oglasa status prelazi u odgovarajući (prodano <-> izdano). */
+export function statusZaVrstu(s: StatusJedinice, v: VrstaOglasa): StatusJedinice {
+  if (v !== "Prodaja" && s === "Prodano") return "Izdano";
+  if (v === "Prodaja" && s === "Izdano") return "Prodano";
   return s;
 }
 
+export const stambena = (v: VrstaJedinice) => v === "Stan" || v === "Apartman";
+export const zauzeta = (s: StatusJedinice) => s === "Prodano" || s === "Izdano";
+/** Slobodne jedinice su objavljene u oglasniku; rezervisane, prodane i izdane nisu. */
+export const uOglasniku = (j: Pick<Jedinica, "status">) => j.status === "Slobodno";
+
+/** Površina u m² iz detalja. */
+export const m2 = (j: Pick<Jedinica, "detalji">) => Number((j.detalji.povrsina ?? "").replace(",", ".")) || 0;
+/** Sprat (stanovi, poslovni) ili nivo (garaže). */
+export const spratJedinice = (j: Pick<Jedinica, "detalji">) => j.detalji.sprat ?? j.detalji.nivo ?? "";
+
 const hiljade = (n: number) => Math.round(n).toLocaleString("de-DE");
-/** "189.000 KM" ili "1.200 KM/mj." */
-export const fmtCijena = (j: Pick<Jedinica, "cijena" | "valuta" | "namjena">) => `${hiljade(j.cijena)} ${j.valuta}${j.namjena === "Najam" ? "/mj." : ""}`;
+export const sufiksCijene = (v: VrstaOglasa) => (v === "Prodaja" ? "" : v === "Najam po noći" ? "/noć" : "/mj.");
+/** "189.000 KM", "1.200 KM/mj." ili "90 KM/noć" */
+export const fmtCijena = (j: Pick<Jedinica, "cijena" | "valuta" | "vrstaOglasa">) => `${hiljade(j.cijena)} ${j.valuta}${sufiksCijene(j.vrstaOglasa)}`;
+
+/** Naslov oglasa jedinice: upisan ili izveden ("Dvosobni stan, 62 m²", "Lokal, 60 m²", "Garažno mjesto u zgradi"). */
+export function naslovJedinice(j: Pick<Jedinica, "naslov" | "vrsta" | "tip" | "detalji">) {
+  if (j.naslov?.trim()) return j.naslov.trim();
+  const p = m2(j).toLocaleString("de-DE");
+  if (j.vrsta === "Stan") return j.tip === "Garsonijera" || j.tip === "Penthouse" ? `${j.tip}, ${p} m²` : `${j.tip.replace(" i veći", "")} stan, ${p} m²`;
+  if (j.vrsta === "Parking mjesto" || j.vrsta === "Garažno mjesto") return j.tip;
+  return `${j.tip}, ${p} m²`;
+}
 
 /** Sljedeća oznaka u nizu: "G-09" -> "G-10", "S3-04" -> "S3-05"; bez broja na kraju dodaje "-2". */
 export function sljedecaOznaka(o: string) {
@@ -60,7 +107,7 @@ export function sazetak(jedinice: Jedinica[]) {
   const po: Record<StatusJedinice, number> = { Slobodno: 0, Rezervisano: 0, Prodano: 0, Izdano: 0 };
   for (const j of jedinice) po[j.status]++;
   const stamb = jedinice.filter((j) => stambena(j.vrsta));
-  const prodajne = (l: Jedinica[]) => l.filter((j) => j.namjena === "Prodaja" && j.status === "Slobodno");
+  const prodajne = (l: Jedinica[]) => l.filter((j) => prodajna(j) && j.status === "Slobodno");
   // najniža cijena slobodnog stana; ako nema slobodnih stanova, najniža slobodna prodajna jedinica
   const kandidati = prodajne(stamb).length ? prodajne(stamb) : prodajne(jedinice);
   const najjeftinija = [...kandidati].sort((a, b) => a.cijena - b.cijena)[0];
@@ -83,6 +130,26 @@ export function uskladiSJedinicama<P extends Pick<ProjekatInvestitora, "stanova"
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Stariji zapis (namjena, m2, sobe i sprat kao zasebna polja) -> isti podaci kao na oglasu
+
+const TIP_IZ_SOBA: Record<string, string> = { Garsonjera: "Garsonijera", Jednosoban: "Jednosobni", Dvosoban: "Dvosobni", Trosoban: "Trosobni", Četverosoban: "Četverosobni i veći", "Petosoban i više": "Četverosobni i veći" };
+const BROJ_SOBA: Record<string, string> = { Garsonijera: "Garsonjera", Jednosobni: "1", Dvosobni: "2", Trosobni: "3", "Četverosobni i veći": "4", Penthouse: "4" };
+
+/** Jedinica sačuvana u starijem obliku dobija vrstu oglasa, tip i detalje; nova ostaje kakva jeste. */
+export function normalizujJedinicu(x: Jedinica): Jedinica {
+  if (x.detalji) return x;
+  const st = x as unknown as { namjena?: string; m2?: number; sobe?: string; sprat?: string } & Jedinica;
+  const cat = KATEGORIJA_JEDINICE[st.vrsta] ?? "stanovi";
+  const vrstaOglasa: VrstaOglasa = st.namjena === "Najam" ? (cat === "stanovi" || cat === "odmor" ? "Najam" : "Zakup") : "Prodaja";
+  const tip = st.vrsta === "Stan" ? (TIP_IZ_SOBA[st.sobe ?? ""] ?? ZADANI_TIP.Stan) : ZADANI_TIP[st.vrsta];
+  const detalji: Record<string, string> = { povrsina: String(st.m2 ?? "") };
+  if (cat === "garaze") detalji.nivo = /-1/.test(st.sprat ?? "") ? "-1" : "Prizemlje";
+  else if (st.sprat) detalji.sprat = st.sprat;
+  if (stambena(st.vrsta)) detalji.sobe = BROJ_SOBA[tip] ?? "2";
+  return { id: st.id, oznaka: st.oznaka, vrsta: st.vrsta, vrstaOglasa, tip, detalji, pogodnosti: [], cijena: st.cijena, valuta: st.valuta, status: st.status };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Početne demo jedinice: izvedene iz podataka projekta (broj stanova, površine, cijena od, udio prodanih)
 
 /** Mali ponovljivi generator slučajnih brojeva (isti projekat uvijek dobija iste jedinice). */
@@ -96,7 +163,7 @@ function generator(kljuc: string) {
   };
 }
 
-const sobeZa = (m2: number) => (m2 < 40 ? "Garsonjera" : m2 < 55 ? "Jednosoban" : m2 < 75 ? "Dvosoban" : m2 < 100 ? "Trosoban" : "Četverosoban");
+const tipZa = (m2: number) => (m2 < 40 ? "Garsonijera" : m2 < 55 ? "Jednosobni" : m2 < 75 ? "Dvosobni" : m2 < 100 ? "Trosobni" : "Četverosobni i veći");
 const broj = (s: string) => Number(s.replace(/[^\d]/g, "")) || 0;
 
 export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica[] {
@@ -110,6 +177,9 @@ export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica
   };
   const spratova = Math.max(1, p.spratova);
   const poSpratu = Math.ceil(p.stanova / spratova);
+  // useljivi i završeni projekti su novogradnja, ostali u izgradnji
+  const stanje = p.zavrsen || p.status === "Useljivo" ? "Novogradnja" : "U izgradnji";
+  const godina = /(\d{4})/.exec(p.rok)?.[1] ?? "2026";
   const jedinice: Jedinica[] = [];
   let n = 0;
   const id = () => `j-${p.slug}-${++n}`;
@@ -117,16 +187,28 @@ export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica
   for (let i = 0; i < p.stanova; i++) {
     const sprat = Math.floor(i / poSpratu) + 1;
     // površine po stanu raspoređene između najmanje i najveće, zaokružene na pola kvadrata
-    const m2 = Math.round((min + (max - min) * ((i % poSpratu) / Math.max(1, poSpratu - 1))) * 2) / 2;
+    const kv = Math.round((min + (max - min) * ((i % poSpratu) / Math.max(1, poSpratu - 1))) * 2) / 2;
+    const tip = tipZa(kv);
     jedinice.push({
       id: id(),
       oznaka: `S${sprat}-${String((i % poSpratu) + 1).padStart(2, "0")}`,
       vrsta: "Stan",
-      namjena: "Prodaja",
-      sprat: String(sprat),
-      m2,
-      sobe: sobeZa(m2),
-      cijena: Math.round((cijenaM2 * m2 * (1 + sprat * 0.01)) / 500) * 500 || cijenaM2 * min,
+      vrstaOglasa: "Prodaja",
+      tip,
+      detalji: {
+        povrsina: String(kv).replace(".", ","),
+        sobe: BROJ_SOBA[tip],
+        kupatila: kv >= 75 ? "2" : "1",
+        sprat: String(sprat),
+        spratova: String(spratova),
+        godina,
+        stanje,
+        grijanje: "Centralno (gradsko)",
+        namjestenost: "Nenamješteno",
+        energetski: "A",
+      },
+      pogodnosti: ["Lift", kv >= 75 ? "Terasa" : "Balkon", "Parking", "Video nadzor", "Interfon", "Novogradnja"],
+      cijena: Math.round((cijenaM2 * kv * (1 + sprat * 0.01)) / 500) * 500 || cijenaM2 * min,
       valuta,
       status: status(),
     });
@@ -134,17 +216,50 @@ export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica
   // najniža cijena ostaje ona iz projekta: prvi stan je najmanji, na prvom spratu
   if (jedinice[0] && broj(p.cijenaOd)) {
     jedinice[0].cijena = broj(p.cijenaOd);
-    if (jedinice[0].status !== "Slobodno") jedinice[0].status = "Slobodno";
+    jedinice[0].status = "Slobodno";
   }
   const garaza = Math.round(p.stanova * 0.4);
   for (let i = 0; i < garaza; i++)
-    jedinice.push({ id: id(), oznaka: `G-${String(i + 1).padStart(2, "0")}`, vrsta: "Garažno mjesto", namjena: "Prodaja", sprat: "Podrum -1", m2: 13, sobe: "", cijena: 18000, valuta, status: status() });
+    jedinice.push({
+      id: id(),
+      oznaka: `G-${String(i + 1).padStart(2, "0")}`,
+      vrsta: "Garažno mjesto",
+      vrstaOglasa: "Prodaja",
+      tip: "Garažno mjesto u zgradi",
+      detalji: { povrsina: "13", nivo: "-1", mjesta: "1" },
+      pogodnosti: ["Video nadzor", "Daljinski ulaz", "Pristup 24/7"],
+      cijena: 18000,
+      valuta,
+      status: status(),
+    });
   if (p.stanova >= 30) {
     for (let i = 0; i < 6; i++)
-      jedinice.push({ id: id(), oznaka: `P-${String(i + 1).padStart(2, "0")}`, vrsta: "Parking mjesto", namjena: "Najam", sprat: "Prizemlje", m2: 12, sobe: "", cijena: 80, valuta, status: rnd() < udio ? "Izdano" : "Slobodno" });
+      jedinice.push({
+        id: id(),
+        oznaka: `P-${String(i + 1).padStart(2, "0")}`,
+        vrsta: "Parking mjesto",
+        vrstaOglasa: "Zakup",
+        tip: "Otvoreno parkirno mjesto",
+        detalji: { povrsina: "12", nivo: "Otvoreno", mjesta: "1" },
+        pogodnosti: ["Video nadzor", "Pristup 24/7"],
+        cijena: 80,
+        valuta,
+        status: rnd() < udio ? "Izdano" : "Slobodno",
+      });
     for (let i = 0; i < 2; i++) {
-      const m2 = 60 + i * 45;
-      jedinice.push({ id: id(), oznaka: `L-${String(i + 1).padStart(2, "0")}`, vrsta: "Poslovni prostor", namjena: "Najam", sprat: "Prizemlje", m2, sobe: "", cijena: m2 * 15, valuta, status: rnd() < udio ? "Izdano" : "Slobodno" });
+      const kv = 60 + i * 45;
+      jedinice.push({
+        id: id(),
+        oznaka: `L-${String(i + 1).padStart(2, "0")}`,
+        vrsta: "Poslovni prostor",
+        vrstaOglasa: "Zakup",
+        tip: "Lokal",
+        detalji: { povrsina: String(kv), prostorije: String(1 + i), sprat: "Prizemlje", godina, stanje, grijanje: "Centralno (gradsko)", energetski: "A" },
+        pogodnosti: ["Izlog", "Parking", "Klima uređaj", "Pristup za invalide"],
+        cijena: kv * 15,
+        valuta,
+        status: rnd() < udio ? "Izdano" : "Slobodno",
+      });
     }
   }
   return jedinice;

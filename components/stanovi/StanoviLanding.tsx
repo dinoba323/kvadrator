@@ -6,7 +6,10 @@ import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/Lokacija
 import type { Lokacija, RegijaMjesta } from "@/lib/lokacija";
 import { POGODNOSTI_STANA, TIPOVI_STANA, type Stan } from "@/lib/stanovi";
 import { PrikaziJos, usePrikaziJos } from "@/components/filteri/PrikaziJos";
-import { useTr } from "@/lib/useTrziste";
+import { useTr, useTrziste } from "@/lib/useTrziste";
+import { useNalog } from "@/lib/auth/useNalog";
+import { zemlja } from "@/lib/i18n";
+import { jedinicaKaoStan, objavljeneJedinice } from "@/lib/jediniceOglasnik";
 import { StanCard } from "./StanCard";
 
 import { T, TX } from "@/components/T";
@@ -34,8 +37,12 @@ const iznos = (s: string) => Number(s.replace(/[^\d]/g, ""));
  * Stranica stanova: traka s filterima lijevo (vrsta oglasa, tip stana, regija i mjesto, sprat, kvadratura, spavaće sobe,
  * kupatila, pogodnosti), a desno kartice oglasa u mreži, sa sortiranjem.
  */
-export function StanoviLanding({ items, regije }: { items: (Stan & Lokacija)[]; regije: RegijaMjesta[] }) {
+export function StanoviLanding({ items: primjeri, regije }: { items: (Stan & Lokacija)[]; regije: RegijaMjesta[] }) {
   const tj = useTr();
+  // slobodni stanovi iz projekata novogradnje (Alati → Projekti) su oglasi kao i ostali, s istim filterima
+  const s = useNalog();
+  const z = zemlja(useTrziste());
+  const items = s ? [...objavljeneJedinice(s.baza, "stanovi", z).map((x) => jedinicaKaoStan(x, z)), ...primjeri] : primjeri;
   const [vrsta, setVrsta] = useState<(typeof VRSTE)[number]>("Sve");
   const [tip, setTip] = useState("");
   const lok = useLokacijaFilter();

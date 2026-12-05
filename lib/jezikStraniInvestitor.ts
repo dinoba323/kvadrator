@@ -161,6 +161,27 @@ export const BS_STRANI_INVESTITOR: Record<string, [en: string, de: string]> = {
 
   // Alati → Projekti → jedinice projekta
   "Jedinice ({n})": ["Units ({n})", "Einheiten ({n})"],
+  Tip: ["Type", "Typ"],
+  "Investitor, provjeren oglašivač": ["Developer, verified advertiser", "Bauträger, verifizierter Anbieter"],
+  "Detaljni podaci": ["Details", "Details"],
+  "Detalji nekretnine": ["Property details", "Details der Immobilie"],
+  "Oznaka jedinice": ["Unit no.", "Einheit Nr."],
+  Lokal: ["Retail unit", "Ladenlokal"],
+  "Garažno mjesto u zgradi": ["Garage space in building", "Garagenplatz im Gebäude"],
+  "Otvoreno parkirno mjesto": ["Open parking space", "Offener Stellplatz"],
+  "Popunite obavezna polja:": ["Fill in the required fields:", "Füllen Sie die Pflichtfelder aus:"],
+  "Upišite najamninu.": ["Enter the rent.", "Geben Sie die Miete ein."],
+  "Otvori oglas jedinice": ["Open the unit's listing", "Anzeige der Einheit öffnen"],
+  "u oglasniku: {n} slobodnih jedinica": ["listed: {n} available units", "inseriert: {n} freie Einheiten"],
+  "Prazno: naslov se sastavlja iz tipa, površine i naziva projekta.": [
+    "If empty, the title is built from the type, size and project name.",
+    "Leer: Der Titel wird aus Typ, Fläche und Projektname gebildet.",
+  ],
+  "Prazno: na oglasu stoji opis projekta.": ["If empty, the listing shows the project description.", "Leer: In der Anzeige steht die Projektbeschreibung."],
+  "Jedinica je oglas u svojoj kategoriji, s istim podacima kao i ostali oglasi; slobodne jedinice se vide u oglasniku.": [
+    "A unit is a listing in its category, with the same details as other listings; available units appear in the listings.",
+    "Eine Einheit ist eine Anzeige in ihrer Kategorie, mit denselben Angaben wie andere Anzeigen; freie Einheiten erscheinen in den Anzeigen.",
+  ],
   "Svi projekti": ["All projects", "Alle Projekte"],
   "Sve jedinice": ["All units", "Alle Einheiten"],
   Slobodno: ["Available", "Frei"],
