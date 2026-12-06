@@ -8,7 +8,8 @@
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
 import { INVESTITORI, type ProjekatInvestitora } from "@/lib/investitori";
-import { normalizujJedinicu, pocetneJedinice, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
+import type { DodaciProjekta } from "@/lib/specifikacijeProjekta";
+import { normalizujJedinicu, pocetneJedinice, preuzmiOdProjekta, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
 import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
@@ -212,7 +213,7 @@ export type Baza = {
 };
 
 /** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
-export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & {
+export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & DodaciProjekta & {
   id: string;
   firmaId: string;
   korisnikId: string;
@@ -564,13 +565,34 @@ export const nadjiPoziv = (kod: string) => {
 // ---------------------------------------------------------------------------------------------------------------
 // Projekti investitora (Alati → Projekti)
 
+/** Demo vizualizacija, specifikacije i marketing početnih projekata. */
+function pocetniDodaci(p: ProjekatInvestitora): DodaciProjekta {
+  return {
+    galerija: [p.photo, "stan-dnevni", "stan-balkon", "stan-trpezarija", "kupaonica2"],
+    specifikacije: {
+      konstrukcija: "Armiranobetonska skeletna",
+      fasada: "ETICS, kamena vuna",
+      stolarija: "PVC, troslojno staklo",
+      grijanje: "Centralno (gradsko)",
+      hladjenje: "Priprema za klima uređaje",
+      podovi: "Hrastov parket",
+      energetski: "A",
+      liftovi: p.spratova > 6 ? "2" : "1",
+      garaza: String(Math.round(p.stanova * 0.4)),
+    },
+    oprema: ["Video nadzor", "Interfon s kamerom", "Ostave za stanove", "Pristup za invalide"],
+    marketing: p.zavrsen ? {} : { slogan: p.izdvojen ? "Živite iznad grada" : "", ured: "Zmaja od Bosne 12, Sarajevo", telefon: "+387 33 000 000", email: "prodaja@horizont-invest.ba" },
+  };
+}
+
 /** Početni projekti demo firmi: projekti investitora povezanih s firmom (lib/investitori.ts, polje firmaId). */
 function pocetniProjekti(): DemoProjekat[] {
   return INVESTITORI.flatMap((inv) =>
     inv.firmaId
       ? inv.projekti.map((izvor) => {
           const { slug, ...ostalo } = izvor;
-          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: pocetneJedinice(izvor) };
+          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor) };
+          p.jedinice = pocetneJedinice(izvor).map((j) => preuzmiOdProjekta(j, p));
           uskladiSJedinicama(p, p.jedinice!);
           return p;
         })
@@ -581,11 +603,12 @@ function pocetniProjekti(): DemoProjekat[] {
 let pocetni: DemoProjekat[] | undefined;
 /** Projekat sačuvan prije jedinica dobija početne jedinice iz demo podataka; stariji zapis jedinica se dopunjava. */
 function saJedinicama(p: DemoProjekat): DemoProjekat {
-  // jedinice sačuvane u starijem obliku (bez detalja oglasa) prelaze u isti oblik kao oglas
-  if (p.jedinice) return p.jedinice.every((j) => j.detalji) ? p : { ...p, jedinice: p.jedinice.map(normalizujJedinicu) };
+  // jedinice sačuvane u starijem obliku (bez detalja oglasa) prelaze u isti oblik kao oglas, a podaci jednaki
+  // specifikacijama projekta prelaze na projekat (jedinica ih nasljeđuje)
+  if (p.jedinice) return { ...p, jedinice: p.jedinice.map((j) => preuzmiOdProjekta(normalizujJedinicu(j), p)) };
   const izvor = (pocetni ??= pocetniProjekti()).find((x) => x.id === p.id);
   if (!izvor?.jedinice) return p;
-  const s = { ...p, jedinice: structuredClone(izvor.jedinice) };
+  const s = { ...p, jedinice: structuredClone(izvor.jedinice).map((j) => preuzmiOdProjekta(j, p)) };
   uskladiSJedinicama(s, s.jedinice);
   return s;
 }

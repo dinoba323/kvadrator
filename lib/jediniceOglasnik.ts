@@ -2,7 +2,7 @@ import type { Baza, DemoProjekat } from "./auth/demo";
 import { sviProjekti } from "./auth/demo";
 import type { CategoryId } from "./categories";
 import { MARKET_INFO, type Zemlja } from "./i18n";
-import { fmtCijena, kategorijaJedinice, m2, naslovJedinice, uOglasniku, type Jedinica } from "./jedinice";
+import { fmtCijena, kategorijaJedinice, m2, naslovJedinice, sPodacimaProjekta, uOglasniku, type Jedinica } from "./jedinice";
 import type { Ponuda } from "./kategorije";
 import { lokacijaOglasa, type Lokacija } from "./lokacija";
 import type { PhotoKey } from "./photos";
@@ -18,11 +18,11 @@ export type ObjavljenaJedinica = { p: DemoProjekat; j: Jedinica };
 
 const ZNAK: Record<string, string> = { KM: "KM", EUR: "€", RSD: "RSD" };
 
-/** Slobodne jedinice svih projekata (po želji samo jedne kategorije i tržišta). */
+/** Slobodne jedinice svih projekata, s podacima koje nasljeđuju iz specifikacija projekta (po želji samo jedne kategorije i tržišta). */
 export function objavljeneJedinice(b: Baza, cat?: CategoryId, z?: Zemlja): ObjavljenaJedinica[] {
   const valuta = z ? ZNAK[MARKET_INFO[z].valuta] : undefined;
   return sviProjekti(b).flatMap((p) =>
-    (p.jedinice ?? []).filter((j) => uOglasniku(j) && (!cat || kategorijaJedinice(j) === cat) && (!valuta || j.valuta === valuta)).map((j) => ({ p, j })),
+    (p.jedinice ?? []).filter((j) => uOglasniku(j) && (!cat || kategorijaJedinice(j) === cat) && (!valuta || j.valuta === valuta)).map((j) => ({ p, j: sPodacimaProjekta(j, p) })),
   );
 }
 
@@ -30,7 +30,7 @@ export function objavljeneJedinice(b: Baza, cat?: CategoryId, z?: Zemlja): Objav
 export function nadjiJedinicu(b: Baza, id: string): ObjavljenaJedinica | undefined {
   for (const p of sviProjekti(b)) {
     const j = p.jedinice?.find((x) => x.id === id);
-    if (j) return { p, j };
+    if (j) return { p, j: sPodacimaProjekta(j, p) };
   }
 }
 

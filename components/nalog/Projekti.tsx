@@ -10,6 +10,7 @@ import type { StatusProjekta } from "@/lib/investitori";
 import { rastavi } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
 import { useTr, useTrziste } from "@/lib/useTrziste";
+import { OPREMA_ZGRADE, SPECIFIKACIJE, type MarketingProjekta } from "@/lib/specifikacijeProjekta";
 import { JediniceProjekta } from "./JediniceProjekta";
 import { Dijalog, Kartica, Poruka, btnMalo, btnSek, selectCls } from "./ui";
 
@@ -18,6 +19,8 @@ type Korisnik = NonNullable<Stanje["korisnik"]>;
 const FAZE: StatusProjekta[] = ["Dozvole", "Grubi radovi", "Završni radovi", "Useljivo", "Završen"];
 /** Glavne slike za izbor (demo: fotografije i 3D prikazi sa sajta; prave slike stižu s pravom bazom). */
 const SLIKE: PhotoKey[] = ["baner-zgrada", "novogradnja", "kartica-novogradnja", "stan-balkon", "stan-dnevni", "stan-trpezarija"];
+/** Slike za galeriju projekta: glavne slike i enterijeri. */
+const GALERIJA: PhotoKey[] = [...SLIKE, "stan-boravak", "stan-blagovaonica", "stan-police", "kupaonica2", "kuhinja", "spavaca"];
 const ZNAK: Record<string, string> = { KM: "KM", EUR: "€", RSD: "RSD" };
 const polje = "h-11 w-full border border-field bg-white px-3 text-[15px] text-navy outline-none focus:border-navy";
 
@@ -58,9 +61,34 @@ type Obrazac = {
   photo: PhotoKey;
   render: boolean;
   izdvojen: boolean;
+  galerija: PhotoKey[];
+  video: string;
+  specifikacije: Record<string, string>;
+  oprema: string[];
+  marketing: Required<MarketingProjekta>;
 };
 
-const PRAZAN: Obrazac = { naziv: "", lokacija: "", status: "Dozvole", rok: "", stanova: "", povrsine: "", spratova: "", cijena: "", prodano: "0", opis: "", photo: "baner-zgrada", render: false, izdvojen: false };
+const BEZ_MARKETINGA: Required<MarketingProjekta> = { slogan: "", akcija: "", ured: "", telefon: "", email: "", web: "" };
+const PRAZAN: Obrazac = {
+  naziv: "",
+  lokacija: "",
+  status: "Dozvole",
+  rok: "",
+  stanova: "",
+  povrsine: "",
+  spratova: "",
+  cijena: "",
+  prodano: "0",
+  opis: "",
+  photo: "baner-zgrada",
+  render: false,
+  izdvojen: false,
+  galerija: [],
+  video: "",
+  specifikacije: {},
+  oprema: [],
+  marketing: BEZ_MARKETINGA,
+};
 
 const samoBroj = (s: string) => s.replace(/[^\d]/g, "");
 const hiljade = (s: string) => (samoBroj(s) ? Number(samoBroj(s)).toLocaleString("de-DE") : "");
@@ -80,31 +108,65 @@ function izProjekta(p: DemoProjekat): Obrazac {
     photo: p.photo,
     render: !!p.render,
     izdvojen: !!p.izdvojen,
+    galerija: p.galerija ?? [],
+    video: p.video ?? "",
+    specifikacije: { ...p.specifikacije },
+    oprema: p.oprema ?? [],
+    marketing: { ...BEZ_MARKETINGA, ...p.marketing },
   };
 }
 
-/** Obrazac za novi projekat i za izmjenu postojećeg (u prozoru iznad stranice). */
+const TABOVI = [
+  ["opste", "Opšti podaci"],
+  ["vizualizacija", "Vizualizacija"],
+  ["specifikacije", "Specifikacije"],
+  ["marketing", "Marketing"],
+] as const;
+type TabProjekta = (typeof TABOVI)[number][0];
+
+/** Natpis polja obrasca projekta. */
+function Natpis({ htmlFor, children }: { htmlFor: string; children: string }) {
+  return (
+    <label htmlFor={htmlFor} className="text-sm font-bold">
+      <T>{children}</T>
+    </label>
+  );
+}
+
+/**
+ * Obrazac za novi projekat i za izmjenu postojećeg (u prozoru iznad stranice), u četiri taba:
+ * opšti podaci, vizualizacija (glavna slika, galerija, video), specifikacije zgrade i marketing.
+ */
 function ProjekatDijalog({ pocetak, zatvori, sacuvaj, jedinica = 0 }: { pocetak: Obrazac; zatvori: () => void; sacuvaj: (p: PodaciProjekta) => void; jedinica?: number }) {
   const t = useTr();
   const m = useTrziste();
   const znak = ZNAK[MARKET_INFO[zemlja(m)].valuta];
   const [o, setO] = useState(pocetak);
+  const [tab, setTab] = useState<TabProjekta>("opste");
   const [greska, setGreska] = useState("");
   const set = <K extends keyof Obrazac>(k: K, v: Obrazac[K]) => {
     setO((x) => ({ ...x, [k]: v }));
     setGreska("");
   };
+  const setMarketing = (k: keyof MarketingProjekta, v: string) => set("marketing", { ...o.marketing, [k]: v });
   const novi = pocetak === PRAZAN;
+
+  /** Greška u opštim podacima vraća na prvi tab, da se vidi polje koje fali. */
+  const greskaOpste = (g: string) => {
+    setTab("opste");
+    setGreska(g);
+  };
 
   const posalji = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!o.naziv.trim() || !o.lokacija.trim()) return setGreska("Upišite naziv i lokaciju projekta.");
+    if (!o.naziv.trim() || !o.lokacija.trim()) return greskaOpste("Upišite naziv i lokaciju projekta.");
     // kad projekat ima jedinice, broj stanova, prodano i "cijena od" računaju se iz njih (postaviProjekat)
     const racunato = jedinica > 0;
-    if (!racunato && !Number(o.stanova)) return setGreska("Upišite broj stanova u projektu.");
+    if (!racunato && !Number(o.stanova)) return greskaOpste("Upišite broj stanova u projektu.");
     const zavrsen = o.status === "Završen";
     const prodano = Math.min(100, Math.max(0, Number(o.prodano) || 0));
-    if (!racunato && !o.cijena && prodano < 100) return setGreska("Upišite najnižu cijenu stana u ponudi.");
+    if (!racunato && !o.cijena && prodano < 100) return greskaOpste("Upišite najnižu cijenu stana u ponudi.");
+    const marketing = Object.fromEntries(Object.entries(o.marketing).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
     sacuvaj({
       naziv: o.naziv.trim(),
       lokacija: o.lokacija.trim(),
@@ -120,109 +182,231 @@ function ProjekatDijalog({ pocetak, zatvori, sacuvaj, jedinica = 0 }: { pocetak:
       render: o.render,
       izdvojen: o.izdvojen && !zavrsen,
       zavrsen,
+      galerija: o.galerija,
+      video: o.video.trim(),
+      specifikacije: Object.fromEntries(Object.entries(o.specifikacije).filter(([, v]) => v.trim())),
+      oprema: o.oprema,
+      marketing,
     });
   };
 
-  const tekst = (id: keyof Obrazac, label: string, placeholder = "", type = "text") => (
+  const tekst = (id: "naziv" | "lokacija" | "rok" | "stanova" | "spratova" | "povrsine", label: string, placeholder = "", type = "text") => (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`pr-${id}`} className="text-sm font-bold">
-        <T>{label}</T>
-      </label>
+      <Natpis htmlFor={`pr-${id}`}>{label}</Natpis>
       <input
         id={`pr-${id}`}
         type={type}
         inputMode={type === "number" ? "numeric" : undefined}
         className={polje}
         placeholder={placeholder ? t(placeholder) : undefined}
-        value={o[id] as string}
-        onChange={(e) => set(id, e.target.value as never)}
+        value={o[id]}
+        onChange={(e) => set(id, e.target.value)}
       />
+    </div>
+  );
+  const marketingPolje = (id: keyof MarketingProjekta, label: string, placeholder = "", type = "text") => (
+    <div className="flex flex-col gap-1.5">
+      <Natpis htmlFor={`pr-m-${id}`}>{label}</Natpis>
+      <input id={`pr-m-${id}`} type={type} className={polje} placeholder={placeholder ? t(placeholder) : undefined} value={o.marketing[id]} onChange={(e) => setMarketing(id, e.target.value)} />
     </div>
   );
 
   return (
-    <Dijalog naslov={novi ? "Objavi novi projekat" : "Uredi projekat"} opis="Podaci koje kupci vide o projektu: faza, rok, stanovi, cijena i glavna slika." zatvori={zatvori}>
+    <Dijalog naslov={novi ? "Objavi novi projekat" : "Uredi projekat"} opis="Podaci koje kupci vide o projektu, složeni po temama." zatvori={zatvori}>
       <form onSubmit={posalji} className="flex flex-col gap-4" noValidate>
-        {tekst("naziv", "Naziv projekta", "npr. Rezidencija Horizont")}
-        {tekst("lokacija", "Lokacija", "npr. Grbavica, Novo Sarajevo")}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="pr-status" className="text-sm font-bold">
-              <T>Faza projekta</T>
-            </label>
-            <select id="pr-status" className={selectCls} value={o.status} onChange={(e) => set("status", e.target.value as StatusProjekta)}>
-              {FAZE.map((f) => (
-                <option key={f} value={f}>
-                  {t(f)}
-                </option>
-              ))}
-            </select>
-          </div>
-          {tekst("rok", "Rok useljenja", "npr. Useljenje XII/2027.")}
-          {!jedinica && tekst("stanova", "Broj stanova", "", "number")}
-          {tekst("spratova", "Broj spratova", "", "number")}
-          {tekst("povrsine", "Površine stanova", "npr. 38–140 m²")}
-          {!jedinica && (
-          <>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="pr-cijena" className="text-sm font-bold">
-              <T>Cijena od</T>
-            </label>
-            <div className="flex">
-              <input id="pr-cijena" inputMode="numeric" className={polje} value={hiljade(o.cijena)} onChange={(e) => set("cijena", samoBroj(e.target.value))} />
-              <span className="flex h-11 items-center border border-l-0 border-field bg-ice px-3 text-[15px]">{znak}</span>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <label htmlFor="pr-prodano" className="text-sm font-bold">
-              <TF s="Prodano: {n}% stanova" v={{ n: Number(o.prodano) || 0 }} />
-            </label>
-            <input id="pr-prodano" type="range" min={0} max={100} step={1} className="accent-navy" value={o.prodano} onChange={(e) => set("prodano", e.target.value)} />
-          </div>
-          </>
+        <div role="tablist" aria-label={t("Podaci o projektu")} className="-mt-1 flex gap-1 overflow-x-auto border-b border-sky [scrollbar-width:none]">
+          {TABOVI.map(([id, naziv]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`pr-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`pr-panel-${id}`}
+              onClick={() => setTab(id)}
+              className={`-mb-px min-h-11 shrink-0 border-0 border-b-[3px] bg-transparent px-3 text-[15px] ${tab === id ? "border-navy font-bold text-navy" : "border-transparent text-muted hover:text-navy"}`}
+            >
+              <T>{naziv}</T>
+            </button>
+          ))}
+        </div>
+
+        <div role="tabpanel" id={`pr-panel-${tab}`} aria-labelledby={`pr-tab-${tab}`} className="flex flex-col gap-4">
+          {tab === "opste" && (
+            <>
+              {tekst("naziv", "Naziv projekta", "npr. Rezidencija Horizont")}
+              {tekst("lokacija", "Lokacija", "npr. Grbavica, Novo Sarajevo")}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Natpis htmlFor="pr-status">Faza projekta</Natpis>
+                  <select id="pr-status" className={selectCls} value={o.status} onChange={(e) => set("status", e.target.value as StatusProjekta)}>
+                    {FAZE.map((f) => (
+                      <option key={f} value={f}>
+                        {t(f)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {tekst("rok", "Rok useljenja", "npr. Useljenje XII/2027.")}
+                {!jedinica && tekst("stanova", "Broj stanova", "", "number")}
+                {tekst("spratova", "Broj spratova", "", "number")}
+                {tekst("povrsine", "Površine stanova", "npr. 38–140 m²")}
+                {!jedinica && (
+                  <>
+                    <div className="flex flex-col gap-1.5">
+                      <Natpis htmlFor="pr-cijena">Cijena od</Natpis>
+                      <div className="flex">
+                        <input id="pr-cijena" inputMode="numeric" className={polje} value={hiljade(o.cijena)} onChange={(e) => set("cijena", samoBroj(e.target.value))} />
+                        <span className="flex h-11 items-center border border-l-0 border-field bg-ice px-3 text-[15px]">{znak}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="pr-prodano" className="text-sm font-bold">
+                        <TF s="Prodano: {n}% stanova" v={{ n: Number(o.prodano) || 0 }} />
+                      </label>
+                      <input id="pr-prodano" type="range" min={0} max={100} step={1} className="accent-navy" value={o.prodano} onChange={(e) => set("prodano", e.target.value)} />
+                    </div>
+                  </>
+                )}
+              </div>
+              {jedinica > 0 && (
+                <Poruka tip="info" linija={false}>
+                  <TF s="Broj stanova, udio prodanih i cijena od računaju se iz {n} jedinica projekta." v={{ n: jedinica }} />
+                </Poruka>
+              )}
+              <div className="flex flex-col gap-1.5">
+                <Natpis htmlFor="pr-opis">Kratak opis</Natpis>
+                <textarea id="pr-opis" rows={4} className="w-full border border-field bg-white p-3 text-[15px] text-navy outline-none focus:border-navy" value={o.opis} onChange={(e) => set("opis", e.target.value)} />
+              </div>
+            </>
+          )}
+
+          {tab === "vizualizacija" && (
+            <>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-1.5 p-0 text-sm font-bold">
+                  <T>Glavna fotografija ili 3D prikaz</T>
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {SLIKE.map((k, i) => (
+                    <label key={k} className={`relative aspect-[4/3] cursor-pointer overflow-hidden border-2 ${o.photo === k ? "border-navy" : "border-transparent"}`}>
+                      <input type="radio" name="pr-foto" className="sr-only" aria-label={`${t("Slika")} ${i + 1}`} checked={o.photo === k} onChange={() => set("photo", k)} />
+                      <Photo k={k} alt="" />
+                      {o.photo === k && <span className="absolute right-1 top-1 bg-navy px-1.5 text-[12px] font-bold text-white">✓</span>}
+                    </label>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-[15px]">
+                  <input type="checkbox" className="h-5 w-5 accent-navy" checked={o.render} onChange={(e) => set("render", e.target.checked)} />
+                  <T>Glavna slika je 3D prikaz (vizualizacija)</T>
+                </label>
+              </fieldset>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 border-t border-sky p-0 pt-4">
+                <legend className="float-left mb-1.5 w-full p-0 text-sm font-bold">
+                  <TF s="Galerija projekta ({n})" v={{ n: o.galerija.length }} />
+                </legend>
+                <span className="text-[13px] text-muted">
+                  <T>Fotografije, 3D prikazi i tlocrti koji se prikazuju uz projekat, redom kojim su označeni.</T>
+                </span>
+                <div className="grid grid-cols-4 gap-2">
+                  {GALERIJA.map((k, i) => {
+                    const r = o.galerija.indexOf(k);
+                    return (
+                      <label key={k} className={`relative aspect-[4/3] cursor-pointer overflow-hidden border-2 ${r >= 0 ? "border-navy" : "border-transparent"}`}>
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          aria-label={`${t("Slika galerije")} ${i + 1}`}
+                          checked={r >= 0}
+                          onChange={() => set("galerija", r >= 0 ? o.galerija.filter((x) => x !== k) : [...o.galerija, k])}
+                        />
+                        <Photo k={k} alt="" />
+                        {r >= 0 && <span className="absolute right-1 top-1 bg-navy px-1.5 text-[12px] font-bold text-white">{r + 1}</span>}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <div className="flex flex-col gap-1.5 border-t border-sky pt-4">
+                <Natpis htmlFor="pr-video">Video ili virtuelna šetnja (link)</Natpis>
+                <input id="pr-video" type="url" className={polje} placeholder="https://" value={o.video} onChange={(e) => set("video", e.target.value)} />
+              </div>
+              <span className="text-[13px] text-muted">
+                <T>Demo: bira se jedna od slika sa sajta; učitavanje vlastitih slika dolazi s pravom bazom.</T>
+              </span>
+            </>
+          )}
+
+          {tab === "specifikacije" && (
+            <>
+              <p className="m-0 text-[13px] text-muted">
+                <T>Specifikacije vrijede za sve jedinice projekta (grijanje, energetski razred, lift, garaža, oprema zgrade). Pojedinačna jedinica ih može promijeniti u svom obrascu.</T>
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {SPECIFIKACIJE.map((s) => (
+                  <div key={s.id} className="flex flex-col gap-1.5">
+                    <Natpis htmlFor={`pr-s-${s.id}`}>{s.naziv}</Natpis>
+                    {s.opcije ? (
+                      <select id={`pr-s-${s.id}`} className={selectCls} value={o.specifikacije[s.id] ?? ""} onChange={(e) => set("specifikacije", { ...o.specifikacije, [s.id]: e.target.value })}>
+                        <option value="">{t("Odaberite")}</option>
+                        {s.opcije.map((x) => (
+                          <option key={x} value={x}>
+                            {t(x)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input id={`pr-s-${s.id}`} inputMode="numeric" className={polje} value={o.specifikacije[s.id] ?? ""} onChange={(e) => set("specifikacije", { ...o.specifikacije, [s.id]: samoBroj(e.target.value) })} />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <fieldset className="m-0 flex flex-col gap-2 border-0 border-t border-sky p-0 pt-4">
+                <legend className="float-left mb-1.5 w-full p-0 text-sm font-bold">
+                  <T>Oprema i zajednički sadržaji zgrade</T>
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {OPREMA_ZGRADE.map((x) => {
+                    const on = o.oprema.includes(x);
+                    return (
+                      <button key={x} type="button" aria-pressed={on} onClick={() => set("oprema", on ? o.oprema.filter((y) => y !== x) : [...o.oprema, x])} className={`cursor-pointer border px-3 py-2 text-[14px] ${on ? "border-navy bg-navy text-white" : "border-sky bg-white text-[#333333] hover:border-navy"}`}>
+                        {on && "✓ "}
+                        {t(x)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </>
+          )}
+
+          {tab === "marketing" && (
+            <>
+              <label className={`flex items-start gap-2.5 border p-3 text-[15px] ${o.izdvojen ? "border-[#c9a659] bg-[#fdf9ef]" : "border-sky"}`}>
+                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-navy" checked={o.izdvojen} disabled={o.status === "Završen"} onChange={(e) => set("izdvojen", e.target.checked)} />
+                <span>
+                  <b>
+                    <T>Izdvoji projekat</T>
+                  </b>
+                  <span className="block text-[13px] text-muted">
+                    <T>Prikazuje se preko većeg dijela stranice investitora, s glavnom fotografijom. Izdvojen može biti samo jedan projekat; ostali gube oznaku.</T>
+                  </span>
+                </span>
+              </label>
+              {marketingPolje("slogan", "Slogan projekta", "npr. Živite iznad grada")}
+              {marketingPolje("akcija", "Posebna ponuda", "npr. Popust 5% za uplatu do kraja mjeseca")}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {marketingPolje("ured", "Prodajni ured", "npr. Zmaja od Bosne 12, Sarajevo")}
+                {marketingPolje("telefon", "Telefon prodaje", "", "tel")}
+                {marketingPolje("email", "E-mail prodaje", "", "email")}
+                {marketingPolje("web", "Web stranica projekta", "https://", "url")}
+              </div>
+            </>
           )}
         </div>
-        {jedinica > 0 && (
-          <Poruka tip="info" linija={false}>
-            <TF s="Broj stanova, udio prodanih i cijena od računaju se iz {n} jedinica projekta." v={{ n: jedinica }} />
-          </Poruka>
-        )}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="pr-opis" className="text-sm font-bold">
-            <T>Kratak opis</T>
-          </label>
-          <textarea id="pr-opis" rows={3} className="w-full border border-field bg-white p-3 text-[15px] text-navy outline-none focus:border-navy" value={o.opis} onChange={(e) => set("opis", e.target.value)} />
-        </div>
-        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="mb-1.5 p-0 text-sm font-bold">
-            <T>Glavna fotografija ili 3D prikaz</T>
-          </legend>
-          <div className="grid grid-cols-3 gap-2">
-            {SLIKE.map((k, i) => (
-              <label key={k} className={`relative aspect-[4/3] cursor-pointer overflow-hidden border-2 ${o.photo === k ? "border-navy" : "border-transparent"}`}>
-                <input type="radio" name="pr-foto" className="sr-only" aria-label={`${t("Slika")} ${i + 1}`} checked={o.photo === k} onChange={() => set("photo", k)} />
-                <Photo k={k} alt="" />
-                {o.photo === k && <span className="absolute right-1 top-1 bg-navy px-1.5 text-[12px] font-bold text-white">✓</span>}
-              </label>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 text-[15px]">
-            <input type="checkbox" className="h-5 w-5 accent-navy" checked={o.render} onChange={(e) => set("render", e.target.checked)} />
-            <T>Glavna slika je 3D prikaz (vizualizacija)</T>
-          </label>
-          <span className="text-[13px] text-muted"><T>Demo: bira se jedna od slika sa sajta; učitavanje vlastitih slika dolazi s pravom bazom.</T></span>
-        </fieldset>
-        <label className={`flex items-start gap-2.5 border p-3 text-[15px] ${o.izdvojen ? "border-[#c9a659] bg-[#fdf9ef]" : "border-sky"}`}>
-          <input type="checkbox" className="mt-0.5 h-5 w-5 accent-navy" checked={o.izdvojen} disabled={o.status === "Završen"} onChange={(e) => set("izdvojen", e.target.checked)} />
-          <span>
-            <b><T>Izdvoji projekat</T></b>
-            <span className="block text-[13px] text-muted">
-              <T>Prikazuje se preko većeg dijela stranice investitora, s glavnom fotografijom. Izdvojen može biti samo jedan projekat; ostali gube oznaku.</T>
-            </span>
-          </span>
-        </label>
+
         {greska && <Poruka linija={false}>{greska}</Poruka>}
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3 border-t border-sky pt-4">
           <button type="button" className={btnSek} onClick={zatvori}>
             <T>Odustani</T>
           </button>

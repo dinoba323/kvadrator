@@ -1,6 +1,7 @@
 import type { CategoryId } from "./categories";
 import type { ProjekatInvestitora } from "./investitori";
 import { pogodnostiZa, poljaZa, tipoviZa, vrsteOglasaZa, type VrstaOglasa } from "./objavaOglasa";
+import type { DodaciProjekta } from "./specifikacijeProjekta";
 
 /**
  * Jedinice projekta novogradnje: stanovi, apartmani, poslovni prostori, parking i garažna mjesta.
@@ -25,6 +26,8 @@ export type Jedinica = {
   /** detaljni podaci kategorije (poljaZa): povrsina, sobe, kupatila, sprat… */
   detalji: Record<string, string>;
   pogodnosti: string[];
+  /** pogodnosti projekta (oprema zgrade, lift…) koje ova jedinica nema */
+  bezPogodnosti?: string[];
   /** naslov oglasa; prazan = izveden iz tipa i površine */
   naslov?: string;
   opis?: string;
@@ -263,4 +266,89 @@ export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica
     }
   }
   return jedinice;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Specifikacije projekta vrijede za sve jedinice: jedinica u `detalji` i `pogodnosti` čuva samo svoje podatke
+// i izmjene, a ostalo preuzima iz projekta. Promjena u projektu tako stiže do svih jedinica koje je nisu mijenjale.
+
+export type ProjekatZaJedinice = Pick<ProjekatInvestitora, "spratova" | "rok" | "status" | "zavrsen"> & Pick<DodaciProjekta, "specifikacije" | "oprema">;
+
+/** Grijanje i energetski razred iz specifikacija projekta, u vrijednostima obrasca oglasa. */
+const GRIJANJE_OGLASA: Record<string, string> = { "Podno grijanje, toplotna pumpa": "Toplotna pumpa" };
+const ENERGETSKI_OGLASA: Record<string, string> = { "U postupku": "Nije poznato" };
+/** Oprema zgrade -> pogodnost oglasa. */
+const POGODNOST_OPREME: Record<string, string> = {
+  "Video nadzor": "Video nadzor",
+  "Interfon s kamerom": "Interfon",
+  "Ostave za stanove": "Podrum ili ostava",
+  "Pristup za invalide": "Pristup za invalide",
+  "Punionica za električna vozila": "Punionica za električna vozila",
+  "Solarni paneli": "Solarni paneli",
+};
+
+/** Podaci koje jedinica date vrste dobija iz projekta (samo polja i pogodnosti koje njena kategorija ima). */
+export function izProjekta(p: ProjekatZaJedinice, vrsta: VrstaJedinice): { detalji: Record<string, string>; pogodnosti: string[] } {
+  const s = p.specifikacije ?? {};
+  const kandidati: Record<string, string | undefined> = {
+    spratova: p.spratova > 0 ? String(p.spratova) : undefined,
+    godina: /(\d{4})/.exec(p.rok)?.[1],
+    stanje: p.zavrsen || p.status === "Useljivo" || p.status === "Završen" ? "Novogradnja" : "U izgradnji",
+    grijanje: s.grijanje && (GRIJANJE_OGLASA[s.grijanje] ?? s.grijanje),
+    energetski: s.energetski && (ENERGETSKI_OGLASA[s.energetski] ?? s.energetski),
+  };
+  const detalji: Record<string, string> = {};
+  for (const polje of poljaJedinice(vrsta)) {
+    const v = kandidati[polje.id];
+    if (v && (polje.vrsta !== "izbor" || polje.opcije.includes(v))) detalji[polje.id] = v;
+  }
+  const ponudjene = pogodnostiJedinice(vrsta);
+  const garaza = KATEGORIJA_JEDINICE[vrsta] === "stanovi" || KATEGORIJA_JEDINICE[vrsta] === "odmor" ? "Garaža" : "Parking";
+  const zelje = [
+    "Novogradnja",
+    Number(s.liftovi) > 0 && "Lift",
+    Number(s.garaza) > 0 && garaza,
+    /klima|VRF/i.test(s.hladjenje ?? "") && !/priprema|bez/i.test(s.hladjenje ?? "") && "Klima uređaj",
+    ...(p.oprema ?? []).map((o) => POGODNOST_OPREME[o]),
+  ];
+  const pogodnosti = [...new Set(zelje.filter((x): x is string => !!x && ponudjene.includes(x)))];
+  return { detalji, pogodnosti };
+}
+
+/** Jedinica s podacima projekta: zajednički podaci iz projekta, preko njih izmjene jedinice. */
+export function sPodacimaProjekta(j: Jedinica, p: ProjekatZaJedinice): Jedinica {
+  const n = izProjekta(p, j.vrsta);
+  const bez = new Set(j.bezPogodnosti ?? []);
+  return {
+    ...j,
+    detalji: Object.fromEntries(Object.entries({ ...n.detalji, ...j.detalji }).filter(([, v]) => v !== "")),
+    pogodnosti: [...new Set([...n.pogodnosti.filter((x) => !bez.has(x)), ...j.pogodnosti])],
+  };
+}
+
+/**
+ * Obrnuto: od punih podataka jedinice (obrazac) ostaju samo oni koji se razlikuju od projekta. Polje koje projekat
+ * popunjava, a jedinica ga isprazni, čuva se kao "" (jedinica ga namjerno nema); isključena pogodnost projekta
+ * ide u `bezPogodnosti`.
+ */
+export function samoIzmjene<J extends Pick<Jedinica, "vrsta" | "detalji" | "pogodnosti">>(j: J, p: ProjekatZaJedinice): J & { bezPogodnosti?: string[] } {
+  const n = izProjekta(p, j.vrsta);
+  const detalji: Record<string, string> = {};
+  for (const [k, v] of Object.entries(j.detalji)) if (v.trim() && v !== n.detalji[k]) detalji[k] = v.trim();
+  for (const k of Object.keys(n.detalji)) if (!j.detalji[k]?.trim()) detalji[k] = "";
+  // pogodnost projekta koju jedinica već ima ne pamti se posebno
+  const pogodnosti = j.pogodnosti.filter((x) => !n.pogodnosti.includes(x));
+  const bezPogodnosti = n.pogodnosti.filter((x) => !j.pogodnosti.includes(x));
+  return { ...j, detalji, pogodnosti, bezPogodnosti: bezPogodnosti.length ? bezPogodnosti : undefined };
+}
+
+/** Jedinica sačuvana prije nasljeđivanja: vrijednosti jednake projektu prelaze na projekat. */
+export function preuzmiOdProjekta(j: Jedinica, p: ProjekatZaJedinice): Jedinica {
+  if (j.bezPogodnosti || Object.values(j.detalji).includes("")) return j;
+  const n = izProjekta(p, j.vrsta);
+  return {
+    ...j,
+    detalji: Object.fromEntries(Object.entries(j.detalji).filter(([k, v]) => v !== n.detalji[k])),
+    pogodnosti: j.pogodnosti.filter((x) => !n.pogodnosti.includes(x)),
+  };
 }
