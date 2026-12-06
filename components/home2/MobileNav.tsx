@@ -8,7 +8,6 @@ import { Mark, NAVY, WHITE } from "@/components/brand/icons";
 import { isMarket, tr, type Market } from "@/lib/i18n";
 import { AlatiDugme, KreditiStavka, NalogStavka, SpremljeniStavka, TemaIzbor, useNeprocitane, useObjavaHref, useSpremljenih } from "@/components/nalog/NalogMeni";
 
-import { T, TX } from "@/components/T";
 const ikona = { viewBox: "0 0 24 24", width: 19, height: 19, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 const stavka ="relative flex flex-1 flex-col items-center justify-end gap-0.5 pb-1.5 text-[10px] leading-none text-white no-underline";
 
@@ -26,6 +25,9 @@ function Broj({ n }: { n: number }) {
  * Adresa stranice (usePathname) stiže tek kasnije u toku učitavanja, pa se do tada prikazuje ista traka
  * bez isticanja "Početna" — traka ne smije nestati ni na trenutak (npr. pri promjeni regije, kad se stranica
  * cijela ponovo učita).
+ *
+ * Ta zamjenska traka se pri buildu prerenderuje izvan Suspense, pa ne smije čitati adresu (useParams, useTr, <T>):
+ * tekst se prevodi preko tržišta iz layouta (tr(m, …)), a meni "Opcije" (stavke čitaju adresu) dolazi s adresom.
  */
 export function MobileNav({ m }: { m: Market }) {
   return (
@@ -50,6 +52,7 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
   // početna: "/" ili "/ba", "/hr"… (adresa s oznakom tržišta)
   const dijelovi = pathname?.split("/").filter(Boolean);
   const pocetna = !!dijelovi && (dijelovi.length === 0 || (dijelovi.length === 1 && isMarket(dijelovi[0])));
+  const t = (x: string) => tr(m, x, { premjesti: false });
   return (
     <>
       {/* razmak da traka ne prekrije kraj stranice */}
@@ -61,14 +64,14 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
         <Link href="/" aria-current={pocetna ? "page" : undefined} className={stavka}>
           {/* znak Kvadratora: bijeli zidovi, tamnoplavi pod */}
           <Mark height={19} width={18} colors={[WHITE, WHITE, NAVY]} />
-          <span className={pocetna ? "font-bold" : undefined}><T>Početna</T></span>
+          <span className={pocetna ? "font-bold" : undefined}>{t("Početna")}</span>
         </Link>
         <Link href="/poruke" aria-label={`${tr(m, "Poruke")}${neprocitane ? `, ${neprocitane}` : ""}`} className={stavka}>
           <svg {...ikona}>
             <path d="M4 5h16v11H9l-5 4z" />
           </svg>
           {neprocitane > 0 && <Broj n={neprocitane} />}
-          <T>Poruke</T>
+          {t("Poruke")}
         </Link>
         {/* objava oglasa je glavna radnja, zato je istaknuta u sredini */}
         <a href={objava} className={stavka}>
@@ -77,7 +80,7 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
               <path d="M12 5v14M5 12h14" />
             </svg>
           </span>
-          <T>Objavi</T>
+          {t("Objavi")}
         </a>
         {/* spremljeni oglasi prijavljenog korisnika (isto kao srce u zaglavlju na računaru) */}
         <Link href="/spremljeni" aria-label={`${tr(m, "Spremljeni oglasi")}${spremljenih ? `, ${spremljenih}` : ""}`} className={stavka}>
@@ -85,7 +88,7 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
             <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
           </svg>
           {spremljenih > 0 && <Broj n={spremljenih} />}
-          <TX>{tr(m, "Spašeno")}</TX>
+          {tr(m, "Spašeno")}
         </Link>
         {/* opcije otvaraju meni prema gore: nalog, alati, krediti i tema */}
         <details className="group relative flex flex-1" {...opcije}>
@@ -93,8 +96,9 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
             <svg {...ikona}>
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
-            <T>Opcije</T>
+            {t("Opcije")}
           </summary>
+          {pathname !== null && (
           <div className="absolute bottom-[calc(100%+8px)] right-2 flex w-56 flex-col bg-white p-2 shadow-[0_-12px_36px_rgba(0,51,102,0.2)]">
             <SpremljeniStavka className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
             <AlatiDugme className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
@@ -102,6 +106,7 @@ function Traka({ m, pathname }: { m: Market; pathname: string | null }) {
             <NalogStavka className="px-3 py-2.5 text-[15px] text-navy no-underline hover:bg-ice" />
             <TemaIzbor className="flex items-center justify-between gap-2 border-t border-line-soft px-3 pb-1 pt-2.5 text-[15px] text-navy" />
           </div>
+          )}
         </details>
       </nav>
     </>
