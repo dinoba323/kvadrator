@@ -293,6 +293,88 @@ INVESTITORI.push({
   ],
 });
 
+/** Još proizvođača montažnih kuća (ilustrativni podaci): svaki je firma u demo bazi s vlasnikom i tipovima kuća u Alatima. */
+const montazna = (slug: string, naziv: string, lokacija: string, rok: string, photo: PhotoKey, opis: string, stanova: number, povrsine: string, spratova: number, cijenaOd: string, x: Partial<ProjekatInvestitora> = {}): ProjekatInvestitora => ({
+  slug,
+  vrsta: "montazne",
+  naziv,
+  lokacija,
+  status: "U ponudi",
+  rok,
+  photo,
+  opis,
+  stanova,
+  povrsine,
+  spratova,
+  prodano: 0,
+  cijenaOd,
+  ...x,
+});
+
+INVESTITORI.push(
+  {
+    slug: "brvnare-prenj",
+    vrsta: "montazne",
+    naziv: "Brvnare Prenj d.o.o.",
+    inicijali: "BP",
+    opis: "Gradimo brvnare i planinske kuće od masivnog drveta iz domaćih šuma. Kuću sklapamo u radionici i montiramo na parceli za nekoliko sedmica.",
+    osnovan: 2004,
+    sjediste: "Konjic",
+    telefon: "+387 36 000 400",
+    email: "info@brvnare-prenj.primjer",
+    firmaId: "f-mk2",
+    projekti: [
+      montazna("alpe", "Alpe", "Ostrožac bb, Konjic", "Montaža za 120 dana", "ulaz-kuca", "Brvnara od masivnih brvana s kamenim temeljom i velikom natkrivenom terasom, za stalno stanovanje ili vikend.", 3, "60–110 m²", 2, "89.000 KM", { izdvojen: true }),
+      montazna("a-frame", "A-frame", "Ostrožac bb, Konjic", "Montaža za 45 dana", "brezuljci", "Vikendica s krovom do zemlje i galerijom za spavanje, za planinu ili obalu rijeke.", 2, "40–54 m²", 2, "72.000 KM"),
+      montazna("vlasic", "Vlašić", "Ostrožac bb, Konjic", "Montaža za 60 dana", "dolina", "Prizemna planinska kuća sa strmim krovom za snijeg i kaminom u dnevnom boravku.", 2, "55–78 m²", 1, "99.000 KM"),
+    ],
+    reference: [
+      { naziv: "Brvnare na Boračkom jezeru", lokacija: "Borci, Konjic", godina: 2023, vrsta: "Turistički objekti", narucilac: "Privatni investitor", photo: "brezuljci" },
+    ],
+  },
+  {
+    slug: "modul-dom",
+    vrsta: "montazne",
+    naziv: "Modul Dom d.o.o.",
+    inicijali: "MD",
+    opis: "Moderne modularne kuće ravnih linija, od mini kuće do porodične kuće s garažom. Moduli se proizvode u hali i za nekoliko dana postavljaju na parcelu.",
+    osnovan: 2016,
+    sjediste: "Sarajevo",
+    telefon: "+387 33 000 500",
+    email: "prodaja@modul-dom.primjer",
+    firmaId: "f-mk3",
+    projekti: [
+      montazna("kocka", "Kocka", "Butmirska cesta 20, Sarajevo", "Montaža za 100 dana", "bijele-kuce", "Moderna kuća ravnog krova sa staklenim zidom prema vrtu i terasom na krovu.", 4, "90–180 m²", 2, "165.000 KM", { izdvojen: true }),
+      montazna("studio", "Studio", "Butmirska cesta 20, Sarajevo", "Montaža za 30 dana", "stan-police", "Mini kuća za jednu ili dvije osobe, kućni ured ili apartman za izdavanje.", 3, "25–40 m²", 1, "48.000 KM"),
+      montazna("urban", "Urban", "Butmirska cesta 20, Sarajevo", "Montaža za 90 dana", "dvoriste", "Gradska kuća na sprat s garažom u prizemlju, za uske parcele.", 3, "105–155 m²", 2, "158.000 KM"),
+    ],
+    reference: [
+      { naziv: "Modularno naselje Butmir", lokacija: "Butmir, Sarajevo", godina: 2024, vrsta: "Stambeni objekti", narucilac: "Privatni investitor", photo: "bijele-kuce" },
+    ],
+  },
+  {
+    slug: "eko-gradnja",
+    vrsta: "montazne",
+    naziv: "Eko Gradnja d.o.o.",
+    inicijali: "EG",
+    opis: "Energetski efikasne i pasivne montažne kuće s toplotnom pumpom i solarnim panelima. Uz svaku kuću dajemo proračun potrošnje energije.",
+    osnovan: 2012,
+    sjediste: "Tešanj",
+    telefon: "+387 32 000 600",
+    email: "kuce@eko-gradnja.primjer",
+    firmaId: "f-mk4",
+    projekti: [
+      montazna("eko", "Eko", "Industrijska zona Bukva, Tešanj", "Montaža za 120 dana", "polje", "Pasivna kuća na sprat s debelom izolacijom, rekuperacijom zraka i solarnim panelima na krovu.", 2, "100–130 m²", 2, "189.000 KM", { izdvojen: true }),
+      montazna("duo", "Duo", "Industrijska zona Bukva, Tešanj", "Montaža za 110 dana", "stan-boravak", "Kuća na sprat za veću porodicu, s dnevnim dijelom u prizemlju i spavaćim sobama na spratu.", 3, "120–180 m²", 2, "176.000 KM"),
+      montazna("sunce", "Sunce", "Industrijska zona Bukva, Tešanj", "Montaža za 75 dana", "plaza", "Prizemni bungalov s velikim staklenim površinama prema jugu i natkrivenom terasom.", 2, "70–92 m²", 1, "112.000 KM"),
+      montazna("prizemnica", "Prizemnica", "Industrijska zona Bukva, Tešanj", "Montaža za 80 dana", "brezuljci2", "Porodična prizemna kuća bez stepenica, s tri spavaće sobe i ostavom.", 3, "86–120 m²", 1, "129.000 KM", { status: "Uskoro u ponudi", render: true }),
+    ],
+    reference: [
+      { naziv: "Pasivne kuće u Tešnju", lokacija: "Tešanj", godina: 2022, vrsta: "Stambeni objekti", narucilac: "Privatni investitor", photo: "polje" },
+    ],
+  },
+);
+
 export function getInvestitor(slug: string) {
   return INVESTITORI.find((i) => i.slug === slug);
 }

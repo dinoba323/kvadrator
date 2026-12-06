@@ -39,7 +39,7 @@ export function UnitStrip({ units, href }: { units: ProjektStan[]; href: string 
       >
         {units.map((u) => (
           <li key={`${u.sobe}|${u.m2}|${u.price}`} className="flex-none snap-start">
-            <Link href={href} className="flex w-[150px] items-center gap-2 overflow-hidden rounded-md bg-white text-[#333333] no-underline md:w-[165px]">
+            <Link href={u.href ?? href} className="flex w-[150px] items-center gap-2 overflow-hidden rounded-md bg-white text-[#333333] no-underline md:w-[165px]">
               <span className="relative block h-[40px] w-[40px] flex-none md:h-[46px] md:w-[46px]">
                 <Photo k={u.photo} alt="" />
               </span>

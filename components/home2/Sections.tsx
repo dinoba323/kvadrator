@@ -8,13 +8,13 @@ import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
 import { EPIZODE } from "@/lib/tv";
 import { localize, MARKET_INFO, tr, zemlja, type Market } from "@/lib/i18n";
 import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
-import { MONTAZNE_KUCE, NOVE_KUCE, type MontaznaKuca } from "@/lib/montazneKuce";
 import type { PhotoKey } from "@/lib/photos";
 import { NOVI_PROJEKTI, PROJEKT_STANOVI, type ProjektStan } from "@/lib/topProjekti";
 import { CatIcon } from "./CatIcon";
 import { JezikSelect, RegionSelect } from "./RegionSelect";
 import { ProjektCard, type ProjektKartica } from "./ProjektCard";
 import { ProjektiFilter } from "./ProjektiFilter";
+import { MontazneFirmiFilter, MontazneFirmiRow } from "./MontazneFirmi";
 import { BareRow, RowHeading, ScrollRow } from "./ScrollRow";
 
 import { T, TX } from "@/components/T";
@@ -109,8 +109,6 @@ function stanova(n: number) {
   return "stanova";
 }
 
-/** 1 model, 2–4 modela, 5 i više modela. */
-const modela = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "model" : "modela");
 
 /** "Zgrada uz Miljacku, Grbavica" -> naziv "Zgrada uz Miljacku" i lokacija "Grbavica". */
 function nazivILokacija(full: string) {
@@ -165,17 +163,17 @@ export function TopProjekti({ m }: { m: Market }) {
   return <ProjektiRow title="Novogradnja – Top projekti" href="/novogradnja" more="Svi projekti" items={items} />;
 }
 
-const kucaKartica = (k: MontaznaKuca): ProjektKartica => ({
-  title: k.name,
-  loc: k.loc,
-  photo: k.photo,
-  units: k.modeli,
-  count: `${k.modeli.length} ${modela(k.modeli.length)} ove kuće`,
-});
-
-/** Traka "Montažne kuće": ogledna fotografija kuće, a na dnu različiti modeli (veličine) iste kuće. */
-export function MontazneKuce({ m }: { m: Market }) {
-  return <ProjektiRow title="Montažne kuće" href="/montazne-kuce" more="Svi modeli" items={localize(m, MONTAZNE_KUCE).map(kucaKartica)} />;
+/**
+ * Traka "Montažne kuće": tipovi kuća proizvođača iz Alata, izdvojeni prvi (kartica vodi na stranicu tipa, modeli
+ * na stranice modela).
+ */
+export function MontazneKuce() {
+  return (
+    <section aria-label="Montažne kuće" className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-3">
+      <RowHead title="Montažne kuće" href="/montazne-kuce" more="Svi modeli" />
+      <MontazneFirmiRow label="Montažne kuće" href="/montazne-kuce" />
+    </section>
+  );
 }
 
 /**
@@ -191,11 +189,21 @@ function RubrikaLanding(props: {
   novi: ProjektKartica[];
   kind: "stanovi" | "modeli";
   m: Market;
+  /** umjesto kartica izdvojenih i mreže novih (npr. tipovi kuća iz demo baze, koji se čitaju u pregledniku) */
+  izdvojeniRed?: React.ReactNode;
+  noviFilter?: React.ReactNode;
 }) {
   return (
     <main className="pb-12 md:pb-16">
       <div className="pt-4 md:pt-6">
-        <ProjektiRow title={props.izdvojeniTitle} href={props.href} items={props.izdvojeni} />
+        {props.izdvojeniRed ? (
+          <section aria-label={props.izdvojeniTitle} className="flex flex-col gap-2 bg-white pb-1 md:gap-3 md:pb-3">
+            <RowHead title={props.izdvojeniTitle} />
+            {props.izdvojeniRed}
+          </section>
+        ) : (
+          <ProjektiRow title={props.izdvojeniTitle} href={props.href} items={props.izdvojeni} />
+        )}
       </div>
       {/* naslov u tankom zlatnom okviru na krem podlozi, isti stil kao okvir izdvojenih nekretnina na početnoj */}
       <div className="max-w-[1920px] px-4 pb-2 pt-3 md:px-8 md:pb-3 md:pt-4">
@@ -207,7 +215,7 @@ function RubrikaLanding(props: {
         <RowHead title={props.noviTitle} />
         {/* filteri lijevo, mreža kartica desno */}
         {/* regija i mjesto iz tabele lokacija države odabrane na vrhu stranice */}
-        <ProjektiFilter items={props.novi.map((p) => ({ ...p, ...lokacijaOglasa(zemlja(props.m), p.loc) }))} regije={regijeTrzista(zemlja(props.m))} href={props.href} kind={props.kind} />
+        {props.noviFilter ?? <ProjektiFilter items={props.novi.map((p) => ({ ...p, ...lokacijaOglasa(zemlja(props.m), p.loc) }))} regije={regijeTrzista(zemlja(props.m))} href={props.href} kind={props.kind} />}
       </section>
     </main>
   );
@@ -240,7 +248,10 @@ export function Novogradnja({ m }: { m: Market }) {
   );
 }
 
-/** Stranica /montazne-kuce: isti raspored kao Novogradnja, s montažnim kućama i njihovim modelima. */
+/**
+ * Stranica /montazne-kuce: isti raspored kao Novogradnja, s tipovima kuća proizvođača iz Alata: izdvojeni tip svakog
+ * proizvođača u traci, a svi tipovi u mreži s filterima.
+ */
 export function Montazne({ m }: { m: Market }) {
   return (
     <RubrikaLanding
@@ -248,8 +259,10 @@ export function Montazne({ m }: { m: Market }) {
       href="/montazne-kuce"
       izdvojeniTitle="Izdvojene kuće"
       noviTitle="Nove kuće"
-      izdvojeni={localize(m, MONTAZNE_KUCE).map(kucaKartica)}
-      novi={localize(m, NOVE_KUCE).map(kucaKartica)}
+      izdvojeni={[]}
+      novi={[]}
+      izdvojeniRed={<MontazneFirmiRow label="Izdvojene kuće" href="/montazne-kuce" izdvojeni />}
+      noviFilter={<MontazneFirmiFilter href="/montazne-kuce" />}
       kind="modeli"
       m={m}
     />

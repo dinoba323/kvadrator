@@ -20,7 +20,7 @@ function spavacih(n: number) {
 }
 
 /**
- * Velika kartica luksuzne nekretnine: glavna fotografija koja se prevlači (brojač "1 / 6", srce za spremanje),
+ * „Luksuzna kartica za kategorije": velika kartica luksuzne nekretnine (stranica Luksuzne nekretnine). Glavna fotografija koja se prevlači (brojač "1 / 6", srce za spremanje),
  * red sličica ispod, naslov, lokacija s površinom, opis i cijena (stara precrtana ako je snižena).
  */
 export function LuksuznaCard({ x }: { x: Luksuzna }) {

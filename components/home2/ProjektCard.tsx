@@ -5,7 +5,7 @@ import type { PhotoKey } from "@/lib/photos";
 import type { ProjektStan } from "@/lib/topProjekti";
 import { UnitStrip } from "./UnitStrip";
 
-export type ProjektKartica = { title: string; loc: string; photo: PhotoKey; units: ProjektStan[]; count: string; regija?: string; mjesto?: string };
+export type ProjektKartica = { title: string; loc: string; photo: PhotoKey; units: ProjektStan[]; count: string; regija?: string; mjesto?: string; /** zasebna stranica (npr. tip montažne kuće); bez nje vodi na stranicu rubrike */ href?: string };
 
 /** Najniža cijena među jedinicama ("od 145.000 KM"), za spremljene oglase. */
 function cijenaOd(units: ProjektStan[]) {
@@ -15,8 +15,9 @@ function cijenaOd(units: ProjektStan[]) {
 }
 
 /** Kartica projekta (fotografija preko cijele kartice, naziv i lokacija gore lijevo, srce za spremanje gore desno, jedinice na dnu). */
-export function ProjektCard({ p, href, className = "w-[196px] md:w-[252px]" }: { p: ProjektKartica; href: string; className?: string }) {
-  const montazna = href === "/montazne-kuce";
+export function ProjektCard({ p, href: rubrika, className = "w-[196px] md:w-[252px]" }: { p: ProjektKartica; href: string; className?: string }) {
+  const montazna = rubrika === "/montazne-kuce";
+  const href = p.href ?? rubrika;
   return (
     <article className={`relative h-[177px] overflow-hidden bg-navy text-white md:h-[190px] ${className}`}>
       {/* tamni prelaz gore za naziv, dolje za jedinice */}

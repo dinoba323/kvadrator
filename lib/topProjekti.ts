@@ -1,7 +1,8 @@
 import type { PhotoKey } from "./photos";
 
 /** Stan u ponudi unutar projekta novogradnje (primjer podataka). */
-export type ProjektStan = { photo: PhotoKey; price: string; sobe: string; m2: string };
+/** href: zasebna stranica jedinice (npr. model montažne kuće); bez njega vodi na stranicu projekta */
+export type ProjektStan = { photo: PhotoKey; price: string; sobe: string; m2: string; href?: string };
 
 /** Projekat novogradnje sa stanovima u ponudi. */
 export type Projekat = { title: string; photo: PhotoKey; stanovi: ProjektStan[] };

@@ -213,8 +213,10 @@ export type Baza = {
    * koriste početni demo projekti.
    */
   projekti?: DemoProjekat[];
-  /** Firma montažnih kuća je obrisala sve početne tipove kuća (ne dopunjuju se ponovo). */
+  /** Prva firma montažnih kuća (f-mk) je obrisala sve početne tipove kuća (stariji zapis; vidi bezTipovaFirme). */
   bezPocetnihTipova?: boolean;
+  /** Firme montažnih kuća koje su obrisale sve svoje tipove kuća: početni tipovi im se ne dopunjuju ponovo. */
+  bezTipovaFirme?: string[];
 };
 
 /** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
@@ -251,6 +253,9 @@ function pocetna(): Baza {
     { id: "f-i", naziv: "Banka Primjer d.d.", jib: "4200000000035", adresa: "Maršala Tita 2, Sarajevo", grupa: "I", paket: "premium" },
     { id: "f-n", naziv: "Horizont Invest", jib: "4200000000042", adresa: "Bulevar 15, Mostar", grupa: "N", paket: "standard" },
     { id: "f-mk", naziv: "Drvo Kuće d.o.o.", jib: "4200000000059", adresa: "Industrijska 3, Banja Luka", grupa: "MK", paket: "osnovni" },
+    { id: "f-mk2", naziv: "Brvnare Prenj d.o.o.", jib: "4200000000066", adresa: "Ostrožac bb, Konjic", grupa: "MK", paket: "osnovni" },
+    { id: "f-mk3", naziv: "Modul Dom d.o.o.", jib: "4200000000073", adresa: "Butmirska cesta 20, Sarajevo", grupa: "MK", paket: "standard" },
+    { id: "f-mk4", naziv: "Eko Gradnja d.o.o.", jib: "4200000000080", adresa: "Industrijska zona Bukva, Tešanj", grupa: "MK", paket: "osnovni" },
   ];
   const k = (sifra: Sifra, ime: string, email: string, firmaId: string | null = null): Korisnik => ({
     id: `u-${email.split("@")[0]}`,
@@ -276,6 +281,9 @@ function pocetna(): Baza {
     k("K_PRO_N1", "Ivana Marić", "novogradnja@demo.kvadrator", "f-n"),
     k("K_PRO_N3", "Damir Pašić", "prodaja@demo.kvadrator", "f-n"),
     k("K_PRO_MK1", "Goran Savić", "montazne@demo.kvadrator", "f-mk"),
+    k("K_PRO_MK1", "Senad Ćosić", "brvnare@demo.kvadrator", "f-mk2"),
+    k("K_PRO_MK1", "Lana Mujić", "modul@demo.kvadrator", "f-mk3"),
+    k("K_PRO_MK1", "Adnan Hadžić", "eko@demo.kvadrator", "f-mk4"),
     k("K_ORG1", "Kvadrator Vlasnik", "vlasnik@demo.kvadrator"),
     k("K_ORG2", "Kvadrator Administrator", "admin@demo.kvadrator"),
     k("K_ORG3", "Kvadrator Demonstrator", "demonstrator@demo.kvadrator"),
@@ -320,8 +328,16 @@ export function baza(): Baza {
     return b;
   }
   sirovo = s;
-  snimak = JSON.parse(s) as Baza;
+  snimak = dopuniDemo(JSON.parse(s) as Baza);
   return snimak;
+}
+
+/** Demo firme i nalozi dodani poslije snimanja baze (npr. novi proizvođači montažnih kuća) dodaju se u bazu. */
+function dopuniDemo(b: Baza): Baza {
+  const p = pocetna();
+  const firme = p.firme.filter((f) => !b.firme.some((x) => x.id === f.id));
+  const korisnici = p.korisnici.filter((k) => !b.korisnici.some((x) => x.id === k.id || x.email === k.email));
+  return firme.length || korisnici.length ? { ...b, firme: [...b.firme, ...firme], korisnici: [...b.korisnici, ...korisnici] } : b;
 }
 
 function upisi(b: Baza, javi = true) {
@@ -570,14 +586,64 @@ export const nadjiPoziv = (kod: string) => {
 // ---------------------------------------------------------------------------------------------------------------
 // Projekti investitora (Alati → Projekti)
 
+/** Proizvođači montažnih kuća u demo bazi: vlasnik naloga, gradnja i izvedeni objekti koje tipovi dobijaju. */
+const PROIZVODJACI_DEMO: Record<string, { korisnikId: string; konstrukcija: string; fasada: string; slogan: string; izvedeni: { naziv: string; lokacija: string; godina: number; photo: PhotoKey }[] }> = {
+  "f-mk": {
+    korisnikId: "u-montazne",
+    konstrukcija: "Drvena skeletna (okvirna)",
+    fasada: "Kombinovana (drvo i žbuka)",
+    slogan: "Vaša kuća za 90 dana",
+    izvedeni: [
+      { naziv: "Porodična kuća", lokacija: "Lauš, Banja Luka", godina: 2024, photo: "ulaz-kuca" },
+      { naziv: "Kuća za odmor", lokacija: "Kozara", godina: 2023, photo: "brezuljci" },
+      { naziv: "Porodična kuća", lokacija: "Laktaši", godina: 2022, photo: "polje" },
+    ],
+  },
+  "f-mk2": {
+    korisnikId: "u-brvnare",
+    konstrukcija: "Brvnara",
+    fasada: "Drvena obloga",
+    slogan: "Toplina pravog drveta",
+    izvedeni: [
+      { naziv: "Kuća za odmor", lokacija: "Borci, Konjic", godina: 2024, photo: "brezuljci" },
+      { naziv: "Planinska kuća", lokacija: "Bjelašnica", godina: 2023, photo: "dolina" },
+      { naziv: "Porodična kuća", lokacija: "Jablanica", godina: 2021, photo: "ulaz-kuca" },
+    ],
+  },
+  "f-mk3": {
+    korisnikId: "u-modul",
+    konstrukcija: "Lagana čelična konstrukcija",
+    fasada: "Fasadne ploče",
+    slogan: "Moderna kuća za 100 dana",
+    izvedeni: [
+      { naziv: "Porodična kuća", lokacija: "Butmir, Sarajevo", godina: 2024, photo: "bijele-kuce" },
+      { naziv: "Kućni ured", lokacija: "Ilidža", godina: 2023, photo: "stan-police" },
+      { naziv: "Porodična kuća", lokacija: "Vogošća", godina: 2022, photo: "dvoriste" },
+    ],
+  },
+  "f-mk4": {
+    korisnikId: "u-eko",
+    konstrukcija: "Masivno drvo (CLT)",
+    fasada: "Žbuka na fasadnoj ploči",
+    slogan: "Kuća koja troši malo energije",
+    izvedeni: [
+      { naziv: "Pasivna kuća", lokacija: "Tešanj", godina: 2024, photo: "polje" },
+      { naziv: "Porodična kuća", lokacija: "Doboj", godina: 2023, photo: "stan-boravak" },
+      { naziv: "Bungalov", lokacija: "Maglaj", godina: 2022, photo: "plaza" },
+    ],
+  },
+};
+
 /** Demo vizualizacija, specifikacije i marketing početnih projekata. */
-function pocetniDodaci(p: ProjekatInvestitora): DodaciProjekta {
-  if (p.vrsta === "montazne")
+function pocetniDodaci(p: ProjekatInvestitora, firmaId?: string): DodaciProjekta {
+  if (p.vrsta === "montazne") {
+    const pr = PROIZVODJACI_DEMO[firmaId ?? ""] ?? PROIZVODJACI_DEMO["f-mk"];
+    const inv = INVESTITORI.find((i) => i.firmaId === firmaId);
     return {
       galerija: [p.photo, "dvoriste", "stan-boravak", "stan-dnevni", "kuhinja"],
       specifikacije: {
-        konstrukcija: "Drvena skeletna (okvirna)",
-        fasada: "Kombinovana (drvo i žbuka)",
+        konstrukcija: pr.konstrukcija,
+        fasada: pr.fasada,
         krov: p.spratova > 1 ? "Dvovodni" : "Ravni",
         stolarija: "PVC, troslojno staklo",
         grijanje: "Podno grijanje, toplotna pumpa",
@@ -587,21 +653,15 @@ function pocetniDodaci(p: ProjekatInvestitora): DodaciProjekta {
         garancija: "30",
       },
       oprema: ["Toplotna pumpa", "Podno grijanje", "Natkrivena terasa", "Prilagodba projekta po želji"],
-      marketing: { slogan: p.izdvojen ? "Vaša kuća za 90 dana" : "", ured: "Industrijska 3, Banja Luka", telefon: "+387 51 000 300", email: "prodaja@drvo-kuce.primjer" },
+      marketing: { slogan: p.izdvojen ? pr.slogan : "", ured: p.lokacija, telefon: inv?.telefon ?? "", email: inv?.email ?? "" },
       varijacije: [
         { naziv: "Osnovna izvedba", opis: "Fasada od žbuke, PVC stolarija u bijeloj boji, pokrov prema projektu.", photo: p.photo },
         { naziv: "Drvena fasada", opis: "Fasada obložena drvom ariša, ALU stolarija u antracit boji.", photo: "bijele-kuce", doplata: "6.500 KM" },
         { naziv: "Nadstrešnica za auto", opis: "Natkriveno parking mjesto uz kuću, u istoj konstrukciji i s istim krovom.", photo: "dvoriste", doplata: "4.800 KM" },
       ],
-      izvedeni:
-        p.status === "U ponudi"
-          ? [
-              { naziv: "Porodična kuća", lokacija: "Lauš, Banja Luka", godina: 2024, photo: "ulaz-kuca" },
-              { naziv: "Kuća za odmor", lokacija: "Kozara", godina: 2023, photo: "brezuljci" },
-              { naziv: "Porodična kuća", lokacija: "Laktaši", godina: 2022, photo: "polje" },
-            ]
-          : [],
+      izvedeni: p.status === "U ponudi" ? pr.izvedeni : [],
     };
+  }
   return {
     galerija: [p.photo, "stan-dnevni", "stan-balkon", "stan-trpezarija", "kupaonica2"],
     specifikacije: {
@@ -626,7 +686,7 @@ function pocetniProjekti(): DemoProjekat[] {
     inv.firmaId
       ? inv.projekti.map((izvor) => {
           const { slug, ...ostalo } = izvor;
-          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: inv.vrsta === "montazne" ? "u-montazne" : "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor) };
+          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: inv.vrsta === "montazne" ? (PROIZVODJACI_DEMO[inv.firmaId!]?.korisnikId ?? "u-montazne") : "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor, inv.firmaId) };
           p.jedinice = pocetneJedinice(izvor).map((j) => preuzmiOdProjekta(j, p));
           uskladiSJedinicama(p, p.jedinice!);
           return p;
@@ -664,8 +724,11 @@ export function sviProjekti(b: Baza) {
  */
 function projektiBaze(b: Baza): DemoProjekat[] {
   if (!b.projekti) return pocetniProjekti();
-  if (b.bezPocetnihTipova || b.projekti.some((p) => p.vrsta === "montazne")) return b.projekti;
-  return [...b.projekti, ...pocetniProjekti().filter((p) => p.vrsta === "montazne")];
+  // tipovi kuća se dopunjuju po firmi: firma bez ijednog tipa u bazi dobija početne, osim ako ih je sama obrisala
+  const bez = new Set([...(b.bezTipovaFirme ?? []), ...(b.bezPocetnihTipova ? ["f-mk"] : [])]);
+  const imaju = new Set(b.projekti.filter((p) => p.vrsta === "montazne").map((p) => p.firmaId));
+  const dodatni = pocetniProjekti().filter((p) => p.vrsta === "montazne" && !imaju.has(p.firmaId) && !bez.has(p.firmaId));
+  return dodatni.length ? [...b.projekti, ...dodatni] : b.projekti;
 }
 
 /** Početni projekti firme (bez demo baze: na serveru i prije učitavanja naloga). */
@@ -741,7 +804,9 @@ export function obrisiJedinicu(projekatId: string, jedinicaId: string) {
 export function obrisiProjekat(projekatId: string) {
   izmijeni((b) => {
     const lista = projektiBaze(b);
-    if (lista.find((p) => p.id === projekatId)?.vrsta === "montazne" && !lista.some((p) => p.vrsta === "montazne" && p.id !== projekatId)) b.bezPocetnihTipova = true;
+    const p = lista.find((x) => x.id === projekatId);
+    // firma je obrisala svoj posljednji tip kuće: početni tipovi joj se više ne dopunjuju
+    if (p?.vrsta === "montazne" && !lista.some((x) => x.vrsta === "montazne" && x.firmaId === p.firmaId && x.id !== projekatId)) b.bezTipovaFirme = [...new Set([...(b.bezTipovaFirme ?? []), p.firmaId])];
     b.projekti = lista.filter((p) => p.id !== projekatId);
   });
 }

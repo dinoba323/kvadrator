@@ -50,7 +50,7 @@ export default async function Home({ params }: PageProps<"/[m]">) {
           <Categories m={m} />
         </SearchFeatured>
         <TopProjekti m={m} />
-        <MontazneKuce m={m} />
+        <MontazneKuce />
         {/* traka Kvadrator TV-a ispod montažnih kuća */}
         <div className="bg-white px-4 pb-2 pt-1 md:px-8 md:pb-0 md:pt-1">
           <div className="max-w-[1920px] md:h-[166px]">

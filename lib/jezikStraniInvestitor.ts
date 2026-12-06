@@ -691,4 +691,73 @@ export const BS_STRANI_INVESTITOR: Record<string, [en: string, de: string]> = {
   "Cijena do": ["Price up to", "Preis bis"],
   tip: ["type", "Typ"],
   "sobe: {n}": ["rooms: {n}", "Zimmer: {n}"],
+  "Izdvojene kuće": ["Featured houses", "Ausgewählte Häuser"],
+  "Montaža za 120 dana": ["Assembly in 120 days", "Montage in 120 Tagen"],
+  "Montaža za 110 dana": ["Assembly in 110 days", "Montage in 110 Tagen"],
+  "Montaža za 100 dana": ["Assembly in 100 days", "Montage in 100 Tagen"],
+  "Montaža za 80 dana": ["Assembly in 80 days", "Montage in 80 Tagen"],
+  "Montaža za 45 dana": ["Assembly in 45 days", "Montage in 45 Tagen"],
+  "Montaža za 30 dana": ["Assembly in 30 days", "Montage in 30 Tagen"],
+  "Toplina pravog drveta": ["The warmth of real wood", "Die Wärme echten Holzes"],
+  "Moderna kuća za 100 dana": ["A modern house in 100 days", "Ein modernes Haus in 100 Tagen"],
+  "Kuća koja troši malo energije": ["A house that uses little energy", "Ein Haus, das wenig Energie verbraucht"],
+  "Planinska kuća": ["Mountain house", "Berghaus"],
+  "Kućni ured": ["Home office", "Homeoffice"],
+  "Pasivna kuća": ["Passive house", "Passivhaus"],
+  Bungalov: ["Bungalow", "Bungalow"],
+  "Brvnare na Boračkom jezeru": ["Log cabins at Lake Boračko", "Blockhäuser am Boračko-See"],
+  "Modularno naselje Butmir": ["Butmir modular settlement", "Modulare Siedlung Butmir"],
+  "Pasivne kuće u Tešnju": ["Passive houses in Tešanj", "Passivhäuser in Tešanj"],
+  "Gradimo brvnare i planinske kuće od masivnog drveta iz domaćih šuma. Kuću sklapamo u radionici i montiramo na parceli za nekoliko sedmica.": [
+    "We build log cabins and mountain houses from solid wood from local forests. The house is put together in our workshop and assembled on your plot within a few weeks.",
+    "Wir bauen Blockhäuser und Berghäuser aus Massivholz aus heimischen Wäldern. Das Haus wird in unserer Werkstatt vorgefertigt und in wenigen Wochen auf Ihrem Grundstück montiert.",
+  ],
+  "Moderne modularne kuće ravnih linija, od mini kuće do porodične kuće s garažom. Moduli se proizvode u hali i za nekoliko dana postavljaju na parcelu.": [
+    "Modern modular houses with clean lines, from tiny houses to family homes with a garage. The modules are built in our hall and placed on the plot in a few days.",
+    "Moderne Modulhäuser mit klaren Linien, vom Minihaus bis zum Familienhaus mit Garage. Die Module werden in der Halle gefertigt und in wenigen Tagen auf das Grundstück gesetzt.",
+  ],
+  "Energetski efikasne i pasivne montažne kuće s toplotnom pumpom i solarnim panelima. Uz svaku kuću dajemo proračun potrošnje energije.": [
+    "Energy-efficient and passive prefab houses with a heat pump and solar panels. Every house comes with an energy consumption calculation.",
+    "Energieeffiziente und Passiv-Fertighäuser mit Wärmepumpe und Solarmodulen. Zu jedem Haus erhalten Sie eine Berechnung des Energieverbrauchs.",
+  ],
+  "Brvnara od masivnih brvana s kamenim temeljom i velikom natkrivenom terasom, za stalno stanovanje ili vikend.": [
+    "A log house of solid logs on a stone foundation with a large covered terrace, for year-round living or weekends.",
+    "Blockhaus aus Massivholzstämmen auf Steinfundament mit großer überdachter Terrasse, zum dauerhaften Wohnen oder fürs Wochenende.",
+  ],
+  "Vikendica s krovom do zemlje i galerijom za spavanje, za planinu ili obalu rijeke.": [
+    "A weekend cabin with a roof reaching the ground and a sleeping loft, for the mountains or a riverbank.",
+    "Ferienhaus mit bis zum Boden reichendem Dach und Schlafgalerie, für die Berge oder ein Flussufer.",
+  ],
+  "Prizemna planinska kuća sa strmim krovom za snijeg i kaminom u dnevnom boravku.": [
+    "A single-storey mountain house with a steep roof for snow and a fireplace in the living room.",
+    "Ebenerdiges Berghaus mit steilem Dach für Schnee und Kamin im Wohnzimmer.",
+  ],
+  "Moderna kuća ravnog krova sa staklenim zidom prema vrtu i terasom na krovu.": [
+    "A modern flat-roof house with a glass wall facing the garden and a roof terrace.",
+    "Modernes Haus mit Flachdach, Glaswand zum Garten und Dachterrasse.",
+  ],
+  "Mini kuća za jednu ili dvije osobe, kućni ured ili apartman za izdavanje.": [
+    "A tiny house for one or two people, a home office or a holiday rental.",
+    "Minihaus für eine oder zwei Personen, als Homeoffice oder Ferienwohnung.",
+  ],
+  "Gradska kuća na sprat s garažom u prizemlju, za uske parcele.": [
+    "A two-storey town house with a ground-floor garage, for narrow plots.",
+    "Zweistöckiges Stadthaus mit Garage im Erdgeschoss, für schmale Grundstücke.",
+  ],
+  "Pasivna kuća na sprat s debelom izolacijom, rekuperacijom zraka i solarnim panelima na krovu.": [
+    "A two-storey passive house with thick insulation, heat recovery ventilation and solar panels on the roof.",
+    "Zweistöckiges Passivhaus mit dicker Dämmung, Wärmerückgewinnung und Solarmodulen auf dem Dach.",
+  ],
+  "Kuća na sprat za veću porodicu, s dnevnim dijelom u prizemlju i spavaćim sobama na spratu.": [
+    "A two-storey house for a larger family, with the living area on the ground floor and bedrooms upstairs.",
+    "Zweistöckiges Haus für eine größere Familie, mit Wohnbereich im Erdgeschoss und Schlafzimmern oben.",
+  ],
+  "Prizemni bungalov s velikim staklenim površinama prema jugu i natkrivenom terasom.": [
+    "A single-storey bungalow with large south-facing glazing and a covered terrace.",
+    "Ebenerdiger Bungalow mit großen Glasflächen nach Süden und überdachter Terrasse.",
+  ],
+  "Porodična prizemna kuća bez stepenica, s tri spavaće sobe i ostavom.": [
+    "A single-storey family house without stairs, with three bedrooms and a storeroom.",
+    "Ebenerdiges Familienhaus ohne Treppen, mit drei Schlafzimmern und Abstellraum.",
+  ],
 };

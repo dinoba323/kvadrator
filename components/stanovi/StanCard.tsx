@@ -31,7 +31,8 @@ export type KarticaOglasa = {
 };
 
 /**
- * Kartica stana (i oglasa ostalih kategorija): fotografija koja se prevlače (brojač "1 / 3", srce za spremanje u Spremljene oglase), naslov,
+ * „Standardna kartica za kategorije": kartica oglasa na stranicama kategorija (Stanovi, Kuće, Zemljišta…),
+ * u Spremljenim oglasima i pregledu novog oglasa. Fotografija koja se prevlače (brojač "1 / 3", srce za spremanje u Spremljene oglase), naslov,
  * cijena (stara precrtana ako je snižena) s površinom desno, pa lokacija i vrijeme objave.
  */
 export function StanCard({ x, kategorija = "Stanovi" }: { x: KarticaOglasa; kategorija?: string }) {
@@ -87,14 +88,14 @@ export function StanCard({ x, kategorija = "Stanovi" }: { x: KarticaOglasa; kate
         <span className="pointer-events-none absolute bottom-3 right-3 bg-neutral-700/60 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-white"><TX>{x.vrsta}</TX></span>
       </div>
 
-      <Link href={href} className="flex flex-1 flex-col gap-3 px-4 pb-3.5 pt-3.5 text-inherit no-underline md:px-5">
+      <Link href={href} className="flex flex-1 flex-col gap-1.5 px-4 pb-[7px] pt-3.5 text-inherit no-underline md:px-5">
         <h2 className="m-0 line-clamp-2 min-h-[2.6em] text-[17px] font-normal leading-[1.3] text-[#333333] md:text-[18px]"><TX>{x.title}</TX></h2>
         <span className="flex items-baseline gap-2.5">
           {x.oldPrice && <s className="text-[13px] text-muted"><TX>{x.oldPrice}</TX></s>}
           <span className="h-display text-[19px] text-navy md:text-[20px]"><TX>{x.price}</TX></span>
           <span className="h-display ml-auto flex-none text-[14px]">{x.povrsina ?? `${x.m2.toLocaleString("de-DE")} m²`}</span>
         </span>
-        <span className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-200 pt-3 text-[13px] text-muted">
+        <span className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-200 pt-1.5 text-[13px] text-muted">
           <span className="flex min-w-0 items-center gap-1.5">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="flex-none">
               <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
