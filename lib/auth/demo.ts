@@ -208,8 +208,13 @@ export type Baza = {
   spremljeni?: Record<string, SpremljeniOglas[]>;
   /** Razgovori i upiti uz oglase (najnoviji prvi); bez polja se koriste početni demo razgovori. */
   razgovori?: Razgovor[];
-  /** Projekti investitora (firme iz novogradnje), najnoviji prvi; bez polja se koriste početni demo projekti. */
+  /**
+   * Projekti investitora (novogradnja) i tipovi kuća proizvođača montažnih kuća, najnoviji prvi; bez polja se
+   * koriste početni demo projekti.
+   */
   projekti?: DemoProjekat[];
+  /** Firma montažnih kuća je obrisala sve početne tipove kuća (ne dopunjuju se ponovo). */
+  bezPocetnihTipova?: boolean;
 };
 
 /** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
@@ -567,6 +572,36 @@ export const nadjiPoziv = (kod: string) => {
 
 /** Demo vizualizacija, specifikacije i marketing početnih projekata. */
 function pocetniDodaci(p: ProjekatInvestitora): DodaciProjekta {
+  if (p.vrsta === "montazne")
+    return {
+      galerija: [p.photo, "dvoriste", "stan-boravak", "stan-dnevni", "kuhinja"],
+      specifikacije: {
+        konstrukcija: "Drvena skeletna (okvirna)",
+        fasada: "Kombinovana (drvo i žbuka)",
+        krov: p.spratova > 1 ? "Dvovodni" : "Ravni",
+        stolarija: "PVC, troslojno staklo",
+        grijanje: "Podno grijanje, toplotna pumpa",
+        energetski: "A+",
+        gotovost: "Ključ u ruke",
+        montaza: (/(\d+)/.exec(p.rok) ?? ["", "90"])[1],
+        garancija: "30",
+      },
+      oprema: ["Toplotna pumpa", "Podno grijanje", "Natkrivena terasa", "Prilagodba projekta po želji"],
+      marketing: { slogan: p.izdvojen ? "Vaša kuća za 90 dana" : "", ured: "Industrijska 3, Banja Luka", telefon: "+387 51 000 300", email: "prodaja@drvo-kuce.primjer" },
+      varijacije: [
+        { naziv: "Osnovna izvedba", opis: "Fasada od žbuke, PVC stolarija u bijeloj boji, pokrov prema projektu.", photo: p.photo },
+        { naziv: "Drvena fasada", opis: "Fasada obložena drvom ariša, ALU stolarija u antracit boji.", photo: "bijele-kuce", doplata: "6.500 KM" },
+        { naziv: "Nadstrešnica za auto", opis: "Natkriveno parking mjesto uz kuću, u istoj konstrukciji i s istim krovom.", photo: "dvoriste", doplata: "4.800 KM" },
+      ],
+      izvedeni:
+        p.status === "U ponudi"
+          ? [
+              { naziv: "Porodična kuća", lokacija: "Lauš, Banja Luka", godina: 2024, photo: "ulaz-kuca" },
+              { naziv: "Kuća za odmor", lokacija: "Kozara", godina: 2023, photo: "brezuljci" },
+              { naziv: "Porodična kuća", lokacija: "Laktaši", godina: 2022, photo: "polje" },
+            ]
+          : [],
+    };
   return {
     galerija: [p.photo, "stan-dnevni", "stan-balkon", "stan-trpezarija", "kupaonica2"],
     specifikacije: {
@@ -591,7 +626,7 @@ function pocetniProjekti(): DemoProjekat[] {
     inv.firmaId
       ? inv.projekti.map((izvor) => {
           const { slug, ...ostalo } = izvor;
-          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor) };
+          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: inv.vrsta === "montazne" ? "u-montazne" : "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor) };
           p.jedinice = pocetneJedinice(izvor).map((j) => preuzmiOdProjekta(j, p));
           uskladiSJedinicama(p, p.jedinice!);
           return p;
@@ -603,6 +638,11 @@ function pocetniProjekti(): DemoProjekat[] {
 let pocetni: DemoProjekat[] | undefined;
 /** Projekat sačuvan prije jedinica dobija početne jedinice iz demo podataka; stariji zapis jedinica se dopunjava. */
 function saJedinicama(p: DemoProjekat): DemoProjekat {
+  // tip kuće sačuvan prije varijacija i izvedenih objekata dobija ih iz početnih podataka
+  if (p.vrsta === "montazne" && !p.varijacije) {
+    const izvor = (pocetni ??= pocetniProjekti()).find((x) => x.id === p.id);
+    if (izvor) p = { ...p, varijacije: izvor.varijacije, izvedeni: izvor.izvedeni };
+  }
   // jedinice sačuvane u starijem obliku (bez detalja oglasa) prelaze u isti oblik kao oglas, a podaci jednaki
   // specifikacijama projekta prelaze na projekat (jedinica ih nasljeđuje)
   if (p.jedinice) return { ...p, jedinice: p.jedinice.map((j) => preuzmiOdProjekta(normalizujJedinicu(j), p)) };
@@ -615,17 +655,32 @@ function saJedinicama(p: DemoProjekat): DemoProjekat {
 
 /** Svi projekti svih firmi (za oglasnik: slobodne jedinice su oglasi u svojim kategorijama). */
 export function sviProjekti(b: Baza) {
-  return (b.projekti ?? pocetniProjekti()).map(saJedinicama);
+  return projektiBaze(b).map(saJedinicama);
+}
+
+/**
+ * Projekti iz baze, a bez zapisa početni projekti. Baza sačuvana prije tipova montažnih kuća dobija početne tipove
+ * (osim ako ih je firma već sve obrisala).
+ */
+function projektiBaze(b: Baza): DemoProjekat[] {
+  if (!b.projekti) return pocetniProjekti();
+  if (b.bezPocetnihTipova || b.projekti.some((p) => p.vrsta === "montazne")) return b.projekti;
+  return [...b.projekti, ...pocetniProjekti().filter((p) => p.vrsta === "montazne")];
+}
+
+/** Početni projekti firme (bez demo baze: na serveru i prije učitavanja naloga). */
+export function pocetniProjektiFirme(firmaId: string) {
+  return (pocetni ??= pocetniProjekti()).filter((p) => p.firmaId === firmaId);
 }
 
 export function projektiFirme(b: Baza, firmaId: string) {
-  return (b.projekti ?? pocetniProjekti()).filter((p) => p.firmaId === firmaId).map(saJedinicama);
+  return projektiBaze(b).filter((p) => p.firmaId === firmaId).map(saJedinicama);
 }
 
 /** Izmjena projekata; izdvojen može biti samo jedan projekat firme, pa novi izdvojeni skida oznaku s ostalih. */
 function izmijeniProjekte(fn: (lista: DemoProjekat[]) => DemoProjekat | void) {
   izmijeni((b) => {
-    const lista = (b.projekti = (b.projekti ?? pocetniProjekti()).map(saJedinicama));
+    const lista = (b.projekti = projektiBaze(b).map(saJedinicama));
     const izdvojen = fn(lista);
     if (izdvojen?.izdvojen) for (const p of lista) if (p.firmaId === izdvojen.firmaId && p.id !== izdvojen.id) p.izdvojen = false;
   });
@@ -685,7 +740,9 @@ export function obrisiJedinicu(projekatId: string, jedinicaId: string) {
 
 export function obrisiProjekat(projekatId: string) {
   izmijeni((b) => {
-    b.projekti = (b.projekti ?? pocetniProjekti()).filter((p) => p.id !== projekatId);
+    const lista = projektiBaze(b);
+    if (lista.find((p) => p.id === projekatId)?.vrsta === "montazne" && !lista.some((p) => p.vrsta === "montazne" && p.id !== projekatId)) b.bezPocetnihTipova = true;
+    b.projekti = lista.filter((p) => p.id !== projekatId);
   });
 }
 

@@ -3,6 +3,7 @@
  * i šta je nepročitano. Podaci su u demo bazi (lib/auth/demo.ts), a ovdje su samo izračuni.
  */
 import { razgovori, type Baza, type Korisnik, type Razgovor } from "@/lib/auth/demo";
+import { nadjiJedinicu } from "@/lib/jediniceOglasnik";
 import { dosegOglasa, rastavi } from "@/lib/korisnici";
 
 export type Strana = "kupac" | "oglasivac";
@@ -63,6 +64,9 @@ export function smijeDodjeljivati(k: Korisnik) {
 export function primalacOglasa(b: Baza, slug: string, privatni: boolean): { vlasnikId: string; firmaId: string | null; oglasId: string | null } | null {
   const o = b.oglasi.find((x) => x.id === slug);
   if (o) return { vlasnikId: o.korisnikId, firmaId: o.firmaId, oglasId: o.id };
+  // jedinica projekta (stan, model kuće): upit ide firmi koja vodi projekat
+  const j = nadjiJedinicu(b, slug);
+  if (j) return { vlasnikId: j.p.korisnikId, firmaId: j.p.firmaId, oglasId: null };
   const demo = privatni ? { vlasnikId: "u-privatni", firmaId: null } : { vlasnikId: "u-agencija", firmaId: "f-a" };
   return b.korisnici.some((k) => k.id === demo.vlasnikId && !k.blokiran) ? { ...demo, oglasId: null } : null;
 }

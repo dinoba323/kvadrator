@@ -1,7 +1,8 @@
 import type { CategoryId } from "./categories";
-import type { ProjekatInvestitora } from "./investitori";
+import type { ProjekatInvestitora, VrstaProjekata } from "./investitori";
 import { pogodnostiZa, poljaZa, tipoviZa, vrsteOglasaZa, type VrstaOglasa } from "./objavaOglasa";
 import type { DodaciProjekta } from "./specifikacijeProjekta";
+import type { TlocrtSlika } from "./tipoviKuca";
 
 /**
  * Jedinice projekta novogradnje: stanovi, apartmani, poslovni prostori, parking i garažna mjesta.
@@ -11,7 +12,7 @@ import type { DodaciProjekta } from "./specifikacijeProjekta";
  * Ovaj fajl nema stanja: koriste ga demo baza (lib/auth/demo.ts), Alati → Projekti i oglasnik.
  */
 
-export type VrstaJedinice = "Stan" | "Apartman" | "Poslovni prostor" | "Parking mjesto" | "Garažno mjesto";
+export type VrstaJedinice = "Stan" | "Apartman" | "Kuća" | "Poslovni prostor" | "Parking mjesto" | "Garažno mjesto";
 export type StatusJedinice = "Slobodno" | "Rezervisano" | "Prodano" | "Izdano";
 
 export type Jedinica = {
@@ -35,15 +36,22 @@ export type Jedinica = {
   cijena: number;
   valuta: string;
   status: StatusJedinice;
+  /** model montažne kuće: učitani tlocrti po etažama (bez njih se prikazuje okvirni raspored) */
+  tlocrti?: TlocrtSlika[];
+  /** model montažne kuće: prostorije koje ima (za filtere i pretragu) */
+  prostorije?: string[];
 };
 
-export const VRSTE_JEDINICA: VrstaJedinice[] = ["Stan", "Apartman", "Poslovni prostor", "Parking mjesto", "Garažno mjesto"];
+export const VRSTE_JEDINICA: VrstaJedinice[] = ["Stan", "Apartman", "Kuća", "Poslovni prostor", "Parking mjesto", "Garažno mjesto"];
+/** Vrste jedinica redom za vrstu projekata: kod montažnih kuća je kuća prva (i zadana). */
+export const vrsteJedinicaZa = (v?: VrstaProjekata): VrstaJedinice[] => (v === "montazne" ? ["Kuća", ...VRSTE_JEDINICA.filter((x) => x !== "Kuća")] : VRSTE_JEDINICA);
 export const STATUSI: StatusJedinice[] = ["Slobodno", "Rezervisano", "Prodano", "Izdano"];
 
 /** Kategorija oglasnika u kojoj se jedinica pojavljuje. */
 export const KATEGORIJA_JEDINICE: Record<VrstaJedinice, CategoryId> = {
   Stan: "stanovi",
   Apartman: "odmor",
+  Kuća: "kuce",
   "Poslovni prostor": "poslovni",
   "Parking mjesto": "garaze",
   "Garažno mjesto": "garaze",
@@ -54,6 +62,7 @@ export const kategorijaJedinice = (j: Pick<Jedinica, "vrsta">) => KATEGORIJA_JED
 export const ZADANI_TIP: Record<VrstaJedinice, string> = {
   Stan: "Dvosobni",
   Apartman: "Apartman",
+  Kuća: "Montažna",
   "Poslovni prostor": "Lokal",
   "Parking mjesto": "Otvoreno parkirno mjesto",
   "Garažno mjesto": "Garažno mjesto u zgradi",
@@ -74,15 +83,15 @@ export function statusZaVrstu(s: StatusJedinice, v: VrstaOglasa): StatusJedinice
   return s;
 }
 
-export const stambena = (v: VrstaJedinice) => v === "Stan" || v === "Apartman";
+export const stambena = (v: VrstaJedinice) => v === "Stan" || v === "Apartman" || v === "Kuća";
 export const zauzeta = (s: StatusJedinice) => s === "Prodano" || s === "Izdano";
 /** Slobodne jedinice su objavljene u oglasniku; rezervisane, prodane i izdane nisu. */
 export const uOglasniku = (j: Pick<Jedinica, "status">) => j.status === "Slobodno";
 
 /** Površina u m² iz detalja. */
 export const m2 = (j: Pick<Jedinica, "detalji">) => Number((j.detalji.povrsina ?? "").replace(",", ".")) || 0;
-/** Sprat (stanovi, poslovni) ili nivo (garaže). */
-export const spratJedinice = (j: Pick<Jedinica, "detalji">) => j.detalji.sprat ?? j.detalji.nivo ?? "";
+/** Sprat (stanovi, poslovni), nivo (garaže) ili broj etaža (kuće). */
+export const spratJedinice = (j: Pick<Jedinica, "detalji">) => j.detalji.sprat ?? j.detalji.nivo ?? j.detalji.etaze ?? "";
 
 const hiljade = (n: number) => Math.round(n).toLocaleString("de-DE");
 export const sufiksCijene = (v: VrstaOglasa) => (v === "Prodaja" ? "" : v === "Najam po noći" ? "/noć" : "/mj.");
@@ -95,6 +104,7 @@ export function naslovJedinice(j: Pick<Jedinica, "naslov" | "vrsta" | "tip" | "d
   const p = m2(j).toLocaleString("de-DE");
   if (j.vrsta === "Stan") return j.tip === "Garsonijera" || j.tip === "Penthouse" ? `${j.tip}, ${p} m²` : `${j.tip.replace(" i veći", "")} stan, ${p} m²`;
   if (j.vrsta === "Parking mjesto" || j.vrsta === "Garažno mjesto") return j.tip;
+  if (j.vrsta === "Kuća") return `${j.tip === "Seoska / kamena" ? "Seoska" : j.tip} kuća, ${p} m²`;
   return `${j.tip}, ${p} m²`;
 }
 
@@ -170,6 +180,7 @@ const tipZa = (m2: number) => (m2 < 40 ? "Garsonijera" : m2 < 55 ? "Jednosobni" 
 const broj = (s: string) => Number(s.replace(/[^\d]/g, "")) || 0;
 
 export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica[] {
+  if (p.vrsta === "montazne") return pocetniModeliKuce(p, valuta);
   const rnd = generator(p.slug);
   const [min, max] = (/(\d+)\D+(\d+)/.exec(p.povrsine) ?? [0, 45, 90]).slice(1).map(Number);
   const cijenaM2 = (broj(p.cijenaOd) || 2600 * min) / min;
@@ -268,11 +279,37 @@ export function pocetneJedinice(p: ProjekatInvestitora, valuta = "KM"): Jedinica
   return jedinice;
 }
 
+/**
+ * Modeli tipa montažne kuće: "stanova" modela, površine ravnomjerno od najmanje do najveće ("Alpina 90" … "Alpina 150"),
+ * oznaka je naziv modela. Svi su u ponudi (kuća se proizvodi po narudžbi); cijena raste s površinom.
+ */
+function pocetniModeliKuce(p: ProjekatInvestitora, valuta: string): Jedinica[] {
+  const [min, max] = (/(\d+)\D+(\d+)/.exec(p.povrsine) ?? [0, 60, 120]).slice(1).map(Number);
+  const n = Math.max(1, p.stanova);
+  const cijenaM2 = (broj(p.cijenaOd) || 1300 * min) / min;
+  return Array.from({ length: n }, (_, i) => {
+    const kv = Math.round((min + ((max - min) * i) / Math.max(1, n - 1)) / 5) * 5;
+    const sobe = kv < 60 ? "2" : kv < 90 ? "3" : kv < 130 ? "4" : "5 i više";
+    return {
+      id: `j-${p.slug}-${i + 1}`,
+      oznaka: `${p.naziv} ${kv}`,
+      vrsta: "Kuća",
+      vrstaOglasa: "Prodaja",
+      tip: "Montažna",
+      detalji: { povrsina: String(kv), sobe, kupatila: kv >= 110 ? "2" : "1", namjestenost: "Nenamješteno" },
+      pogodnosti: kv >= 100 ? ["Terasa", "Garaža"] : ["Terasa"],
+      cijena: i === 0 && broj(p.cijenaOd) ? broj(p.cijenaOd) : Math.round((cijenaM2 * kv) / 1000) * 1000,
+      valuta,
+      status: "Slobodno",
+    } satisfies Jedinica;
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Specifikacije projekta vrijede za sve jedinice: jedinica u `detalji` i `pogodnosti` čuva samo svoje podatke
 // i izmjene, a ostalo preuzima iz projekta. Promjena u projektu tako stiže do svih jedinica koje je nisu mijenjale.
 
-export type ProjekatZaJedinice = Pick<ProjekatInvestitora, "spratova" | "rok" | "status" | "zavrsen"> & Pick<DodaciProjekta, "specifikacije" | "oprema">;
+export type ProjekatZaJedinice = Pick<ProjekatInvestitora, "spratova" | "rok" | "status" | "zavrsen" | "vrsta"> & Pick<DodaciProjekta, "specifikacije" | "oprema">;
 
 /** Grijanje i energetski razred iz specifikacija projekta, u vrijednostima obrasca oglasa. */
 const GRIJANJE_OGLASA: Record<string, string> = { "Podno grijanje, toplotna pumpa": "Toplotna pumpa" };
@@ -285,6 +322,10 @@ const POGODNOST_OPREME: Record<string, string> = {
   "Pristup za invalide": "Pristup za invalide",
   "Punionica za električna vozila": "Punionica za električna vozila",
   "Solarni paneli": "Solarni paneli",
+  // oprema tipa montažne kuće
+  "Klima uređaji": "Klima uređaj",
+  Kamin: "Kamin",
+  "Natkrivena terasa": "Terasa",
 };
 
 /** Podaci koje jedinica date vrste dobija iz projekta (samo polja i pogodnosti koje njena kategorija ima). */
@@ -293,7 +334,10 @@ export function izProjekta(p: ProjekatZaJedinice, vrsta: VrstaJedinice): { detal
   const kandidati: Record<string, string | undefined> = {
     spratova: p.spratova > 0 ? String(p.spratova) : undefined,
     godina: /(\d{4})/.exec(p.rok)?.[1],
-    stanje: p.zavrsen || p.status === "Useljivo" || p.status === "Završen" ? "Novogradnja" : "U izgradnji",
+    // kuća iz ponude proizvođača je nova; zgrada je novogradnja kad je useljiva
+    stanje: p.vrsta === "montazne" || p.zavrsen || p.status === "Useljivo" || p.status === "Završen" ? "Novogradnja" : "U izgradnji",
+    // kuće: broj etaža iz projekta (tipa kuće)
+    etaze: p.vrsta === "montazne" && p.spratova > 0 ? (p.spratova >= 4 ? "4 i više" : String(p.spratova)) : undefined,
     grijanje: s.grijanje && (GRIJANJE_OGLASA[s.grijanje] ?? s.grijanje),
     energetski: s.energetski && (ENERGETSKI_OGLASA[s.energetski] ?? s.energetski),
   };
@@ -306,6 +350,7 @@ export function izProjekta(p: ProjekatZaJedinice, vrsta: VrstaJedinice): { detal
   const garaza = KATEGORIJA_JEDINICE[vrsta] === "stanovi" || KATEGORIJA_JEDINICE[vrsta] === "odmor" ? "Garaža" : "Parking";
   const zelje = [
     "Novogradnja",
+    p.vrsta === "montazne" && "Montažna",
     Number(s.liftovi) > 0 && "Lift",
     Number(s.garaza) > 0 && garaza,
     /klima|VRF/i.test(s.hladjenje ?? "") && !/priprema|bez/i.test(s.hladjenje ?? "") && "Klima uređaj",

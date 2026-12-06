@@ -8,7 +8,7 @@ import { isMarket, localize } from "@/lib/i18n";
 import { getInvestitor, INVESTITORI } from "@/lib/investitori";
 
 export function generateStaticParams() {
-  return INVESTITORI.map((i) => ({ slug: i.slug }));
+  return INVESTITORI.filter((i) => i.vrsta !== "montazne").map((i) => ({ slug: i.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[m]/investitor/[slug]">): Promise<Metadata> {
@@ -34,7 +34,8 @@ export default function InvestitorPage({ params }: PageProps<"/[m]/investitor/[s
 async function Investitor({ params }: Pick<PageProps<"/[m]/investitor/[slug]">, "params">) {
   const { m, slug } = await params;
   const inv = getInvestitor(slug);
-  if (!isMarket(m) || !inv) notFound();
+  // proizvođači montažnih kuća imaju svoju stranicu (/montazne-kuce/[slug])
+  if (!isMarket(m) || !inv || inv.vrsta === "montazne") notFound();
   return (
     <div className="bg-white text-navy">
       <Header2 />

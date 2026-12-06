@@ -6,7 +6,9 @@ import { T, TF, TX } from "@/components/T";
 import { projektiFirme } from "@/lib/auth/demo";
 import { useNalog } from "@/lib/auth/useNalog";
 import { localize } from "@/lib/i18n";
-import { zavrsen, type Investitor, type ProjekatInvestitora, type Referenca } from "@/lib/investitori";
+import { putanjaInvestitora, vrstaInvestitora, zavrsen, type Investitor, type ProjekatInvestitora, type Referenca, type VrstaProjekata } from "@/lib/investitori";
+import { fmtCijena, uOglasniku, type Jedinica } from "@/lib/jedinice";
+import { putanjaModela, putanjaTipa } from "@/lib/tipoviKuca";
 import { useTrziste } from "@/lib/useTrziste";
 
 /**
@@ -23,6 +25,35 @@ function useProjekti(inv: Investitor): ProjekatInvestitora[] {
   );
 }
 
+/**
+ * Tekstovi stranice za investitora u novogradnji i za proizvođača montažnih kuća (ista stranica, projekti su tipovi
+ * kuća). Prevode se kao i ostali tekstovi (lib/jezikStraniInvestitor.ts).
+ */
+const RIJECI = {
+  novogradnja: {
+    uloga: "Investitor",
+    izdvojeni: "Izdvojeni projekat",
+    broj: "Stanova",
+    pogledaj: "Pogledaj stanove",
+    pogledajHref: "/novogradnja",
+    aktuelni: "Aktuelni projekti",
+    aktuelniOpis: "Projekti u pripremi i izgradnji, sa stanovima u prodaji.",
+    zavrseni: "Završeni projekti",
+    zavrseniOpis: "Useljene zgrade; u nekima su još stanovi u ponudi.",
+  },
+  montazne: {
+    uloga: "Proizvođač montažnih kuća",
+    izdvojeni: "Izdvojeni tip kuće",
+    broj: "Modela",
+    pogledaj: "Pogledaj tip kuće",
+    pogledajHref: "/kuce",
+    aktuelni: "Tipovi kuća",
+    aktuelniOpis: "Tipovi kuća u ponudi i uskoro u ponudi, s modelima i cijenama ključ u ruke.",
+    zavrseni: "Povučeni iz ponude",
+    zavrseniOpis: "Tipovi kuća koji se više ne proizvode.",
+  },
+} as const;
+
 /** 1 stan, 2–4 stana, 5 i više stanova (11–14 stanova). */
 function stanova(n: number) {
   const d = n % 10, h = n % 100;
@@ -32,7 +63,7 @@ function stanova(n: number) {
 }
 
 /** Naljepnica na fotografiji (status, "3D prikaz", "Izdvojeni projekat"). */
-function Oznaka({ children, boja = "navy" }: { children: React.ReactNode; boja?: "navy" | "zlatna" | "bijela" }) {
+export function Oznaka({ children, boja = "navy" }: { children: React.ReactNode; boja?: "navy" | "zlatna" | "bijela" }) {
   const stil = { navy: "bg-navy text-white", zlatna: "bg-[#c9a659] text-white", bijela: "bg-white text-navy" }[boja];
   return <span className={`inline-block px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide ${stil}`}>{children}</span>;
 }
@@ -53,13 +84,13 @@ function Prodano({ posto, svijetla = false }: { posto: number; svijetla?: boolea
 }
 
 /** Naslov rubrike: kvadratić i naslov, kao naslovi stranica na sajtu, s brojem stavki. */
-function NaslovRubrike({ id, naslov, podnaslov, broj }: { id: string; naslov: string; podnaslov: string; broj: number }) {
+export function NaslovRubrike({ id, naslov, podnaslov, broj }: { id: string; naslov: string; podnaslov: string; broj?: number }) {
   return (
     <div className="flex flex-col gap-1">
       <h2 id={id} className="h-display m-0 flex items-center gap-3 text-[24px] leading-[1.15] md:text-[32px]">
         <span aria-hidden="true" className="h-2.5 w-2.5 flex-none bg-current md:h-3 md:w-3" />
         <T>{naslov}</T>
-        <span className="text-[15px] font-normal text-muted md:text-[18px]">({broj})</span>
+        {broj !== undefined && <span className="text-[15px] font-normal text-muted md:text-[18px]">({broj})</span>}
       </h2>
       <p className="m-0 text-[15px] text-muted md:text-[17px]"><T>{podnaslov}</T></p>
     </div>
@@ -70,10 +101,11 @@ function NaslovRubrike({ id, naslov, podnaslov, broj }: { id: string; naslov: st
  * Izdvojeni projekat preko većeg dijela ekrana: glavna fotografija ili 3D prikaz, naziv, ključni podaci i radnje.
  * Služi za promociju jednog projekta investitora.
  */
-function IzdvojeniProjekat({ p, investitor }: { p: ProjekatInvestitora; investitor: string }) {
+function IzdvojeniProjekat({ p, investitor, vrsta, href }: { p: ProjekatInvestitora; investitor: string; vrsta: VrstaProjekata; /** stranica tipa kuće */ href?: string }) {
+  const R = RIJECI[vrsta];
   const podaci: [string, React.ReactNode][] = [
     ["Rok", <TX key="r">{p.rok}</TX>],
-    ["Stanova", p.stanova],
+    [R.broj, p.stanova],
     ["Površine", p.povrsine],
     ["Cijena od", p.cijenaOd],
   ];
@@ -85,7 +117,7 @@ function IzdvojeniProjekat({ p, investitor }: { p: ProjekatInvestitora; investit
       {/* zatamnjenje: odozdo za tekst, slijeva na računaru */}
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,24,48,0.92)_0%,rgba(0,24,48,0.55)_45%,rgba(0,24,48,0.1)_75%)] md:bg-[linear-gradient(to_right,rgba(0,24,48,0.9)_0%,rgba(0,24,48,0.6)_40%,rgba(0,24,48,0)_70%)]" />
       <div className="absolute left-4 top-4 flex flex-wrap gap-2 md:left-8 md:top-6">
-        <Oznaka boja="zlatna"><T>Izdvojeni projekat</T></Oznaka>
+        <Oznaka boja="zlatna"><T>{R.izdvojeni}</T></Oznaka>
         {p.render && <Oznaka boja="bijela"><T>3D prikaz</T></Oznaka>}
       </div>
       <div className="flex w-full max-w-[720px] flex-col gap-4 px-4 pb-6 pt-24 md:gap-5 md:px-8 md:pb-12">
@@ -107,12 +139,14 @@ function IzdvojeniProjekat({ p, investitor }: { p: ProjekatInvestitora; investit
             </div>
           ))}
         </dl>
-        <div className="max-w-[420px]">
-          <Prodano posto={p.prodano} svijetla />
-        </div>
+        {vrsta === "novogradnja" && (
+          <div className="max-w-[420px]">
+            <Prodano posto={p.prodano} svijetla />
+          </div>
+        )}
         <div className="flex flex-wrap gap-3">
-          <Link href="/novogradnja" className="inline-flex min-h-12 items-center bg-[#c9a659] px-6 text-[15px] font-bold text-white no-underline hover:bg-[#b8964a]">
-            <T>Pogledaj stanove</T>
+          <Link href={href ?? R.pogledajHref} className="inline-flex min-h-12 items-center bg-[#c9a659] px-6 text-[15px] font-bold text-white no-underline hover:bg-[#b8964a]">
+            <T>{R.pogledaj}</T>
           </Link>
           <a href="#kontakt" className="inline-flex min-h-12 items-center border border-white px-6 text-[15px] text-white no-underline hover:bg-white/10">
             <T>Pošalji upit</T>
@@ -124,10 +158,13 @@ function IzdvojeniProjekat({ p, investitor }: { p: ProjekatInvestitora; investit
 }
 
 /** Kartica projekta u mreži (aktuelni i završeni). */
-function ProjekatKartica({ p }: { p: ProjekatInvestitora }) {
+function ProjekatKartica({ p, vrsta, proizvodjac }: { p: ProjekatInvestitora & { jedinice?: Jedinica[] }; vrsta: VrstaProjekata; /** slug proizvođača: tip kuće i modeli vode na svoje stranice */ proizvodjac?: string }) {
   const gotov = zavrsen(p);
+  const mk = vrsta === "montazne";
+  // modeli tipa kuće u ponudi (slobodne jedinice), s vezom na oglas
+  const modeli = mk ? (p.jedinice ?? []).filter(uOglasniku) : [];
   return (
-    <article className="flex flex-col overflow-hidden border border-sky bg-white text-navy">
+    <article className={`${mk && proizvodjac ? "relative hover:border-navy" : ""} flex flex-col overflow-hidden border border-sky bg-white text-navy`}>
       <div className="relative aspect-[4/3] overflow-hidden">
         <Photo k={p.photo} alt={p.naziv} />
         <div className="absolute left-0 top-0 flex gap-px">
@@ -137,18 +174,39 @@ function ProjekatKartica({ p }: { p: ProjekatInvestitora }) {
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4">
         <div className="flex flex-col gap-0.5">
-          <h3 className="h-display m-0 text-[18px] leading-tight"><TX>{p.naziv}</TX></h3>
+          <h3 className="h-display m-0 text-[18px] leading-tight">
+            {mk && proizvodjac ? (
+              <Link href={putanjaTipa(proizvodjac, p)} className="text-navy no-underline after:absolute after:inset-0 hover:underline">
+                <TX>{p.naziv}</TX>
+              </Link>
+            ) : (
+              <TX>{p.naziv}</TX>
+            )}
+          </h3>
           <span className="text-[14px] text-muted"><TX>{p.lokacija}</TX></span>
         </div>
         <p className="m-0 text-[14px] leading-snug text-ink"><TX>{p.opis}</TX></p>
         <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-[13px] text-muted">
-          <li><TF s={`{n} ${stanova(p.stanova)}`} v={{ n: p.stanova }} /></li>
+          <li>{mk ? <TF s="{n} modela" v={{ n: p.stanova }} /> : <TF s={`{n} ${stanova(p.stanova)}`} v={{ n: p.stanova }} />}</li>
           <li>{p.povrsine}</li>
-          <li><TF s="{n} spratova" v={{ n: p.spratova }} /></li>
+          <li>{mk ? p.spratova === 1 ? <T>Prizemnica</T> : <TF s="{n} etaže" v={{ n: p.spratova }} /> : <TF s="{n} spratova" v={{ n: p.spratova }} />}</li>
         </ul>
         <span className="self-start bg-ice px-2.5 py-1 text-[13px] font-bold"><TX>{p.rok}</TX></span>
         <div className="mt-auto flex flex-col gap-2.5 pt-1">
-          {gotov && p.prodano === 100 ? (
+          {mk ? (
+            modeli.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1 border-t border-line-soft p-0 pt-2 text-[14px]">
+                {modeli.map((j) => (
+                  <li key={j.id} className="flex items-baseline justify-between gap-2">
+                    <Link href={proizvodjac ? putanjaModela(proizvodjac, p, j) : `/oglas/${j.id}`} className="relative z-[1] text-navy underline-offset-2 hover:underline">
+                      <TX>{j.oznaka}</TX>
+                    </Link>
+                    <span className="text-muted">{fmtCijena(j)}</span>
+                  </li>
+                ))}
+              </ul>
+            )
+          ) : gotov && p.prodano === 100 ? (
             <span className="text-[14px] font-bold text-[#1e5e3a]"><T>Rasprodano</T></span>
           ) : (
             <Prodano posto={p.prodano} />
@@ -190,21 +248,31 @@ function ReferencaKartica({ r }: { r: Referenca }) {
  * predstavljanje investitora s brojkama, aktuelni projekti, završeni projekti, reference i kontakt.
  */
 export function InvestitorLanding({ inv }: { inv: Investitor }) {
+  const vrsta = vrstaInvestitora(inv);
+  const R = RIJECI[vrsta];
   const projekti = useProjekti(inv);
   const izdvojeni = projekti.find((p) => p.izdvojen && !zavrsen(p));
   const aktuelni = projekti.filter((p) => !zavrsen(p));
   const zavrseni = projekti.filter(zavrsen);
   const izgradjenih = zavrseni.reduce((s, p) => s + p.stanova, 0);
-  const brojke: [number, string][] = [
-    [aktuelni.length, "aktuelnih projekata"],
-    [zavrseni.length, "završenih projekata"],
-    [izgradjenih, "izgrađenih stanova"],
-    [inv.osnovan, "godina osnivanja"],
-  ];
+  const brojke: [number, string][] =
+    vrsta === "montazne"
+      ? [
+          [aktuelni.length, "tipova kuća u ponudi"],
+          [aktuelni.reduce((s, p) => s + p.stanova, 0), "modela kuća"],
+          [inv.reference.length, "referentnih objekata"],
+          [inv.osnovan, "godina osnivanja"],
+        ]
+      : [
+          [aktuelni.length, "aktuelnih projekata"],
+          [zavrseni.length, "završenih projekata"],
+          [izgradjenih, "izgrađenih stanova"],
+          [inv.osnovan, "godina osnivanja"],
+        ];
   const mreza = "m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 md:gap-6 lg:grid-cols-3";
   return (
     <main className="pb-12 md:pb-16">
-      {izdvojeni && <IzdvojeniProjekat p={izdvojeni} investitor={inv.naziv} />}
+      {izdvojeni && <IzdvojeniProjekat p={izdvojeni} investitor={inv.naziv} vrsta={vrsta} href={vrsta === "montazne" ? putanjaTipa(inv.slug, izdvojeni) : undefined} />}
 
       {/* investitor: znak, naziv, opis i brojke, u zlatnom okviru na krem podlozi kao istaknuti dijelovi sajta */}
       <section aria-labelledby="investitor" className="px-4 pt-6 md:px-8 md:pt-10">
@@ -215,7 +283,7 @@ export function InvestitorLanding({ inv }: { inv: Investitor }) {
                 {inv.inicijali}
               </span>
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="text-[13px] uppercase tracking-wide text-muted"><T>Investitor</T></span>
+                <span className="text-[13px] uppercase tracking-wide text-muted"><T>{R.uloga}</T></span>
                 <h1 id="investitor" className="h-display m-0 text-[26px] leading-[1.1] text-navy md:text-[34px]"><TX>{inv.naziv}</TX></h1>
               </div>
             </div>
@@ -235,11 +303,11 @@ export function InvestitorLanding({ inv }: { inv: Investitor }) {
 
       {aktuelni.length > 0 && (
         <section aria-labelledby="aktuelni" className="flex flex-col gap-4 px-4 pt-8 md:gap-6 md:px-8 md:pt-12">
-          <NaslovRubrike id="aktuelni" naslov="Aktuelni projekti" podnaslov="Projekti u pripremi i izgradnji, sa stanovima u prodaji." broj={aktuelni.length} />
+          <NaslovRubrike id="aktuelni" naslov={R.aktuelni} podnaslov={R.aktuelniOpis} broj={aktuelni.length} />
           <ul className={mreza}>
             {aktuelni.map((p) => (
               <li key={p.slug} className="flex">
-                <ProjekatKartica p={p} />
+                <ProjekatKartica p={p} vrsta={vrsta} proizvodjac={vrsta === "montazne" ? inv.slug : undefined} />
               </li>
             ))}
           </ul>
@@ -248,11 +316,11 @@ export function InvestitorLanding({ inv }: { inv: Investitor }) {
 
       {zavrseni.length > 0 && (
         <section aria-labelledby="zavrseni" className="flex flex-col gap-4 px-4 pt-8 md:gap-6 md:px-8 md:pt-12">
-          <NaslovRubrike id="zavrseni" naslov="Završeni projekti" podnaslov="Useljene zgrade; u nekima su još stanovi u ponudi." broj={zavrseni.length} />
+          <NaslovRubrike id="zavrseni" naslov={R.zavrseni} podnaslov={R.zavrseniOpis} broj={zavrseni.length} />
           <ul className={mreza}>
             {zavrseni.map((p) => (
               <li key={p.slug} className="flex">
-                <ProjekatKartica p={p} />
+                <ProjekatKartica p={p} vrsta={vrsta} proizvodjac={vrsta === "montazne" ? inv.slug : undefined} />
               </li>
             ))}
           </ul>
@@ -293,26 +361,29 @@ export function InvestitorLanding({ inv }: { inv: Investitor }) {
   );
 }
 
-/** Kratki pregled investitora (za stranicu Novogradnja): znak, naziv, broj projekata, veza na stranicu investitora. */
-export function InvestitoriTraka({ investitori }: { investitori: Investitor[] }) {
+/**
+ * Kratki pregled investitora (stranica Novogradnja) ili proizvođača montažnih kuća (stranica Montažne kuće):
+ * znak, naziv, broj projekata ili tipova kuća, veza na stranicu firme.
+ */
+export function InvestitoriTraka({ investitori, naslov = "Investitori" }: { investitori: Investitor[]; naslov?: string }) {
   const s = useNalog();
   // broj projekata: iz Alata za investitore povezane s firmom (kao na stranici investitora)
   const projektiOd = (i: Investitor) => (s && i.firmaId ? projektiFirme(s.baza, i.firmaId) : i.projekti);
   return (
     <section aria-labelledby="investitori" className="flex flex-col gap-3 px-4 pb-12 md:gap-4 md:px-8 md:pb-16">
-      <h2 id="investitori" className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]"><T>Investitori</T></h2>
+      <h2 id="investitori" className="m-0 text-[14px] font-normal leading-[1.15] text-[#333333] md:text-[20px]"><T>{naslov}</T></h2>
       <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {investitori.map((i) => {
           const svi = projektiOd(i);
           const akt = svi.filter((p) => !zavrsen(p)).length;
           return (
             <li key={i.slug}>
-              <Link href={`/investitor/${i.slug}`} className="flex items-center gap-3 border border-sky bg-white p-3 text-navy no-underline hover:border-navy">
+              <Link href={putanjaInvestitora(i)} className="flex items-center gap-3 border border-sky bg-white p-3 text-navy no-underline hover:border-navy">
                 <span aria-hidden="true" className="h-display flex h-12 w-12 flex-none items-center justify-center bg-navy text-[17px] text-white">{i.inicijali}</span>
                 <span className="flex min-w-0 flex-col">
                   <span className="h-display text-[16px]"><TX>{i.naziv}</TX></span>
                   <span className="text-[13px] text-muted">
-                    <TF s="{a} aktuelnih, {z} završenih projekata" v={{ a: akt, z: svi.length - akt }} />
+                    {i.vrsta === "montazne" ? <TF s="{a} tipova kuća u ponudi" v={{ a: akt }} /> : <TF s="{a} aktuelnih, {z} završenih projekata" v={{ a: akt, z: svi.length - akt }} />}
                   </span>
                 </span>
                 <span aria-hidden="true" className="ml-auto text-[20px]">›</span>

@@ -117,7 +117,8 @@ export function jedinicaKaoPonuda(x: ObjavljenaJedinica, z: Zemlja): Ponuda {
     sobe: Number.isNaN(sobe) ? (j.detalji.sobe === "Garsonjera" ? 1 : undefined) : sobe,
     price: fmtCijena(j),
     dana: dana(p),
-    pogodnosti: j.pogodnosti,
+    // model kuće: garaža i terasa s popisa prostorija su i pogodnosti po kojima se filtrira u kategoriji Kuće
+    pogodnosti: [...new Set([...j.pogodnosti, ...(j.prostorije ?? []).filter((x) => x === "Garaža" || x === "Terasa")])],
     photos: fotografijeJedinice(x),
   };
 }

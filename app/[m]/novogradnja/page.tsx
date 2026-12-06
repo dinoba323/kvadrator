@@ -19,7 +19,7 @@ export default async function NovogradnjaPage({ params }: PageProps<"/[m]/novogr
       <Header2 />
       <Novogradnja m={m} />
       {/* investitori s vlastitim stranicama (aktuelni i završeni projekti, reference) */}
-      <InvestitoriTraka investitori={localize(m, INVESTITORI)} />
+      <InvestitoriTraka investitori={localize(m, INVESTITORI.filter((i) => i.vrsta !== "montazne"))} />
       <Footer2 m={m} />
     </div>
   );

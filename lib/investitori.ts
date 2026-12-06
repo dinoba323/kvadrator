@@ -1,11 +1,22 @@
 import type { PhotoKey } from "./photos";
 
-/** Faza projekta; završeni projekti idu u posebnu rubriku. */
-export type StatusProjekta = "Dozvole" | "Grubi radovi" | "Završni radovi" | "Useljivo" | "Završen";
+/**
+ * Faza projekta; završeni projekti idu u posebnu rubriku. Tip montažne kuće ima status u ponudi
+ * (povučeni iz ponude idu u posebnu rubriku, kao završeni projekti).
+ */
+export type StatusProjekta = "Dozvole" | "Grubi radovi" | "Završni radovi" | "Useljivo" | "Završen" | "Uskoro u ponudi" | "U ponudi" | "Povučen iz ponude";
+
+/**
+ * Vrsta projekata firme: novogradnja (projekti zgrada, jedinice su stanovi, lokali, garaže) ili montažne kuće
+ * (tipovi kuća, jedinice su modeli kuće). Obje koriste iste Alate, obrasce i oglasnik.
+ */
+export type VrstaProjekata = "novogradnja" | "montazne";
 
 /** Projekat investitora (aktuelni ili završeni). */
 export type ProjekatInvestitora = {
   slug: string;
+  /** "montazne": tip montažne kuće; bez polja projekat novogradnje */
+  vrsta?: VrstaProjekata;
   naziv: string;
   lokacija: string;
   status: StatusProjekta;
@@ -36,6 +47,8 @@ export type Referenca = { naziv: string; lokacija: string; godina: number; vrsta
 
 export type Investitor = {
   slug: string;
+  /** "montazne": proizvođač montažnih kuća (stranica /montazne-kuce/[slug], projekti su tipovi kuća) */
+  vrsta?: VrstaProjekata;
   naziv: string;
   /** dva slova za znak kad nema logotipa */
   inicijali: string;
@@ -210,9 +223,84 @@ export const INVESTITORI: Investitor[] = [
   },
 ];
 
+/**
+ * Proizvođači montažnih kuća: isti oblik kao investitor, a projekti su tipovi kuća. Broj "stanova" je broj modela
+ * tipa, površine su površine modela, spratova je broj etaža, a rok je rok isporuke i montaže.
+ */
+INVESTITORI.push({
+  slug: "drvo-kuce",
+  vrsta: "montazne",
+  naziv: "Drvo Kuće d.o.o.",
+  inicijali: "DK",
+  opis: "Proizvodimo montažne kuće od drveta u vlastitoj fabrici, od projekta do ključa u ruke. Montaža na vašoj parceli traje nekoliko sedmica, uz garanciju na konstrukciju.",
+  osnovan: 2009,
+  sjediste: "Banja Luka",
+  telefon: "+387 51 000 300",
+  email: "prodaja@drvo-kuce.primjer",
+  firmaId: "f-mk",
+  projekti: [
+    {
+      slug: "alpina",
+      vrsta: "montazne",
+      naziv: "Alpina",
+      lokacija: "Industrijska 3, Banja Luka",
+      status: "U ponudi",
+      rok: "Montaža za 90 dana",
+      photo: "ulaz-kuca",
+      izdvojen: true,
+      opis: "Prizemna i spratna porodična kuća s dvovodnim krovom i velikom natkrivenom terasom. Modeli od 90 do 150 m².",
+      stanova: 4,
+      povrsine: "90–150 m²",
+      spratova: 2,
+      prodano: 0,
+      cijenaOd: "118.000 KM",
+    },
+    {
+      slug: "fjord",
+      vrsta: "montazne",
+      naziv: "Fjord",
+      lokacija: "Industrijska 3, Banja Luka",
+      status: "U ponudi",
+      rok: "Montaža za 75 dana",
+      photo: "bijele-kuce",
+      opis: "Skandinavska kuća ravnih linija s velikim staklenim površinama i ravnim krovom.",
+      stanova: 3,
+      povrsine: "75–120 m²",
+      spratova: 1,
+      prodano: 0,
+      cijenaOd: "138.000 KM",
+    },
+    {
+      slug: "bor",
+      vrsta: "montazne",
+      naziv: "Bor",
+      lokacija: "Industrijska 3, Banja Luka",
+      status: "Uskoro u ponudi",
+      rok: "Montaža za 60 dana",
+      photo: "brezuljci2",
+      render: true,
+      opis: "Mala drvena kuća za vikend ili za mladu porodicu, s galerijom u potkrovlju.",
+      stanova: 3,
+      povrsine: "50–88 m²",
+      spratova: 1,
+      prodano: 0,
+      cijenaOd: "84.000 KM",
+    },
+  ],
+  reference: [
+    { naziv: "Naselje montažnih kuća Lauš", lokacija: "Lauš, Banja Luka", godina: 2022, vrsta: "Stambeni objekti", narucilac: "Privatni investitor", photo: "dvoriste" },
+    { naziv: "Planinske kuće na Jahorini", lokacija: "Jahorina", godina: 2020, vrsta: "Turistički objekti", narucilac: "Privatni investitor", photo: "brezuljci" },
+  ],
+});
+
 export function getInvestitor(slug: string) {
   return INVESTITORI.find((i) => i.slug === slug);
 }
+
+/** Vrsta projekata investitora (proizvođač montažnih kuća ili investitor u novogradnji). */
+export const vrstaInvestitora = (i: Pick<Investitor, "vrsta">): VrstaProjekata => i.vrsta ?? "novogradnja";
+/** Javna stranica firme: investitor u novogradnji ili proizvođač montažnih kuća. */
+export const putanjaInvestitora = (i: Pick<Investitor, "vrsta" | "slug">) => (i.vrsta === "montazne" ? `/montazne-kuce/${i.slug}` : `/investitor/${i.slug}`);
 
 /** Završeni projekti idu u svoju rubriku; ostali su aktuelni. */
 export const zavrsen = (p: Pick<ProjekatInvestitora, "zavrsen">) => !!p.zavrsen;

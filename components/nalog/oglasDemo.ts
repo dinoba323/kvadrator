@@ -85,7 +85,7 @@ export const kategorijaOglasa = (o: DemoOglas) => o.kategorija ?? kategorijaIzNa
 export const tipOglasa = (o: DemoOglas) => (/\/noć/.test(o.cijena) ? "Najam po noći" : rastaviCijenu(o.cijena).najam ? "Najam" : "Prodaja");
 
 /** Naziv polja tipa kao u obrascu za objavu ("Tip stana", "Vrsta prostora"…). */
-const TIP_NAZIV: Partial<Record<CategoryId, string>> = { stanovi: "Tip stana", odmor: "Tip objekta", poslovni: "Vrsta prostora", garaze: "Vrsta" };
+const TIP_NAZIV: Partial<Record<CategoryId, string>> = { stanovi: "Tip stana", kuce: "Tip kuće", odmor: "Tip objekta", poslovni: "Vrsta prostora", garaze: "Vrsta" };
 
 /**
  * Javni oglas jedinice projekta: isti prikaz kao svaki oglas, s podacima jedinice (vrsta oglasa, tip, detalji
@@ -94,6 +94,8 @@ const TIP_NAZIV: Partial<Record<CategoryId, string>> = { stanovi: "Tip stana", o
 export function oglasIzJedinice(x: ObjavljenaJedinica, b: Baza): Oglas {
   const { p, j } = x;
   const cat = kategorijaJedinice(j);
+  // jedinica tipa montažne kuće: proizvođač umjesto investitora, tip kuće umjesto projekta
+  const mk = p.vrsta === "montazne";
   const vrsta = j.vrstaOglasa === "Prodaja" ? "prodaja" : "najam";
   const uzor = OGLASI.find((o) => o.cat === cat && o.vrsta === vrsta) ?? OGLASI.find((o) => o.cat === cat) ?? OGLASI[0];
   const firma = b.firme.find((f) => f.id === p.firmaId);
@@ -112,6 +114,7 @@ export function oglasIzJedinice(x: ObjavljenaJedinica, b: Baza): Oglas {
 
   const keyFacts: Oglas["keyFacts"] = [{ icon: "area", value: `${povrsina.toLocaleString("de-DE")} m²`, sub: cat === "garaze" ? j.tip : "Površina" }];
   if (d.sobe) keyFacts.push({ icon: "rooms", value: d.sobe === "Garsonjera" ? "Garsonjera" : `${d.sobe} sobe`, sub: d.kupatila ? `${d.kupatila} kupatila` : "" });
+  if (d.etaze) keyFacts.push({ icon: "floor", value: d.etaze === "1" ? "Prizemnica" : `${d.etaze} etaže`, sub: "" });
   if (d.sprat || d.nivo) keyFacts.push({ icon: "floor", value: d.sprat ? (/^\d+$/.test(d.sprat) ? `${d.sprat}. sprat` : d.sprat) : `Nivo ${d.nivo}`, sub: d.spratova ? `od ${d.spratova}` : "" });
   if (d.godina) keyFacts.push({ icon: "year", value: `${d.godina}.`, sub: d.stanje ?? "" });
 
@@ -131,17 +134,31 @@ export function oglasIzJedinice(x: ObjavljenaJedinica, b: Baza): Oglas {
     },
     { title: "Detalji nekretnine", rows: polja.map((q) => ({ dt: q.naziv, dd: vrijednost(q.id) })).filter((r) => r.dd) },
     ...(j.pogodnosti.length ? [{ title: "Pogodnosti i oprema", rows: j.pogodnosti.map((q) => ({ dt: q, dd: "Da" })) }] : []),
-    {
-      title: "Projekat",
-      rows: [
-        { dt: "Projekat", dd: p.naziv },
-        { dt: "Oznaka jedinice", dd: j.oznaka },
-        { dt: "Investitor", dd: firma?.naziv ?? "" },
-        { dt: "Lokacija", dd: p.lokacija },
-        { dt: "Faza projekta", dd: p.status },
-        { dt: "Rok useljenja", dd: p.rok },
-      ].filter((r) => r.dd),
-    },
+    mk
+      ? {
+          title: "Tip kuće",
+          rows: [
+            { dt: "Tip kuće", dd: p.naziv },
+            { dt: "Model", dd: j.oznaka },
+            { dt: "Proizvođač", dd: firma?.naziv ?? "" },
+            { dt: "Izložbena kuća ili proizvodnja", dd: p.lokacija },
+            { dt: "Rok isporuke i montaže", dd: p.rok },
+            { dt: "Stepen gotovosti", dd: p.specifikacije?.gotovost ?? "" },
+            { dt: "Konstrukcija", dd: p.specifikacije?.konstrukcija ?? "" },
+            { dt: "Garancija na konstrukciju (godina)", dd: p.specifikacije?.garancija ?? "" },
+          ].filter((r) => r.dd),
+        }
+      : {
+          title: "Projekat",
+          rows: [
+            { dt: "Projekat", dd: p.naziv },
+            { dt: "Oznaka jedinice", dd: j.oznaka },
+            { dt: "Investitor", dd: firma?.naziv ?? "" },
+            { dt: "Lokacija", dd: p.lokacija },
+            { dt: "Faza projekta", dd: p.status },
+            { dt: "Rok useljenja", dd: p.rok },
+          ].filter((r) => r.dd),
+        },
   ];
 
   return {
@@ -154,21 +171,23 @@ export function oglasIzJedinice(x: ObjavljenaJedinica, b: Baza): Oglas {
     title: naslov,
     location: p.lokacija,
     crumbCity: p.lokacija.split(",").at(-1)!.trim(),
-    badges: ["Novogradnja", p.naziv],
+    badges: [mk ? "Montažna kuća" : "Novogradnja", p.naziv],
     photos: foto.map((k, i) => ({ k, alt: `${naslov}, fotografija ${i + 1}` })),
     photoCount: foto.length,
     keyFacts,
-    description: j.opis?.trim() ? j.opis.split(/\n+/).filter(Boolean) : [`${naslov}, jedinica ${j.oznaka} u projektu ${p.naziv} (${p.lokacija}).`, p.opis].filter(Boolean),
+    description: j.opis?.trim() ? j.opis.split(/\n+/).filter(Boolean) : [mk ? `${naslov}, model ${j.oznaka} iz ponude tipa kuće ${p.naziv}.` : `${naslov}, jedinica ${j.oznaka} u projektu ${p.naziv} (${p.lokacija}).`, p.opis].filter(Boolean),
     groups,
     attrCount: groups.reduce((n, g) => n + g.rows.length, 0),
     price: { main: cijena, sub: "", pin: cijena },
-    advertiser: { name: firma?.naziv ?? uzor.advertiser.name, role: "Investitor", phone: autor?.telefon || uzor.advertiser.phone, private: false },
+    advertiser: { name: firma?.naziv ?? uzor.advertiser.name, role: mk ? "Proizvođač" : "Investitor", phone: autor?.telefon || uzor.advertiser.phone, private: false },
     published: fmtDatum(p.objavljen),
-    uloga: "Investitor, provjeren oglašivač",
+    uloga: mk ? "Proizvođač montažnih kuća, provjeren oglašivač" : "Investitor, provjeren oglašivač",
     mapArea: p.lokacija,
     istaknuto: [
-      { icon: "building", title: "Novogradnja", text: `${p.naziv}, ${p.status.toLowerCase()}. ${p.rok}` },
-      { icon: "key", title: `Jedinica ${j.oznaka}`, text: [j.tip, d.sprat && (/^\d+$/.test(d.sprat) ? `${d.sprat}. sprat` : d.sprat), `${povrsina.toLocaleString("de-DE")} m²`].filter(Boolean).join(", ") },
+      mk
+        ? { icon: "building", title: "Montažna kuća", text: [`Tip kuće ${p.naziv}`, p.specifikacije?.gotovost, p.rok].filter(Boolean).join(". ") }
+        : { icon: "building", title: "Novogradnja", text: `${p.naziv}, ${p.status.toLowerCase()}. ${p.rok}` },
+      { icon: "key", title: mk ? `Model ${j.oznaka}` : `Jedinica ${j.oznaka}`, text: [j.tip, d.sprat && (/^\d+$/.test(d.sprat) ? `${d.sprat}. sprat` : d.sprat), `${povrsina.toLocaleString("de-DE")} m²`].filter(Boolean).join(", ") },
       ...(j.pogodnosti.length ? [{ icon: "star", title: "Pogodnosti", text: j.pogodnosti.slice(0, 5).join(", ") }] : []),
       { icon: "pin", title: "Lokacija", text: p.lokacija },
     ],
