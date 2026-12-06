@@ -7,7 +7,11 @@ import { StanCard } from "@/components/stanovi/StanCard";
 import type { Ponuda } from "@/lib/kategorije";
 import type { RegijaMjesta } from "@/lib/lokacija";
 import { PrikaziJos, usePrikaziJos } from "@/components/filteri/PrikaziJos";
-import { useTr } from "@/lib/useTrziste";
+import { useTr, useTrziste } from "@/lib/useTrziste";
+import { useNalog } from "@/lib/auth/useNalog";
+import type { CategoryId } from "@/lib/categories";
+import { zemlja } from "@/lib/i18n";
+import { jedinicaKaoPonuda, objavljeneJedinice } from "@/lib/jediniceOglasnik";
 
 import { T, TX } from "@/components/T";
 const SORT = [
@@ -28,7 +32,8 @@ const iznos = (s: string) => Number(s.replace(/[^\d]/g, ""));
  * a desno kartice oglasa u mreži, sa sortiranjem. Na mobitelu su filteri u sklopivom bloku iznad kartica.
  */
 export function KategorijaLanding({
-  items,
+  items: primjeri,
+  cat,
   tipNaziv,
   tipovi,
   pogodnosti,
@@ -37,6 +42,8 @@ export function KategorijaLanding({
   kategorija,
 }: {
   items: Ponuda[];
+  /** kategorija sajta: njene slobodne jedinice iz projekata novogradnje dodaju se oglasima */
+  cat: CategoryId;
   /** naziv kategorije (za spremljene oglase) */
   kategorija: string;
   /** regije i mjesta države odabrane na vrhu stranice */
@@ -47,6 +54,9 @@ export function KategorijaLanding({
   sobe?: boolean;
 }) {
   const tj = useTr();
+  const s = useNalog();
+  const z = zemlja(useTrziste());
+  const items = s ? [...objavljeneJedinice(s.baza, cat, z).map((x) => jedinicaKaoPonuda(x, z)), ...primjeri] : primjeri;
   const vrste = ["Sve", ...new Set(items.map((x) => x.vrsta))];
   const [vrsta, setVrsta] = useState("Sve");
   const [tip, setTip] = useState("");

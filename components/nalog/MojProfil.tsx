@@ -56,6 +56,9 @@ import { FOTO_KATEGORIJE, fotografijeOglasa } from "@/lib/objave";
 import { DrustveneMreze } from "./DrustveneMreze";
 import { UpitiTab, upitaNaCekanju } from "./Poruke";
 import { CijenaDijalog, datumObjave, grad, nazivProdaje, HistorijskiPodaci, ObrisiDijalog, ProdanoDijalog, rastaviCijenu, regijaOglasa } from "./Zavrseni";
+import { KorisnikAvatar } from "./KorisnikAvatar";
+import { ProjektiTab } from "./Projekti";
+import { INVESTITORI } from "@/lib/investitori";
 import { ObjaveMreze } from "./ObjaveMreze";
 import { kvadratnaSlika, smanjiSliku } from "./slike";
 import { KreditiTab, Novcic } from "./Krediti";
@@ -64,7 +67,7 @@ import { Brava, DemoNapomena, Dijalog, Kartica, Kvacica, NaslovStranice, Polje, 
 
 import { T, TF, TX } from "@/components/T";
 import { useTr } from "@/lib/useTrziste";
-type Tab = "oglasi" | "upiti" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
+type Tab = "oglasi" | "projekti" | "upiti" | "statistika" | "marketing" | "tim" | "paket" | "krediti" | "podaci" | "zavrseni";
 const fmtLimit = (n: number) => (n === Infinity ? "neograničeno" : String(n));
 
 function NijePrijavljen() {
@@ -85,17 +88,16 @@ function NijePrijavljen() {
   );
 }
 
-/** Profilna slika ili početno slovo imena. */
-export function Avatar({ k, velicina = 64 }: { k: Korisnik; velicina?: number }) {
-  return k.slika ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={k.slika} alt={`Profilna slika: ${k.ime}`} width={velicina} height={velicina} className="block shrink-0 border border-[#e8dcc0] bg-white object-cover" style={{ width: velicina, height: velicina }} />
-  ) : (
-    <span aria-hidden="true" className="flex shrink-0 items-center justify-center bg-navy font-bold text-white" style={{ width: velicina, height: velicina, fontSize: velicina * 0.42 }}>
-      <TX>{k.ime.charAt(0).toUpperCase()}</TX>
-    </span>
-  );
+/** Profilna slika, logo firme ili zadani avatar (isto pravilo kao u zaglavlju). */
+export function Avatar({ k, logo, velicina = 64 }: { k: Korisnik; logo?: string | null; velicina?: number }) {
+  return <KorisnikAvatar slika={k.slika} logo={logo} ime={k.ime} velicina={velicina} className={k.slika ? "border border-[#e8dcc0] bg-white" : ""} />;
 }
+
+/** Javna (landing) stranica firme, ako je firma ima: investitori u novogradnji. */
+const landingFirme = (firmaId?: string) => {
+  const inv = firmaId ? INVESTITORI.find((i) => i.firmaId === firmaId) : undefined;
+  return inv ? `/investitor/${inv.slug}` : undefined;
+};
 
 /** Zaglavlje Mog profila i Alata: naziv firme (ili ime), ime i tip korisnika, logo firme; desno dugmad. */
 function ZaglavljeNaloga({ s, k, stranica }: { s: Stanje; k: Korisnik; stranica: "profil" | "alati" }) {
@@ -103,6 +105,7 @@ function ZaglavljeNaloga({ s, k, stranica }: { s: Stanje; k: Korisnik; stranica:
   return (
     <NaslovStranice
       naslov={s.firma?.naziv ?? k.ime}
+      href={landingFirme(s.firma?.id)}
       opis={
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {s.firma && <span className="font-bold text-ink"><TX>{k.ime}</TX></span>}
@@ -116,7 +119,7 @@ function ZaglavljeNaloga({ s, k, stranica }: { s: Stanje; k: Korisnik; stranica:
             <img src={s.firma.logo.src} alt={`Logo: ${s.firma.naziv}`} className="max-h-full max-w-full object-contain" />
           </span>
         ) : stranica === "profil" ? (
-          <Avatar k={k} />
+          <Avatar k={k} logo={s.firma?.logo?.src} />
         ) : undefined
       }
     >
@@ -166,7 +169,7 @@ export function MojProfil() {
 }
 
 /**
- * Alati, dijelovi redom: Oglasi, Statistika, Marketing, Tim, Paket, Historijski podaci.
+ * Alati, dijelovi redom: Oglasi, Projekti (samo investitori), Upiti, Statistika, Marketing, Tim, Paket, Historijski podaci.
  * Vidljivi su samo dijelovi koji imaju smisla za tip korisnika (npr. Tim samo za firme s timom);
  * unutar dijela, opcije koje tip nema prikazane su zaključane.
  */
@@ -200,6 +203,8 @@ export function Alati() {
   const tabovi = (
     [
       ["oglasi", "Oglasi", oglasivac],
+      // projekti novogradnje: samo firme investitora
+      ["projekti", "Projekti", rastavi(k.sifra)?.grupa === "N"],
       ["upiti", "Upiti", oglasivac],
       ["statistika", "Statistika", oglasivac],
       ["marketing", "Marketing", oglasivac],
@@ -249,6 +254,7 @@ export function Alati() {
             }
           />
         )}
+        {tab === "projekti" && <ProjektiTab s={s} k={k} />}
         {tab === "upiti" && <UpitiTab s={s} k={k} />}
         {tab === "statistika" && <Statistika s={s} k={k} oglasId={statOglas} izaberi={setStatOglas} idi={idi} />}
         {tab === "marketing" && <Marketing s={s} k={k} idi={idi} />}
@@ -722,9 +728,16 @@ function Oglasi({ s, k, otvoriStatistiku }: { s: Stanje; k: Korisnik; otvoriStat
       )}
       {ima(k.sifra, "objava") && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <button type="button" disabled={!moze} className="btn-primary h-[52px] px-8 text-base disabled:opacity-50" onClick={() => setDijalog({ tip: "novi" })}>
-            <T>+ Objavi novi oglas</T>
-          </button>
+          {/* objava ide kroz obrazac u pet koraka (/novi-oglas) */}
+          {moze ? (
+            <Link href="/novi-oglas" className="btn-primary h-[52px] px-8 text-base">
+              <T>+ Objavi novi oglas</T>
+            </Link>
+          ) : (
+            <button type="button" disabled className="btn-primary h-[52px] px-8 text-base opacity-50">
+              <T>+ Objavi novi oglas</T>
+            </button>
+          )}
           <span className="text-[14px] text-muted">
             <TF s={rastavi(k.sifra) ? "Aktivni oglasi: {a} od {b} (za cijelu firmu, prema paketu)." : "Aktivni oglasi: {a} od {b}."} v={{ a: aktivnih, b: fmtLimit(lim) }} />
           </span>

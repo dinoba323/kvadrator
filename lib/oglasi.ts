@@ -36,6 +36,10 @@ export type Oglas = {
   mapArea: string;
   mapLabels: [string, string, string];
   directions: string;
+  /** "Zašto baš ova nekretnina": vlastite stavke oglasa umjesto zajedničkih za kategoriju */
+  istaknuto?: { icon: string; title: string; text: string }[];
+  /** uloga oglašivača ispod imena, kad nije privatna osoba ni agencija (npr. "Investitor") */
+  uloga?: string;
 };
 
 /** Primjer oglasa za svaki tip nekretnine (generisano iz kataloga atributa u docs/atributi). */

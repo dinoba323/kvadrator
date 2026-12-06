@@ -23,13 +23,20 @@ export const IZDVAJANJE: { dana: number; krediti: number }[] = [
   { dana: 30, krediti: 60 },
 ];
 
+/**
+ * "Cijena na upit": oglašivač upisuje cijenu (za pretragu i statistiku), ali je kupci ne vide na oglasu.
+ * Naplaćuje se jednom, pri objavi. Privremena cijena: konačne cijene usluga utvrđuju se naknadno.
+ */
+export const CIJENA_NA_UPIT = 100;
+
 /** Mjesečna cijena paketa firme u kreditima. */
 export const CIJENA_PAKETA: Record<Paket, number> = { osnovni: 0, standard: 99, premium: 249 };
 
-export type VrstaTransakcije = "kupovina" | "izdvajanje" | "paket" | "dodjela" | "povrat";
+export type VrstaTransakcije = "kupovina" | "izdvajanje" | "cijenaNaUpit" | "paket" | "dodjela" | "povrat";
 export const VRSTE_TRANSAKCIJA: Record<VrstaTransakcije, string> = {
   kupovina: "Kupovina kredita",
   izdvajanje: "Izdvajanje oglasa",
+  cijenaNaUpit: "Cijena na upit",
   paket: "Paket firme",
   dodjela: "Dodjela (Kvadrator)",
   povrat: "Povrat",

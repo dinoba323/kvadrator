@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
+import { useZatvaranjeMenija } from "@/lib/useZatvaranjeMenija";
 import { odjava, spremljeniKorisnika, stanjeKredita } from "@/lib/auth/demo";
 import { useNalog } from "@/lib/auth/useNalog";
 import { brojNeprocitanih } from "@/lib/poruke";
@@ -11,12 +12,14 @@ import { fmtKrediti, novcanik } from "@/lib/krediti";
 import { JezikLista } from "@/components/home2/RegionSelect";
 import { JEZIK_INFO, jezik } from "@/lib/i18n";
 import { useTr, useTrziste } from "@/lib/useTrziste";
+import { KorisnikAvatar } from "./KorisnikAvatar";
 import { Novcic } from "./Krediti";
 import { postaviTemu, useTema, type Tema } from "@/lib/tema";
 
 /** Zaglavlje na računaru: "Prijava" ili ime prijavljenog korisnika s menijem (alati, profil, jezik, panel, odjava). */
 export function NalogMeni() {
   const s = useNalog();
+  const zatvaranje = useZatvaranjeMenija().props;
   const router = useRouter();
   const t = useTr();
   const m = useTrziste();
@@ -28,16 +31,11 @@ export function NalogMeni() {
       </Link>
     );
   return (
-    <details className="relative">
+    // meni se zatvori 1 s nakon što miš ode s njega
+    <details className="relative" {...zatvaranje}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-1.5 [&::-webkit-details-marker]:hidden">
-        {k.slika ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={k.slika} alt="" width={32} height={32} className="h-8 w-8 object-cover" />
-        ) : (
-          <span className="flex h-8 w-8 items-center justify-center bg-navy text-[14px] font-bold text-white" aria-hidden="true">
-            {k.ime.charAt(0).toUpperCase()}
-          </span>
-        )}
+        {/* profilna slika, logo firme ili zadani avatar; ime je odmah desno, pa slika nema alt tekst */}
+        <KorisnikAvatar slika={k.slika} logo={s.firma?.logo?.src} ime="" velicina={32} />
         <span className="max-w-[160px] truncate">{k.ime.split(" ")[0]}</span>
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
           <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" />
@@ -177,6 +175,20 @@ export function KreditiZnacka() {
   );
 }
 
+/** Stavka "Krediti" sa stanjem, za mobilni meni (vodi na Alati → Krediti). */
+export function KreditiStavka({ className }: { className: string }) {
+  const s = useNalog();
+  const k = s?.korisnik;
+  const t = useTr();
+  if (!s || !k || !imaAlate(k.sifra)) return null;
+  const n = stanjeKredita(s.baza, novcanik(k));
+  return (
+    <Link href="/alati?tab=krediti" className={className}>
+      {t("Krediti")} ({n.toLocaleString("de-DE")})
+    </Link>
+  );
+}
+
 /** Srce u zaglavlju: broj spremljenih oglasa, vodi na stranicu Spremljeni oglasi. */
 export function SpremljeniIkona({ children }: { children: React.ReactNode }) {
   const s = useNalog();
@@ -205,9 +217,9 @@ export function SpremljeniStavka({ className }: { className: string }) {
   );
 }
 
-/** Adresa za objavu oglasa: neregistrovani posjetioci idu na stranicu koja objašnjava besplatnu objavu. */
+/** Adresa za objavu oglasa: prijavljeni idu na obrazac u pet koraka, neregistrovani na stranicu koja objašnjava besplatnu objavu. */
 export function useObjavaHref() {
-  return useNalog()?.korisnik ? "#" : "/objavi-oglas";
+  return useNalog()?.korisnik ? "/novi-oglas" : "/objavi-oglas";
 }
 
 /** Dugme za objavu u zaglavlju: neregistrovanima "Objavi besplatno oglas" (vodi na objašnjenje), prijavljenima "Objavi oglas". */
@@ -216,9 +228,9 @@ export function ObjaviDugme({ className }: { className: string }) {
   const t = useTr();
   if (k)
     return (
-      <a href="#" className={className}>
+      <Link href="/novi-oglas" className={className}>
         {t("Objavi oglas")}
-      </a>
+      </Link>
     );
   return (
     <Link href="/objavi-oglas" className={className}>
@@ -245,6 +257,12 @@ export function PorukeIkona({ children }: { children: React.ReactNode }) {
 }
 
 /** Broj razgovora s nepročitanim porukama prijavljenog korisnika (0 za neprijavljene). */
+/** Broj spremljenih oglasa prijavljenog korisnika (0 bez prijave). */
+export function useSpremljenih() {
+  const s = useNalog();
+  return s?.korisnik ? spremljeniKorisnika(s.baza, s.korisnik.id).length : 0;
+}
+
 export function useNeprocitane() {
   const s = useNalog();
   return s?.korisnik ? brojNeprocitanih(s.baza, s.korisnik) : 0;

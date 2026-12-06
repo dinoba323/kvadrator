@@ -55,7 +55,8 @@ export default async function ObjaviOglasPage({ params }: PageProps<"/[m]/objavi
                 </Prednost>
               </ul>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href="/registracija" className="btn-primary min-h-[52px] px-7 text-[16px]">
+                {/* obrazac u pet koraka: oglas se može pripremiti i prije prijave */}
+                <Link href="/novi-oglas" className="btn-primary min-h-[52px] px-7 text-[16px]">
                   {t("Objavi oglas")}
                 </Link>
                 <Link href="/prijava" className="inline-flex min-h-[52px] items-center border border-navy bg-white px-6 text-[15px] text-navy no-underline hover:bg-ice">

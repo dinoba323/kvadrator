@@ -36,9 +36,9 @@ async function Oglas({ params }: Pick<PageProps<"/[m]/oglas/[id]">, "params">) {
   const { id, m } = await params;
   const oglas = getOglas(id);
   if (!isMarket(m)) notFound();
-  // nije primjer oglasa: oglas objavljen u profilu; prikazuje se samo dok je aktivan
+  // nije primjer oglasa: oglas objavljen u profilu (o-…) ili jedinica projekta (j-…); prikazuje se samo dok je aktivan
   if (!oglas) {
-    if (!id.startsWith("o-")) notFound();
+    if (!id.startsWith("o-") && !id.startsWith("j-")) notFound();
     return <JavniDemoOglas id={id} m={m} />;
   }
   return <OglasView2 oglas={saLokacijom(m, localize(m, oglas))} m={m} />;

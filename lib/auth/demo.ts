@@ -7,7 +7,10 @@
  */
 import { jeFirma, rastavi, sifraTima, type Grupa, type Paket, type Sifra, type Uloga } from "@/lib/korisnici";
 import type { PhotoKey } from "@/lib/photos";
-import { CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
+import { INVESTITORI, type ProjekatInvestitora } from "@/lib/investitori";
+import type { DodaciProjekta } from "@/lib/specifikacijeProjekta";
+import { normalizujJedinicu, pocetneJedinice, preuzmiOdProjekta, uskladiSJedinicama, type Jedinica } from "@/lib/jedinice";
+import { CIJENA_NA_UPIT, CIJENA_PAKETA, fmtKrediti, IZDVAJANJE, PAKETI_KREDITA, type VrstaTransakcije } from "@/lib/krediti";
 
 export type Provider = "email" | "google" | "facebook";
 
@@ -73,6 +76,28 @@ export type DemoOglas = {
   historijaCijena?: PromjenaCijene[];
   /** Prodan, iznajmljen, nije aktuelan ili obrisan: oglas prelazi u Završene oglase. */
   zavrsen?: Zavrsetak | null;
+  /** Podaci iz obrasca za objavu (/novi-oglas); stariji demo oglasi ih nemaju. */
+  objava?: PodaciObjave;
+};
+
+/** Ono što obrazac za objavu oglasa pamti osim naslova, mjesta i cijene. */
+export type PodaciObjave = {
+  vrstaOglasa: string;
+  tip?: string;
+  detalji: Record<string, string>;
+  pogodnosti: string[];
+  regija?: string;
+  /** "Cijena na upit" (plaćeno kreditima): upisana cijena, koju kupci ne vide; na oglasu piše "Cijena na upit" */
+  skrivenaCijena?: string;
+  naselje?: string;
+  adresa?: string;
+  /** true: na oglasu se vidi tačna adresa i tačka na mapi; false: samo približna lokacija */
+  tacnaLokacija: boolean;
+  lat?: number;
+  lng?: number;
+  /** demo: fotografije se ne spremaju u localStorage, pamti se samo koliko ih je dodano */
+  brojFotografija: number;
+  marketing: string[];
 };
 
 export type PromjenaCijene = { datum: string; cijena: string; korisnikId?: string };
@@ -183,6 +208,18 @@ export type Baza = {
   spremljeni?: Record<string, SpremljeniOglas[]>;
   /** Razgovori i upiti uz oglase (najnoviji prvi); bez polja se koriste početni demo razgovori. */
   razgovori?: Razgovor[];
+  /** Projekti investitora (firme iz novogradnje), najnoviji prvi; bez polja se koriste početni demo projekti. */
+  projekti?: DemoProjekat[];
+};
+
+/** Projekat novogradnje koji firma vodi u Alatima (isti podaci kao na javnoj stranici investitora). */
+export type DemoProjekat = Omit<ProjekatInvestitora, "slug"> & DodaciProjekta & {
+  id: string;
+  firmaId: string;
+  korisnikId: string;
+  objavljen: string;
+  /** stanovi, apartmani, poslovni prostori, parking i garažna mjesta; broj stanova, prodano i "cijena od" se računaju iz njih */
+  jedinice?: Jedinica[];
 };
 
 const KLJUC = "kvadrator-demo-baza";
@@ -526,6 +563,133 @@ export const nadjiPoziv = (kod: string) => {
 };
 
 // ---------------------------------------------------------------------------------------------------------------
+// Projekti investitora (Alati → Projekti)
+
+/** Demo vizualizacija, specifikacije i marketing početnih projekata. */
+function pocetniDodaci(p: ProjekatInvestitora): DodaciProjekta {
+  return {
+    galerija: [p.photo, "stan-dnevni", "stan-balkon", "stan-trpezarija", "kupaonica2"],
+    specifikacije: {
+      konstrukcija: "Armiranobetonska skeletna",
+      fasada: "ETICS, kamena vuna",
+      stolarija: "PVC, troslojno staklo",
+      grijanje: "Centralno (gradsko)",
+      hladjenje: "Priprema za klima uređaje",
+      podovi: "Hrastov parket",
+      energetski: "A",
+      liftovi: p.spratova > 6 ? "2" : "1",
+      garaza: String(Math.round(p.stanova * 0.4)),
+    },
+    oprema: ["Video nadzor", "Interfon s kamerom", "Ostave za stanove", "Pristup za invalide"],
+    marketing: p.zavrsen ? {} : { slogan: p.izdvojen ? "Živite iznad grada" : "", ured: "Zmaja od Bosne 12, Sarajevo", telefon: "+387 33 000 000", email: "prodaja@horizont-invest.ba" },
+  };
+}
+
+/** Početni projekti demo firmi: projekti investitora povezanih s firmom (lib/investitori.ts, polje firmaId). */
+function pocetniProjekti(): DemoProjekat[] {
+  return INVESTITORI.flatMap((inv) =>
+    inv.firmaId
+      ? inv.projekti.map((izvor) => {
+          const { slug, ...ostalo } = izvor;
+          const p: DemoProjekat = { ...ostalo, id: `p-${slug}`, firmaId: inv.firmaId!, korisnikId: "u-novogradnja", objavljen: "2026-10-01T09:00:00.000Z", jedinice: [], ...pocetniDodaci(izvor) };
+          p.jedinice = pocetneJedinice(izvor).map((j) => preuzmiOdProjekta(j, p));
+          uskladiSJedinicama(p, p.jedinice!);
+          return p;
+        })
+      : [],
+  );
+}
+
+let pocetni: DemoProjekat[] | undefined;
+/** Projekat sačuvan prije jedinica dobija početne jedinice iz demo podataka; stariji zapis jedinica se dopunjava. */
+function saJedinicama(p: DemoProjekat): DemoProjekat {
+  // jedinice sačuvane u starijem obliku (bez detalja oglasa) prelaze u isti oblik kao oglas, a podaci jednaki
+  // specifikacijama projekta prelaze na projekat (jedinica ih nasljeđuje)
+  if (p.jedinice) return { ...p, jedinice: p.jedinice.map((j) => preuzmiOdProjekta(normalizujJedinicu(j), p)) };
+  const izvor = (pocetni ??= pocetniProjekti()).find((x) => x.id === p.id);
+  if (!izvor?.jedinice) return p;
+  const s = { ...p, jedinice: structuredClone(izvor.jedinice).map((j) => preuzmiOdProjekta(j, p)) };
+  uskladiSJedinicama(s, s.jedinice);
+  return s;
+}
+
+/** Svi projekti svih firmi (za oglasnik: slobodne jedinice su oglasi u svojim kategorijama). */
+export function sviProjekti(b: Baza) {
+  return (b.projekti ?? pocetniProjekti()).map(saJedinicama);
+}
+
+export function projektiFirme(b: Baza, firmaId: string) {
+  return (b.projekti ?? pocetniProjekti()).filter((p) => p.firmaId === firmaId).map(saJedinicama);
+}
+
+/** Izmjena projekata; izdvojen može biti samo jedan projekat firme, pa novi izdvojeni skida oznaku s ostalih. */
+function izmijeniProjekte(fn: (lista: DemoProjekat[]) => DemoProjekat | void) {
+  izmijeni((b) => {
+    const lista = (b.projekti = (b.projekti ?? pocetniProjekti()).map(saJedinicama));
+    const izdvojen = fn(lista);
+    if (izdvojen?.izdvojen) for (const p of lista) if (p.firmaId === izdvojen.firmaId && p.id !== izdvojen.id) p.izdvojen = false;
+  });
+}
+
+export type PodaciProjekta = Omit<DemoProjekat, "id" | "firmaId" | "korisnikId" | "objavljen">;
+
+export function dodajProjekat(firmaId: string, korisnikId: string, p: PodaciProjekta) {
+  izmijeniProjekte((lista) => {
+    const novi: DemoProjekat = { jedinice: [], ...p, id: `p-${id()}`, firmaId, korisnikId, objavljen: sada() };
+    lista.unshift(novi);
+    return novi;
+  });
+}
+
+export function postaviProjekat(projekatId: string, p: Partial<PodaciProjekta>) {
+  izmijeniProjekte((lista) => {
+    const x = lista.find((y) => y.id === projekatId);
+    if (!x) return;
+    Object.assign(x, p);
+    // brojke iz jedinica imaju prednost pred upisanim
+    if (x.jedinice) uskladiSJedinicama(x, x.jedinice);
+    return x;
+  });
+}
+
+/** Izmjena jedinica jednog projekta; nakon nje se brojke projekta ponovo računaju iz jedinica. */
+function izmijeniJedinice(projekatId: string, fn: (jedinice: Jedinica[]) => void) {
+  izmijeniProjekte((lista) => {
+    const p = lista.find((x) => x.id === projekatId);
+    if (!p) return;
+    fn((p.jedinice ??= []));
+    uskladiSJedinicama(p, p.jedinice);
+  });
+}
+
+/** Dodaje jednu ili više jedinica (npr. niz garažnih mjesta), na kraj liste. */
+export function dodajJedinice(projekatId: string, nove: Omit<Jedinica, "id">[]) {
+  izmijeniJedinice(projekatId, (l) => {
+    for (const j of nove) l.push({ ...j, id: `j-${id()}` });
+  });
+}
+
+export function postaviJedinicu(projekatId: string, jedinicaId: string, p: Partial<Omit<Jedinica, "id">>) {
+  izmijeniJedinice(projekatId, (l) => {
+    const j = l.find((x) => x.id === jedinicaId);
+    if (j) Object.assign(j, p);
+  });
+}
+
+export function obrisiJedinicu(projekatId: string, jedinicaId: string) {
+  izmijeniJedinice(projekatId, (l) => {
+    const i = l.findIndex((x) => x.id === jedinicaId);
+    if (i >= 0) l.splice(i, 1);
+  });
+}
+
+export function obrisiProjekat(projekatId: string) {
+  izmijeni((b) => {
+    b.projekti = (b.projekti ?? pocetniProjekti()).filter((p) => p.id !== projekatId);
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Oglasi (samo koliko treba za "Moji oglasi" i ograničenja paketa)
 
 export function dodajOglas(o: Omit<DemoOglas, "id" | "aktivan" | "sakriven">) {
@@ -571,6 +735,17 @@ export function izdvojiOglas(oglasId: string, dana: number, ko: string, besplatn
     if (naplata) knjizi(x, { ko, korisnikId, iznos: -naplata, vrsta: "izdvajanje", opis: `Izdvajanje na ${dana} dana: ${y.naslov}`, oglasId });
   });
   return { ok: true, data: { besplatno, krediti: naplata } };
+}
+
+/** "Cijena na upit" na oglasu: jednokratno CIJENA_NA_UPIT kredita iz novčanika `ko`. */
+export function naplatiCijenuNaUpit(oglasId: string, ko: string, korisnikId: string): Rezultat<{ krediti: number }> {
+  const b = baza();
+  const o = b.oglasi.find((x) => x.id === oglasId);
+  if (!o) return greska("Oglas nije pronađen.");
+  if (CIJENA_NA_UPIT > stanjeKredita(b, ko))
+    return greska(`Nemate dovoljno kredita: cijena na upit košta ${fmtKrediti(CIJENA_NA_UPIT)}, a na stanju je ${fmtKrediti(stanjeKredita(b, ko))}.`);
+  izmijeni((x) => knjizi(x, { ko, korisnikId, iznos: -CIJENA_NA_UPIT, vrsta: "cijenaNaUpit", opis: `Cijena na upit: ${o.naslov}`, oglasId }));
+  return { ok: true, data: { krediti: CIJENA_NA_UPIT } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
