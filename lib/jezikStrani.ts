@@ -220,14 +220,7 @@ export const BS_STRANI: Record<string, [en: string, de: string]> = {
   "Kako objaviti oglas": ["How to post an ad", "So inserieren Sie"],
   "Pravila oglašavanja": ["Advertising rules", "Anzeigenrichtlinien"],
   Kontakt: ["Contact", "Kontakt"],
-  "Oglasnik nekretnina za Bosnu i Hercegovinu, Hrvatsku, Crnu Goru i Srbiju.": [
-    "Property listings for Bosnia and Herzegovina, Croatia, Montenegro and Serbia.",
-    "Immobilienportal für Bosnien und Herzegowina, Kroatien, Montenegro und Serbien.",
-  ],
-  "© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.": [
-    "© 2026 Kvadrator. Sample listings and prices on this page are for illustration only.",
-    "© 2026 Kvadrator. Beispielanzeigen und Preise auf dieser Seite dienen nur zur Veranschaulichung.",
-  ],
+  "Oglasnik nekretnina za Jugoistočnu Evropu.": ["Real estate marketplace for Southeast Europe.", "Immobilienportal für Südosteuropa."],
 
   // oglas
   "Zašto baš ova nekretnina": ["Why this property", "Warum diese Immobilie"],

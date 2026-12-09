@@ -182,6 +182,10 @@
   a.lift {
     transition: transform 0.2s;
   }
+  /* ikona u dvije verzije: svijetla tema / tamna tema (html[data-tema="tamna"], ispod) */
+  .ikona-tamna {
+    display: none;
+  }
   a.lift:hover {
     transform: translateY(-4px);
     text-decoration: none;
@@ -314,4 +318,11 @@ html[data-tema="tamna"] .tint-tekst {
 html[data-tema="tamna"] svg[stroke="#003366"],
 html[data-tema="tamna"] svg [stroke="#003366"] {
   stroke: var(--tamna-tekst);
+}
+
+html[data-tema="tamna"] .ikona-svijetla {
+  display: none;
+}
+html[data-tema="tamna"] .ikona-tamna {
+  display: block;
 }

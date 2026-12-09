@@ -68,7 +68,7 @@ export default function V1Home() {
           style={{ background: "linear-gradient(90deg,rgba(0,51,102,0.84) 0%,rgba(0,51,102,0.5) 50%,rgba(0,51,102,0.1) 100%)" }}
         />
         <div className="relative mx-auto max-w-[1200px] px-6 pb-[104px] pt-24">
-          <p className="m-0 mb-4 text-sm uppercase tracking-[0.14em] text-sky">Oglasnik nekretnina</p>
+          <p className="m-0 mb-4 text-sm uppercase tracking-[0.14em] text-sky">Oglasnik nekretnina za Jugoistočnu Evropu</p>
           <h1 className="h-display m-0 mb-3 max-w-[640px] text-[40px] leading-[1.08] text-white sm:text-[56px]">
             Pronađite svoj <span className="text-blue">kvadrat</span>.
           </h1>
@@ -118,7 +118,6 @@ export default function V1Home() {
               </Link>
             ))}
           </div>
-          <p className="m-0 mt-6 text-sm text-muted">Primjeri oglasa i fotografije su ilustrativni.</p>
         </div>
       </section>
 
@@ -185,7 +184,7 @@ export default function V1Home() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap gap-x-16 gap-y-8 px-6 pb-8 pt-14">
           <div className="flex flex-[2_1_280px] flex-col gap-3">
             <Logo height={40} />
-            <p className="m-0 max-w-[320px] text-muted">Oglasnik nekretnina: stanovi za prodaju, najam i potražnju.</p>
+            <p className="m-0 max-w-[320px] text-muted">Oglasnik nekretnina za Jugoistočnu Evropu: stanovi za prodaju, najam i potražnju.</p>
           </div>
           <div className="flex flex-[1_1_160px] flex-col gap-1">
             <span className="mb-2 font-bold">Oglasnik</span>

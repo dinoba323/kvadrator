@@ -2,7 +2,6 @@ import Link from "next/link";
 import { HOME2 } from "@/lib/home2";
 import { localize, tr, type Market } from "@/lib/i18n";
 import { KATEGORIJA_PATH } from "@/lib/kategorije";
-import { CatIcon } from "./CatIcon";
 
 /** Svaka kategorija ima vlastitu landing stranicu (stanovi i luksuzne svoje, ostale iz lib/kategorije.ts). */
 const STRANICE: Partial<Record<string, string>> = { stanovi: "/stanovi", luksuzne: "/luksuzne-nekretnine", ...KATEGORIJA_PATH };
@@ -10,7 +9,9 @@ const STRANICE: Partial<Record<string, string>> = { stanovi: "/stanovi", luksuzn
 const dugme =
   "lift relative flex aspect-square w-full flex-none flex-col items-center justify-center gap-0.5 bg-white p-0.5 md:p-1 text-center shadow-[0_3px_10px_rgba(0,51,102,0.16)] text-[#333333] no-underline md:aspect-[10/7] md:w-[calc((100%-80px)/11*0.7)]";
 const ikonaBox = "lift-icon flex h-4 w-4 flex-none items-center justify-center md:h-7 md:w-7 max-md:[&_svg]:h-4 max-md:[&_svg]:w-auto";
-const naziv = "h-display text-[9px] font-normal leading-[1.1] md:text-[11px] md:leading-[1.15] xl:text-[13px]";
+/** Ikona kategorije (public/ikone/kategorije): svijetla verzija, a u tamnoj temi verzija sa svijetlim linijama. */
+const ikonaKategorije = "lift-icon h-5 w-auto flex-none md:h-7 xl:h-9";
+const naziv = "h-display text-[9px] font-bold text-navy leading-[1.1] md:text-[11px] md:leading-[1.15] xl:text-[13px]";
 
 /**
  * Rubrike koje na računaru imaju dugmad s fotografijom iznad pretrage; na mobitelu su dugmad kao kategorije,
@@ -84,9 +85,10 @@ export function Categories({ m }: { m: Market }) {
           return (
           <a key={c.id} href={page ?? `/oglas/${c.slug}`} {...(page ? {} : { target: "_blank", rel: "noopener" })} className={dugme}>
             {/* ikona iznad naziva, oboje centrirano; na računaru 70% širine punog reda od 11, visina 70% širine */}
-            <span className={ikonaBox}>
-              <CatIcon id={c.id} height={22} shadow={false} />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
+            <img src={`/ikone/kategorije/${c.id}.png`} alt="" className={`${ikonaKategorije} ikona-svijetla`} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
+            <img src={`/ikone/kategorije/${c.id}-tamna.png`} alt="" className={`${ikonaKategorije} ikona-tamna`} />
             <span className={naziv}>{c.label}</span>
             {!page && <span className="sr-only">(otvara se u novoj kartici)</span>}
           </a>

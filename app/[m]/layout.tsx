@@ -20,11 +20,11 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kvadrator – oglasnik nekretnina",
+    default: "Kvadrator – oglasnik nekretnina za Jugoistočnu Evropu",
     template: "%s | Kvadrator",
   },
   description:
-    "Stanovi, kuće, zemljišta i poslovni prostori za prodaju i najam u BiH, Hrvatskoj, Crnoj Gori i Srbiji.",
+    "Oglasnik nekretnina za Jugoistočnu Evropu: stanovi, kuće, zemljišta i poslovni prostori za prodaju i najam u BiH, Hrvatskoj, Crnoj Gori i Srbiji.",
 };
 
 export function generateStaticParams() {

@@ -9,7 +9,7 @@ export function HomeFooter() {
         <div className="flex flex-[2_1_280px] flex-col gap-3.5">
           <Logo height={40} />
           <p className="m-0 max-w-[340px] text-muted">
-            Oglasnik nekretnina u regiji: stanovi, kuće, zemljišta, poslovni prostori i turistički smještaj.
+            Oglasnik nekretnina za Jugoistočnu Evropu: stanovi, kuće, zemljišta, poslovni prostori i turistički smještaj.
           </p>
         </div>
         <div className="flex flex-[1_1_150px] flex-col gap-1">

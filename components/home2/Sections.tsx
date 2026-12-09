@@ -423,7 +423,7 @@ export function Footer2({ m }: { m: Market }) {
           <Link href="/" aria-label="Kvadrator – početna" className="flex self-start no-underline">
             <Logo height={36} />
           </Link>
-          <p className="m-0 max-w-[320px] text-sm text-muted">{tr(m, "Oglasnik nekretnina za Bosnu i Hercegovinu, Hrvatsku, Crnu Goru i Srbiju.", { premjesti: false })}</p>
+          <p className="m-0 max-w-[320px] text-sm text-muted">{tr(m, "Oglasnik nekretnina za Jugoistočnu Evropu.", { premjesti: false })}</p>
         </div>
         {cols.map(([t, links]) => (
           <div key={t} className="flex-[1_1_150px]">
@@ -452,7 +452,7 @@ export function Footer2({ m }: { m: Market }) {
             <TemaIzbor naslov={false} className="flex h-9 items-center text-[14px] text-navy" />
           </span>
         </div>
-        <TX>{tr(m, "© 2026 Kvadrator. Primjeri oglasa i cijene na ovoj stranici su ilustrativni.")}</TX>
+        © 2026 Kvadrator
       </div>
     </footer>
   );

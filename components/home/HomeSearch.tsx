@@ -79,7 +79,7 @@ export function HomeSearch() {
           style={{ background: "linear-gradient(90deg,rgba(0,51,102,0.86) 0%,rgba(0,51,102,0.52) 50%,rgba(0,51,102,0.1) 100%)" }}
         />
         <div className="relative mx-auto max-w-[1280px] px-6 pb-[88px] pt-20">
-          <p className="m-0 mb-3.5 text-sm uppercase tracking-[0.14em] text-sky">Oglasnik nekretnina u regiji</p>
+          <p className="m-0 mb-3.5 text-sm uppercase tracking-[0.14em] text-sky">Oglasnik nekretnina za Jugoistočnu Evropu</p>
           <h1 className="h-display m-0 mb-3.5 max-w-[700px] text-[40px] leading-[1.08] text-white sm:text-[54px]">
             Pronađite svoj <span className="text-blue">kvadrat</span>.
           </h1>

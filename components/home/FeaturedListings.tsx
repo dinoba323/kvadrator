@@ -77,7 +77,7 @@ export function FeaturedListings() {
           ))}
         </div>
         <p className="m-0 mt-7 text-sm text-muted">
-          Primjeri oglasa, cijene i fotografije su ilustrativni. Cijene su u eurima, uz približnu protuvrijednost u KM (kurs 1 EUR
+          Cijene su u eurima, uz približnu protuvrijednost u KM (kurs 1 EUR
           = 1,95583 KM).
         </p>
       </div>
