@@ -11,7 +11,9 @@ const dugme =
 const ikonaBox = "lift-icon flex h-4 w-4 flex-none items-center justify-center md:h-7 md:w-7 max-md:[&_svg]:h-4 max-md:[&_svg]:w-auto";
 /** Ikona kategorije (public/ikone/kategorije): svijetla verzija, a u tamnoj temi verzija sa svijetlim linijama. */
 const ikonaKategorije = "lift-icon h-5 w-auto flex-none md:h-7 xl:h-9";
-const naziv = "h-display text-[9px] font-bold text-navy leading-[1.1] md:text-[11px] md:leading-[1.15] xl:text-[13px]";
+/** Natpis „Putuješ?": na mobitelu u dvije kolone, na računaru u redu kategorija, ispred kategorija za putovanja. */
+const putujes = "h-auto w-[57%] md:absolute md:left-1/2 md:top-1/2 md:h-[44%] md:w-auto md:max-w-none md:-translate-x-1/2 md:-translate-y-1/2";
+const naziv = "h-display text-[9px] font-medium text-navy leading-[1.1] md:text-[11px] md:leading-[1.15] xl:text-[13px]";
 
 /**
  * Rubrike koje na računaru imaju dugmad s fotografijom iznad pretrage; na mobitelu su dugmad kao kategorije,
@@ -62,13 +64,38 @@ const RUBRIKE = [
   },
 ];
 
+/** Kategorije za putovanja: na kraju reda, iza natpisa „Putuješ?" (turistički smještaj i stan na dan). */
+const PUTOVANJA = ["turisticki", "stan-na-dan"];
+/** Kategorije kojih nema u izborniku na naslovnoj (stranica kategorije i dalje postoji). */
+const BEZ_DUGMETA = ["sobe"];
+
 /**
- * Sve kategorije u jednom kompaktnom redu iznad izdvojenih nekretnina.
+ * Kategorije u kompaktnom redu iznad izdvojenih nekretnina, a na kraju reda kategorije za putovanja.
  * Na mobitelu su u dva reda po sedam, s rubrikama (novogradnja, montažne kuće, javne prodaje) na početku;
  * klik otvara landing stranicu kategorije.
  */
 export function Categories({ m }: { m: Market }) {
   const H = localize(m, HOME2);
+  const kupovina = H.cats.filter((c) => !PUTOVANJA.includes(c.id) && !BEZ_DUGMETA.includes(c.id));
+  const putovanja = [
+    ...H.cats.filter((c) => c.id === "turisticki"),
+    { id: "stan-na-dan", label: tr(m, "Stan na dan", { premjesti: false }), slug: "" },
+  ];
+  /** Dugme kategorije: ikona iznad naziva, oboje centrirano; na računaru 70% širine punog reda od 11, visina 70% širine. */
+  const kategorija = (c: { id: string; label: string; slug: string }) => {
+    // kategorija s vlastitom stranicom otvara nju u istoj kartici; ostale za sada otvaraju primjer oglasa u novoj
+    const page = c.id === "stan-na-dan" ? "/stan-na-dan" : STRANICE[c.id];
+    return (
+      <a key={c.id} href={page ?? `/oglas/${c.slug}`} {...(page ? {} : { target: "_blank", rel: "noopener" })} className={dugme}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
+        <img src={`/ikone/kategorije/${c.id}.png`} alt="" className={`${ikonaKategorije} ikona-svijetla`} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
+        <img src={`/ikone/kategorije/${c.id}-tamna.png`} alt="" className={`${ikonaKategorije} ikona-tamna`} />
+        <span className={naziv}>{c.label}</span>
+        {!page && <span className="sr-only">(otvara se u novoj kartici)</span>}
+      </a>
+    );
+  };
   return (
     <section id="kategorije" aria-label="Kategorije" className="relative bg-white pb-1 pt-1.5 md:-mt-[3px] md:pb-[7px] md:pt-0">
       {/* na mobitelu dva reda po sedam (rubrike pa kategorije), na računaru sve kategorije popune širinu ispod okvira */}
@@ -79,21 +106,24 @@ export function Categories({ m }: { m: Market }) {
             <span className={naziv}>{tr(m, r.label, { premjesti: false })}</span>
           </Link>
         ))}
-        {H.cats.map((c) => {
-          // kategorija s vlastitom stranicom otvara nju u istoj kartici; ostale za sada otvaraju primjer oglasa u novoj
-          const page = STRANICE[c.id];
-          return (
-          <a key={c.id} href={page ?? `/oglas/${c.slug}`} {...(page ? {} : { target: "_blank", rel: "noopener" })} className={dugme}>
-            {/* ikona iznad naziva, oboje centrirano; na računaru 70% širine punog reda od 11, visina 70% širine */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
-            <img src={`/ikone/kategorije/${c.id}.png`} alt="" className={`${ikonaKategorije} ikona-svijetla`} />
-            {/* eslint-disable-next-line @next/next/no-img-element -- mala statična ikona, dvije verzije za temu */}
-            <img src={`/ikone/kategorije/${c.id}-tamna.png`} alt="" className={`${ikonaKategorije} ikona-tamna`} />
-            <span className={naziv}>{c.label}</span>
-            {!page && <span className="sr-only">(otvara se u novoj kartici)</span>}
-          </a>
-          );
-        })}
+        {/* natpis „Kupovina, prodaja, najam" na početku reda (samo računar): zauzima mjesto, pa je cijeli red s natpisima
+            centriran ispod plavog okvira */}
+        <span aria-hidden className="relative hidden flex-none self-stretch md:block md:w-[calc((100%-80px)/11*0.9)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- statični natpis, dvije verzije za temu */}
+          <img src="/ikone/kupovina-prodaja-najam.png" alt="" className="ikona-svijetla absolute left-1/2 top-1/2 h-[90%] max-w-none -translate-x-1/2 -translate-y-1/2" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- statični natpis, dvije verzije za temu */}
+          <img src="/ikone/kupovina-prodaja-najam-tamna.png" alt="" className="ikona-tamna absolute left-1/2 top-1/2 h-[90%] max-w-none -translate-x-1/2 -translate-y-1/2" />
+        </span>
+        {kupovina.map(kategorija)}
+        {/* natpis „Putuješ?" pa kategorije za putovanja, u istom redu iza ostalih; na računaru natpis ima mjesto jednog
+            dugmeta, na mobitelu počinje novi red i zauzme dvije kolone, da ostane uz svoju dugmad */}
+        <span aria-hidden className="relative col-span-2 col-start-1 flex items-center justify-center md:block md:w-[calc((100%-80px)/11*0.7)] md:flex-none md:self-stretch">
+          {/* eslint-disable-next-line @next/next/no-img-element -- statični natpis, dvije verzije za temu */}
+          <img src="/ikone/putujes.png" alt="" className={`ikona-svijetla ${putujes}`} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- statični natpis, dvije verzije za temu */}
+          <img src="/ikone/putujes-tamna.png" alt="" className={`ikona-tamna ${putujes}`} />
+        </span>
+        {putovanja.map(kategorija)}
       </nav>
     </section>
   );

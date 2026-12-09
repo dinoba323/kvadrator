@@ -147,6 +147,7 @@ export const BS_STRANI: Record<string, [en: string, de: string]> = {
   "Poslovni prostori": ["Commercial", "Gewerbe"],
   "Poslovni prostori i objekti": ["Commercial property", "Gewerbeimmobilien"],
   "Turistički smještaj": ["Tourist accommodation", "Touristische Unterkünfte"],
+  "Stan na dan": ["Apartments by the day", "Wohnungen tageweise"],
   Turizam: ["Tourism", "Tourismus"],
   "Investicione nekretnine": ["Investment property", "Anlageimmobilien"],
   Investicije: ["Investment", "Investment"],

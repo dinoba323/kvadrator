@@ -172,6 +172,26 @@ export const KATEGORIJE: KategorijaStranica[] = [
     ]),
   },
   {
+    // stan na dan: kratki najam po noći; nema vlastitu kategoriju oglasa, pa se veže uz kategoriju za odmor (red „Putuješ?" na naslovnoj)
+    id: "odmor",
+    path: "stan-na-dan",
+    naslov: "Stan na dan",
+    opis: "Stanovi i apartmani za kratki najam po noći, u gradu i na putovanju.",
+    tipNaziv: "Tip smještaja",
+    tipovi: ["Garsonijera", "Jednosoban stan", "Dvosoban stan", "Trosoban stan", "Apartman"],
+    pogodnosti: ["Parking", "Wi-Fi", "Klima uređaj", "Samostalni check-in", "Ljubimci dozvoljeni"],
+    sobe: true,
+    items: napravi(["kv-2026-004818", "kv-2026-004817"], [
+      ["Garsonijera u srcu Baščaršije", "Sarajevo, Baščaršija", "Najam po noći", "Garsonijera", 28, "70 KM/noć", 1, ["Wi-Fi", "Klima uređaj", "Samostalni check-in"], ["soba", "stan-police", "kupaonica2"], { sobe: 1 }],
+      ["Dvosoban stan s balkonom, Marijin Dvor", "Sarajevo, Marijin Dvor", "Najam po noći", "Dvosoban stan", 56, "110 KM/noć", 2, ["Parking", "Wi-Fi", "Klima uređaj"], ["stan-dnevni", "stan-balkon", "kupatilo"], { sobe: 2 }],
+      ["Apartman s pogledom na Stari most", "Mostar, Stari grad", "Najam po noći", "Apartman", 42, "120 KM/noć", 3, ["Wi-Fi", "Klima uređaj", "Samostalni check-in"], ["stari-grad", "spavaca", "kupaonica"], { sobe: 1 }],
+      ["Jednosoban stan blizu centra", "Banja Luka, Centar", "Najam po noći", "Jednosoban stan", 38, "65 KM/noć", 5, ["Parking", "Wi-Fi", "Ljubimci dozvoljeni"], ["stan-boravak", "spavaca", "kuhinja"], { sobe: 1 }],
+      ["Trosoban stan za porodicu", "Sarajevo, Grbavica", "Najam po noći", "Trosoban stan", 78, "150 KM/noć", 8, ["Parking", "Wi-Fi", "Klima uređaj", "Ljubimci dozvoljeni"], ["stan-trpezarija", "stan-dnevni", "kupatilo"], { sobe: 3 }],
+      ["Moderan stan u centru Tuzle", "Tuzla", "Najam po noći", "Dvosoban stan", 52, "80 KM/noć", 12, ["Wi-Fi", "Klima uređaj", "Samostalni check-in"], ["stan-dnevni", "kuhinja", "spavaca"], { sobe: 2 }],
+      ["Apartman 50 m od plaže", "Neum", "Najam po noći", "Apartman", 45, "130 KM/noć", 17, ["Parking", "Wi-Fi", "Klima uređaj"], ["plaza", "spavaca", "kuhinja"], { sobe: 1 }],
+    ]),
+  },
+  {
     id: "investicione",
     path: "investicije",
     naslov: "Investicione nekretnine",
@@ -245,5 +265,5 @@ export const KATEGORIJE: KategorijaStranica[] = [
 ];
 
 export const getKategorija = (path: string) => KATEGORIJE.find((k) => k.path === path);
-/** Adresa landing stranice kategorije (stanovi i luksuzne imaju svoje stranice). */
-export const KATEGORIJA_PATH: Partial<Record<CategoryId, string>> = Object.fromEntries(KATEGORIJE.map((k) => [k.id, `/${k.path}`]));
+/** Adresa po kategoriji oglasa je prva stranica te kategorije (stan na dan dijeli kategoriju sa stranicom za odmor). */
+export const KATEGORIJA_PATH: Partial<Record<CategoryId, string>> = Object.fromEntries([...KATEGORIJE].reverse().map((k) => [k.id, `/${k.path}`]));
