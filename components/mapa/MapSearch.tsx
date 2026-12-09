@@ -151,11 +151,37 @@ export function MapSearch({ items }: { items: MapListing[] }) {
         const p = m!.latLngToContainerPoint([x.lat, x.lng]);
         setKartica({ x, px: p.x, py: p.y });
       });
-      m.fitBounds(L.latLngBounds(items.map((x) => [x.lat, x.lng] as [number, number])), { padding: [40, 40] });
+      const sviOglasi = L.latLngBounds(items.map((x) => [x.lat, x.lng] as [number, number]));
+      m.fitBounds(sviOglasi, { padding: [40, 40] });
       granicePoZumu();
       map.current = m;
       update();
       setReady(true);
+
+      // početni prikaz oko približne lokacije korisnika (preglednik pita za dozvolu): mapa se centrira na korisnika i
+      // zumira tako da se vide najbliži oglasi. Samo ako je korisnik u području oglasa odabrane zemlje (iz
+      // inostranstva ostaje cijela zemlja) i ako mapu još nije sam pomjerio.
+      let pomjerio = false;
+      m.on("dragstart", () => (pomjerio = true));
+      box.current.addEventListener("wheel", () => (pomjerio = true), { once: true, passive: true });
+      if (items.length && "geolocation" in navigator)
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            if (cancelled || pomjerio || !m) return;
+            const ja = L.latLng(coords.latitude, coords.longitude);
+            // država oglasa: ona čije granice obuhvataju sredinu oglasa (pravougaonik granica, uz malo prostora)
+            const drzava = granice.drzave
+              .map((d) => L.latLngBounds(d.linije.flat() as [number, number][]))
+              .find((b) => b.contains(sviOglasi.getCenter()));
+            if (!(drzava ?? sviOglasi).pad(0.05).contains(ja)) return;
+            const najblizi = [...items].sort((a, b) => ja.distanceTo([a.lat, a.lng]) - ja.distanceTo([b.lat, b.lng])).slice(0, 3);
+            // granice simetrične oko korisnika, da on ostane u sredini mape
+            const d = Math.max(...najblizi.map((x) => Math.max(Math.abs(x.lat - ja.lat), Math.abs(x.lng - ja.lng))), 0.02);
+            m.fitBounds(L.latLngBounds([ja.lat - d, ja.lng - d], [ja.lat + d, ja.lng + d]), { padding: [40, 40], maxZoom: 13 });
+          },
+          () => {},
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 30 * 60 * 1000 },
+        );
     });
     return () => {
       cancelled = true;
