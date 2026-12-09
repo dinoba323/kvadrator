@@ -71,7 +71,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
     let cancelled = false;
     let m: LMap | undefined;
     const mks = markers.current;
-    // granice država i kantona (lib/granice.json, pravi ih scripts/napravi-granice.mjs) učitavaju se tek s mapom
+    // granice država, kantona i županija (lib/granice.json, pravi ih scripts/napravi-granice.mjs) učitavaju se tek s mapom
     Promise.all([import("leaflet"), import("@/lib/granice.json")]).then(([L, { default: granice }]) => {
       if (cancelled || !box.current) return;
       const tr = prevod.current;
@@ -95,7 +95,7 @@ export function MapSearch({ items }: { items: MapListing[] }) {
         L.tileLayer(`${esri}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, { minZoom: 11, maxZoom: 13, className: SIVE_OZNAKE }),
       ]).addTo(m);
 
-      // vlastite granice država i kantona do zuma 10: bijele linije sa sjenkom (države deblje), nazivi na bosanskom
+      // vlastite granice država, kantona BiH i županija Hrvatske do zuma 10: bijele linije sa sjenkom (države deblje), nazivi na bosanskom
       const pano = m.createPane("granice");
       pano.style.zIndex = "450";
       pano.style.pointerEvents = "none";
@@ -105,9 +105,12 @@ export function MapSearch({ items }: { items: MapListing[] }) {
       const tekst = "block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-center text-white [text-shadow:0_0_3px_#000,0_1px_4px_#000]";
       // izvor granica u uglu mape (podaci za Hrvatsku, Srbiju i Crnu Goru su pod licencom ODbL)
       const vlastite = L.featureGroup([], { attribution: 'Granice: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
-      for (const k of granice.kantoni) {
+      // županije isto kao kantoni (Grad Zagreb je bez naziva: tu je naziv grada)
+      const regije: { naziv: string; linije: number[][][]; tacka?: number[] }[] = [...granice.kantoni, ...granice.zupanije];
+      for (const k of regije) {
         vlastite.addLayer(L.polyline(k.linije as [number, number][][], { ...opcije, color: "#ffffff", weight: 1.2, opacity: 0.75 }));
-        // nazivi kantona od zuma 8 (na manjem zumu se preklapaju)
+        if (!k.tacka) continue;
+        // nazivi kantona i županija od zuma 8 (na manjem zumu se preklapaju)
         vlastite.addLayer(naziv(k.tacka, `<span class="${tekst} max-w-[140px] whitespace-normal text-[11px] leading-tight in-[.bez-kantona]:hidden">${k.naziv}</span>`));
       }
       for (const d of granice.drzave) {
