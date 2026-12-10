@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CheckGroup, legend } from "@/components/filteri/CheckGroup";
 import { LokacijaFilter, useLokacijaFilter } from "@/components/filteri/LokacijaFilter";
 import { StanCard } from "@/components/stanovi/StanCard";
@@ -40,10 +40,16 @@ export function KategorijaLanding({
   sobe: imaSobe = false,
   regije,
   kategorija,
+  bezVrste = false,
+  desno,
 }: {
   items: Ponuda[];
-  /** kategorija sajta: njene slobodne jedinice iz projekata novogradnje dodaju se oglasima */
-  cat: CategoryId;
+  /** kategorija sajta: njene slobodne jedinice iz projekata novogradnje dodaju se oglasima (javne prodaje je nemaju) */
+  cat?: CategoryId;
+  /** bez filtera vrste oglasa (javne prodaje: vrsta je vrsta prodaje, a filtrira se po tipu) */
+  bezVrste?: boolean;
+  /** modul u traci desno od kartica (računar), na mobitelu ispod kartica */
+  desno?: ReactNode;
   /** naziv kategorije (za spremljene oglase) */
   kategorija: string;
   /** regije i mjesta države odabrane na vrhu stranice */
@@ -56,7 +62,7 @@ export function KategorijaLanding({
   const tj = useTr();
   const s = useNalog();
   const z = zemlja(useTrziste());
-  const items = s ? [...objavljeneJedinice(s.baza, cat, z).map((x) => jedinicaKaoPonuda(x, z)), ...primjeri] : primjeri;
+  const items = s && cat ? [...objavljeneJedinice(s.baza, cat, z).map((x) => jedinicaKaoPonuda(x, z)), ...primjeri] : primjeri;
   const vrste = ["Sve", ...new Set(items.map((x) => x.vrsta))];
   const [vrsta, setVrsta] = useState("Sve");
   const [tip, setTip] = useState("");
@@ -105,7 +111,7 @@ export function KategorijaLanding({
 
   const filteri = (pre: string) => (
     <div className="flex flex-col gap-5">
-      {vrste.length > 2 && (
+      {vrste.length > 2 && !bezVrste && (
         <fieldset className="m-0 border-0 p-0">
           <legend className={legend}><T>Vrsta oglasa</T></legend>
           <div className="flex flex-wrap gap-1 bg-[#f4f6f8] p-1">
@@ -123,7 +129,7 @@ export function KategorijaLanding({
           </div>
         </fieldset>
       )}
-      <div className={vrste.length > 2 ? "border-t border-neutral-200 pt-5" : ""}>
+      <div className={vrste.length > 2 && !bezVrste ? "border-t border-neutral-200 pt-5" : ""}>
         <label htmlFor={`${pre}-tip`} className={`${legend} block`}>
           {t(tipNaziv)}
         </label>
@@ -193,7 +199,7 @@ export function KategorijaLanding({
         </div>
         {shown.length ? (
           <>
-            <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
+            <ul className={`m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 md:gap-6 ${desno ? "" : "xl:grid-cols-3"}`}>
               {shown.slice(0, lista.n).map((x) => (
                 <li key={`${x.slug}|${x.title}|${x.loc}|${x.regija ?? ""}`}>
                   <StanCard x={x} kategorija={kategorija} />
@@ -211,6 +217,8 @@ export function KategorijaLanding({
           </p>
         )}
       </div>
+      {/* modul desno (npr. oglasi javnih izvora na javnim prodajama): na računaru široka traka (kartice ostaju u dvije kolone), na mobitelu ispod kartica */}
+      {desno && <aside className="w-full flex-none lg:sticky lg:top-4 lg:w-[340px] xl:w-[440px] 2xl:w-[560px]">{desno}</aside>}
     </div>
   );
 }

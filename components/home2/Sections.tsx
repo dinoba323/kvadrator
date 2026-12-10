@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { SrceDugme } from "@/components/nalog/SpremiDugme";
 import { TemaIzbor } from "@/components/nalog/NalogMeni";
 import { Photo } from "@/components/Photo";
 import { HOME2 } from "@/lib/home2";
-import { m2IzTeksta } from "@/lib/kategorijaIzNaslova";
 import { EPIZODE } from "@/lib/tv";
 import { localize, MARKET_INFO, tr, zemlja, type Market } from "@/lib/i18n";
 import { lokacijaOglasa, regijeTrzista } from "@/lib/lokacija";
@@ -221,19 +219,6 @@ function RubrikaLanding(props: {
   );
 }
 
-/** Naslov zasebne stranice rubrike (h1), u istom stilu kao naslovi traka na početnoj. */
-function PageHeading({ title, sub }: { title: string; sub: string }) {
-  return (
-    <>
-      <h1 className="h-display m-0 flex items-center gap-3 text-[28px] leading-[1.15] md:text-[40px]">
-        <span aria-hidden="true" className="h-3 w-3 flex-none bg-current md:h-4 md:w-4" />
-        <T>{title}</T>
-      </h1>
-      <p className="m-0 mt-1.5 max-w-[640px] text-[15px] text-muted md:text-[17px]"><T>{sub}</T></p>
-    </>
-  );
-}
-
 /**
  * Stranica /novogradnja: naslov, prvi red "Izdvojeni projekti" (traka koja se prevlači, kao na početnoj),
  * pa "Novi projekti" u mreži istih kartica.
@@ -266,50 +251,6 @@ export function Montazne({ m }: { m: Market }) {
       kind="modeli"
       m={m}
     />
-  );
-}
-
-/** Stranica /javne-prodaje: sudske i javne prodaje u mreži kartica. */
-export function Aukcije({ m }: { m: Market }) {
-  const H = localize(m, HOME2);
-  return (
-    <main className="max-w-[1920px] px-4 pb-12 pt-6 md:px-8 md:pb-16 md:pt-8">
-      <PageHeading title="Javne prodaje i aukcije" sub="Sudske i javne prodaje, s datumom licitacije." />
-      <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-4 p-0 md:mt-8 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] md:gap-6">
-        {H.aukcije.map((a) => (
-          <li key={a.title} className="flex flex-col gap-2 overflow-hidden rounded-lg border border-sky bg-white pb-4 text-navy">
-            <div className="relative aspect-square overflow-hidden">
-              <Photo k={a.photo} alt={a.title} />
-              <span className="absolute left-0 top-0">
-                <Pill dark>{a.kind}</Pill>
-              </span>
-              <SrceDugme
-                className="right-2 top-2"
-                o={{
-                  slug: `aukcija-${a.title.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}`,
-                  title: a.title,
-                  // javna prodaja nema lokaciju u podacima; datum licitacije ide u naslov kartice
-                  loc: "",
-                  vrsta: a.kind,
-                  kategorija: "Javne prodaje",
-                  m2: m2IzTeksta(a.title.split(", ").pop() ?? ""),
-                  povrsina: /\d/.test(a.title.split(", ").pop() ?? "") ? a.title.split(", ").pop() : "",
-                  price: a.start.replace(/^Početna cijena\s*/, ""),
-                  dana: -1,
-                  photos: [a.photo],
-                  href: "/javne-prodaje",
-                }}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 px-3">
-              <h2 className="h-display m-0 text-base leading-[1.3]">{a.title}</h2>
-              <span className="text-sm text-ink">{a.start}</span>
-              <span className="self-start bg-sun px-2.5 py-1 text-[13px] font-bold">{a.date}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </main>
   );
 }
 

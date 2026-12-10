@@ -23,6 +23,8 @@ export type Ponuda = {
   /** regija i mjesto iz tabele lokacija (puni ih stranica prema državi) */
   regija?: string;
   mjesto?: string;
+  /** istaknuti datum na kartici, npr. "Licitacija 28.10.2026." (javne prodaje) */
+  datum?: string;
 };
 
 /** Postavka landing stranice jedne kategorije: adresa, naslov, filteri i primjeri oglasa. */

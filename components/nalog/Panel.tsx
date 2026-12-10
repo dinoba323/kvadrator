@@ -9,15 +9,17 @@ import { GRUPE, imaPanel, INTERNE, jeInterni, nazivTipa, PAKETI, PAKETI_REDOM, r
 import { Brava, DemoNapomena, Kartica, NaslovStranice, Poruka, Ucitavanje, btnMalo, btnSek, selectCls } from "./ui";
 
 import { T, TX } from "@/components/T";
+import type { UzivoIzvor } from "@/lib/javneProdaje";
+import { PanelJavneProdaje } from "./PanelJavneProdaje";
 import { useTr } from "@/lib/useTrziste";
-type Tab = "korisnici" | "firme" | "oglasi" | "krediti";
+type Tab = "korisnici" | "firme" | "oglasi" | "krediti" | "javne";
 
 /**
  * Interni kontrolni panel Kvadratora: korisnici (tip, firma, blokada), firme (paket) i moderacija oglasa.
  * Šta ko smije određuje `pravaPanela` u lib/korisnici.ts (Demonstrator samo gleda).
  * U demo verziji provjera je samo u pregledniku; prava verzija provjerava prava na serveru.
  */
-export function Panel() {
+export function Panel({ uzivo }: { /** stanje i arhiva konektora javnih prodaja koji rade uživo */ uzivo?: UzivoIzvor[] }) {
   const tj = useTr();
   const s = useNalog();
   const [tab, setTab] = useState<Tab>("korisnici");
@@ -45,6 +47,7 @@ export function Panel() {
     ["firme", `Firme (${s.baza.firme.length})`],
     ["oglasi", `Oglasi (${s.baza.oglasi.length})`],
     ["krediti", "Krediti"],
+    ["javne", "Javne prodaje"],
   ];
   return (
     <>
@@ -81,6 +84,7 @@ export function Panel() {
         {tab === "firme" && <Firme s={s} ja={k} />}
         {tab === "oglasi" && <OglasiPanel s={s} ja={k} />}
         {tab === "krediti" && <KreditiPanel s={s} ja={k} />}
+        {tab === "javne" && <PanelJavneProdaje uzivo={uzivo} />}
         <div className="mt-5">
           <DemoNapomena><T>Demo: izmjene se čuvaju samo u ovom pregledniku. U pravoj verziji panel radi nad bazom i bilježi ko je šta promijenio.</T></DemoNapomena>
         </div>

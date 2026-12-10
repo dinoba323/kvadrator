@@ -98,7 +98,7 @@ export const HOME2: Home2Data = {
   },
   {
    "id": "investicione",
-   "label": "Investicije",
+   "label": "Investicije i projekti",
    "sub": "S najmom i projekti",
    "colors": {
     "l": "#CDB1EA",
@@ -110,7 +110,7 @@ export const HOME2: Home2Data = {
   },
   {
    "id": "luksuzne",
-   "label": "Luksuzne",
+   "label": "Luksuzne nekretnine",
    "sub": "Vile i penthousei",
    "colors": {
     "l": "#F2D57A",
